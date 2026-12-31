@@ -23,6 +23,13 @@ npm run build
 4. Confirm final pricing, payment account details, domain in `config/brand.ts`, counsel-reviewed privacy/terms.
 5. Deploy (e.g. Vercel free / Cloudflare) after owner approval.
 
+## Competitor-matrix features (2026-12-31 upgrade)
+- ConstructConnect/Dodge pattern: regional demand analytics by province + department/market intelligence strip (sample-derived until live ingestion).
+- BuildingConnected/PlanHub pattern: Bid Room kanban + list, document readiness checklists (PEC License, NTN/PRA/SRB, CDR, Bank Statement), team tasks, vendor/subcontractor quote tracking.
+- BidPrime/BidNet pattern: corrigendum guard badges + linked corrigendum history in the tender drawer.
+- Jorpex/Stotles pattern: AI match-score badges (80%+ = high) with match reasons and a minimum-match filter; flat-rate team pricing, no per-seat lock-in.
+- BidAssist/Tender786/PakTenders pattern: newspaper clipping proof, WhatsApp share, CDR auto-calculation, award/result tracking placeholder (sample-labelled, no winner claimed).
+
 ## Pages
 Landing gated preview, pricing + Raast/JazzCash/EasyPaisa/bank receipt modal, province/category SEO pages, about/contact/privacy/terms, dashboard (QuickBooks-style navy sidebar, light top bar, KPI bars, right activity panel), Bid Room kanban, CDR/PEC/BOQ tools, alerts, admin.
 

@@ -1,4 +1,4 @@
-import PublicShell from "@/components/PublicShell";import TenderPreview from "@/components/TenderPreview";import Link from "next/link";
+import PublicShell from "@/components/PublicShell";import TenderPreview from "@/components/TenderPreview";import Link from "next/link";import {AwardTracking,DepartmentStrip,RegionalAnalytics} from "@/components/Intelligence";
 export default function Home(){const faq={"@context":"https://schema.org","@type":"FAQPage",mainEntity:[{"@type":"Question",name:"Which sources are covered?",acceptedAnswer:{"@type":"Answer",text:"Federal and provincial PPRA, EPADS and major newspaper tender notices, after ingestion is connected and verified."}},{"@type":"Question",name:"Is this a government website?",acceptedAnswer:{"@type":"Answer",text:"No. It is an independent intelligence service. Always verify from the official notice."}}]};
 return <PublicShell><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faq)}}/>
 <section className="max-w-7xl mx-auto px-4 py-14 grid lg:grid-cols-2 gap-10 items-center">
@@ -11,4 +11,6 @@ return <PublicShell><script type="application/ld+json" dangerouslySetInnerHTML={
 <TenderPreview/></section>
 <section className="max-w-7xl mx-auto px-4 pb-14 grid md:grid-cols-3 gap-4">
 {[["Portal Scout","Federal/provincial PPRA + EPADS listings, deduplicated by tender ID."],["E-Paper Vision","Newspaper tender ads detected, cropped and stored as proof."],["Bid Room","Kanban from Interested to Submitted, with CDR-ready tracking."]].map(([t,d])=><div key={t} className="card p-5 border-t-4 border-t-emerald2"><h2 className="font-bold text-lg">{t}</h2><p className="text-muted mt-2">{d}</p></div>)}
-</section></PublicShell>}
+</section>
+<section className="max-w-7xl mx-auto px-4 pb-14 grid lg:grid-cols-[1fr_340px] gap-4"><DepartmentStrip/><RegionalAnalytics/></section>
+<section className="max-w-7xl mx-auto px-4 pb-14"><AwardTracking/></section></PublicShell>}
