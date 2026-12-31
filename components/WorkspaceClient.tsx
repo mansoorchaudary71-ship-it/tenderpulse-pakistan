@@ -1,4 +1,5 @@
 "use client";
+import {statusClass} from "@/components/Intelligence";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
@@ -177,7 +178,7 @@ export function InvoicesClient() {
       <thead><tr><th>ID</th><th>Plan</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th><th></th></tr></thead>
       <tbody>{rows.map(r => <tr key={r.id}><td className="mono">{r.id}</td><td>{r.plan}</td><td>{r.method}</td>
         <td className="mono">{r.reference || "—"}</td><td className="mono">{r.amount ? "PKR " + Number(r.amount).toLocaleString("en-PK") : "—"}</td>
-        <td><span className="badge bg-amber-50 text-amber2">{r.status}</span></td>
+        <td><span className={`badge ${statusClass(r.status)}`}>{r.status}</span></td>
         <td><button className="btn-ghost !py-1" onClick={() => download(r)}>Download</button></td></tr>)}</tbody>
     </table></div></div>;
 }
@@ -252,7 +253,7 @@ export function SupportClient() {
       <h2 className="font-bold">Mere tickets</h2>
       {!rows.length && <EmptyState title="Koi ticket nahi" text="Masla ho to ticket banayein ya WhatsApp karein." />}
       {rows.map(r => <article key={r.id} className="card p-4">
-        <h3 className="font-bold text-sm">{r.subject} <span className="badge bg-amber-50 text-amber2">{r.status}</span></h3>
+        <h3 className="font-bold text-sm">{r.subject} <span className={`badge ${statusClass(r.status)}`}>{r.status}</span></h3>
         <p className="text-sm text-muted mt-1">{r.message}</p></article>)}
     </div>
   </div>;

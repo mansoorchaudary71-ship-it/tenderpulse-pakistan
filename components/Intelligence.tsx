@@ -3,8 +3,23 @@ import {awardTracking,departmentIntelligence,fmtPKR,matchTier,regionalAnalytics,
 /** AI relevance badge (Jorpex/Stotles pattern). Score is a sample-profile score until live matching runs on alert_preferences. */
 export function MatchBadge({tender,score,reasons}:{tender:Tender;score?:number;reasons?:string[]}){
   const s=score??tender.matchScore;
-  const cls=s>=80?"bg-emerald2 text-white":s>=65?"bg-amber-50 text-amber2":"bg-slate-100 text-muted";
+  const cls=s>=80?"bg-success text-white":s>=65?"bg-amber-50 text-amber2":"bg-slate-100 text-muted";
   return <span className={`badge ${cls}`} title={(reasons??tender.matchReasons).join(" · ")}>AI match <span className="mono">{s}%</span> · {matchTier(s)}</span>;
+}
+
+/** Tender/workflow status -> procurement status badge class (text always shown). */
+export function statusClass(status:string){
+  const s=status.toLowerCase();
+  if(s.includes("award")||s.includes("approved")||s.includes("active")||s.includes("received"))return "status-awarded";
+  if(s.includes("cancel")||s.includes("reject"))return "status-cancelled";
+  if(s.includes("evaluation")||s.includes("preparing"))return "status-evaluation";
+  if(s.includes("closing")||s.includes("corrigendum")||s.includes("pending")||s.includes("requested")||s.includes("cdr ready"))return "status-closing";
+  if(s.includes("open")||s.includes("submitted"))return "status-open";
+  if(s.includes("closed")||s.includes("draft")||s.includes("awaited")||s.includes("interested"))return "status-draft";
+  return "status-published";
+}
+export function StatusBadge({status}:{status:string}){
+  return <span className={`badge ${statusClass(status)}`}>{status}</span>;
 }
 
 /** Corrigendum guard badge (BidPrime/BidNet pattern): visible only when a corrigendum is linked. */
@@ -61,7 +76,7 @@ export function AwardTracking(){
     <div className="overflow-x-auto mt-3"><table>
       <thead><tr><th>Tender</th><th>Department</th><th>Status</th><th>Note</th></tr></thead>
       <tbody>{awardTracking.map(a=><tr key={a.id}><td><b>{a.tender}</b></td><td>{a.department}</td>
-        <td><span className="badge bg-indigo-50 text-indigo2">{a.status}</span></td><td className="text-muted">{a.note}</td></tr>)}</tbody>
+        <td><StatusBadge status={a.status}/></td><td className="text-muted">{a.note}</td></tr>)}</tbody>
     </table></div>
   </section>;
 }

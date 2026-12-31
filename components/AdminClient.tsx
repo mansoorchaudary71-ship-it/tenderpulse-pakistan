@@ -1,4 +1,5 @@
 "use client";
+import {statusClass} from "@/components/Intelligence";
 import { useCallback, useEffect, useState } from "react";
 import { apiPath } from "@/lib/match";
 import { useAuth } from "@/components/AuthProvider";
@@ -84,7 +85,7 @@ export default function AdminClient() {
                 <td className="mono">{r.id}</td><td>{r.plan}</td><td>{r.method}</td>
                 <td className="mono">{r.reference || "—"}</td>
                 <td className="mono">{r.amount ? "PKR " + Number(r.amount).toLocaleString("en-PK") : "—"}</td>
-                <td><span className="badge bg-amber-50 text-amber2">{r.status}</span></td>
+                <td><span className={`badge ${statusClass(r.status)}`}>{r.status}</span></td>
                 <td className="whitespace-nowrap">
                   {r.receipt_url && <button className="btn-ghost !py-1" onClick={() => viewReceipt(r)}>Receipt</button>}{" "}
                   <button className="btn !py-1" disabled={r.status !== "pending"} onClick={() => act(r, "approve")}>Approve</button>{" "}

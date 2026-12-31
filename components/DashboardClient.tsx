@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
 import { tenders, fmtPKR, type Tender } from "@/lib/data";
-import { AwardTracking, CorrigendumBadge, DepartmentAnalytics, MatchBadge, RegionalAnalytics } from "@/components/Intelligence";
+import { AwardTracking, CorrigendumBadge, DepartmentAnalytics, MatchBadge, RegionalAnalytics, StatusBadge } from "@/components/Intelligence";
 import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
 
 const SOURCES = ["All", "Federal PPRA", "Punjab PPRA", "Sindh PPRA", "KP PPRA", "Balochistan PPRA", "EPADS", "Jang", "Dawn", "Nawaiwaqt", "Express"];
@@ -70,7 +70,7 @@ export default function DashboardClient() {
   const kpis: [string, number, string][] = [
     [tr("kpiActive"), tenders.length, "bg-emerald2"],
     [tr("kpiClosing"), tenders.filter((t) => closingWithin(t.closing, 48, now) || t.status === "Closing Soon").length, "bg-crimson"],
-    [tr("kpiMatch"), scored.filter((x) => x.score >= 80).length, "bg-indigo2"],
+    [tr("kpiMatch"), scored.filter((x) => x.score >= 80).length, "bg-success"],
     [tr("kpiBidRoom"), bidCount, "bg-amber2"],
   ];
 
@@ -131,7 +131,7 @@ export default function DashboardClient() {
           {list.map(({ t, score, reasons }) => (
             <article key={t.id} className="card p-4 hover:border-emerald2">
               <div className="flex flex-wrap gap-2">
-                <span className="badge bg-emerald-50 text-emerald2">{t.source}</span>
+                <span className="badge bg-emerald-50 text-emerald2">{t.source}</span> <StatusBadge status={t.status} />
                 <span className="badge bg-indigo-50 text-indigo2 tabular-data">{t.pecCategory} · {t.pecCodes.join(" ")}</span>
                 <MatchBadge tender={t} score={score} reasons={reasons} />
                 <CorrigendumBadge tender={t} />

@@ -2,7 +2,7 @@
 import {useAuth} from "@/components/AuthProvider";
 import {getSupabase} from "@/lib/supabase/client";
 import {loadProfile,matchScore} from "@/lib/match";import {fmtPKR,tenders} from "@/lib/data";import {useLanguage,type DictKey} from "@/lib/i18n";
-import {CorrigendumBadge,MatchBadge} from "@/components/Intelligence";
+import {CorrigendumBadge,MatchBadge,statusClass} from "@/components/Intelligence";
 
 // BuildingConnected / PlanHub pattern: kanban + list bid pipeline with document
 // readiness checklists, team task assignments and vendor/subcontractor quote tracking.
@@ -57,7 +57,7 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,u
       <div><b>{tr("vendorQuotes")}</b>
         {i.quotes.length===0&&<p className="text-muted mt-1">{tr("noQuotes")}</p>}
         {i.quotes.map((q,k)=><div key={k} className="grid grid-cols-[1fr_110px] gap-2 mt-2">
-          <span>{q.vendor}<span className="badge bg-amber-50 text-amber2 ml-2">{q.status}</span></span>
+          <span>{q.vendor}<span className={`badge ${statusClass(q.status)} ml-2`}>{q.status}</span></span>
           <input aria-label="Quoted amount PKR" placeholder="PKR amount" inputMode="numeric" value={q.amount}
             onChange={e=>patch(i.id,x=>({...x,quotes:x.quotes.map((v,j)=>j===k?{...v,amount:e.target.value,status:e.target.value?"Received":"Requested"}:v)}))}/>
         </div>)}
@@ -89,6 +89,6 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,u
           <h2 className="font-bold text-sm px-1">{stageLabel(s)} <span className="mono text-muted">({items.filter(i=>i.stage===s).length})</span></h2>
           {items.filter(i=>i.stage===s).map(card)}</section>)}</div>
       : <div className="grid gap-2">{items.map(i=><div key={i.id} className="grid sm:grid-cols-[160px_1fr] gap-2 items-start">
-          <span className="badge bg-emerald-50 text-emerald2 mt-4 justify-self-start">{stageLabel(i.stage)}</span>{card(i)}</div>)}</div>}
+          <span className={`badge ${statusClass(i.stage)} mt-4 justify-self-start`}>{stageLabel(i.stage)}</span>{card(i)}</div>)}</div>}
   </div>;
 }

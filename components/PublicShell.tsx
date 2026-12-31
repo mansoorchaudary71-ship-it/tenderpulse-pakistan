@@ -50,14 +50,14 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             <AuthStatus />
           </div>
         </div>
-        <div className="h-1 bg-gradient-to-r from-deepgreen via-emerald2 to-amber2" />
+        <div className="h-1 bg-procblue" />
       </header>
       <main id="main">{children}</main>
       <footer className="bg-navy text-slate-200 mt-16">
         <div className="max-w-7xl mx-auto px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
           <div>
             <b className="text-white">{brand.name}</b>
-            <p className="mt-2 text-slate-400 leading-6">Independent tender intelligence by {brand.owner}. Not a government department. Always verify from the official notice.</p>
+            <p className="mt-2 text-slate-300 leading-6">Independent tender intelligence by {brand.owner}. Not a government department. Always verify from the official notice.</p>
             <div className="flex flex-col gap-2 mt-4">
               <a className="btn text-center" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp {brand.phone}</a>
               <a className="btn-ghost text-center" href={`tel:${brand.phoneHref}`}>Call {brand.phone}</a>
@@ -70,7 +70,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
           <Col title="Legal" links={legal} />
         </div>
         <div className="border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-4 py-4 text-xs text-slate-400 flex flex-wrap gap-2 justify-between">
+          <div className="max-w-7xl mx-auto px-4 py-4 text-xs text-slate-300 flex flex-wrap gap-2 justify-between">
             <span>© 2026 {brand.name}. Preview listings are SAMPLE-labelled.</span>
             <span>PPRA · EPADS · Jang · Dawn · Nawaiwaqt · Express</span>
           </div>
