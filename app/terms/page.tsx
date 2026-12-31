@@ -20,7 +20,7 @@ const data = {
   {
    "h": "Subscriptions and trials",
    "body": [
-    "The 7-day free trial unlocks gated tender details. Paid plans are verified through Raast, JazzCash, EasyPaisa or bank transfer receipts. A subscription covers your firm team under the flat-rate plan shown at purchase; sharing login credentials outside the firm may lead to suspension."
+    "The 7-day free trial unlocks gated tender details. Paid plans are verified through Raast, JazzCash, EasyPaisa or bank transfer receipts. A subscription covers the number of team members selected at purchase under the plan and billing cycle shown on the pricing page; sharing login credentials outside the firm may lead to suspension."
    ]
   },
   {
@@ -43,7 +43,7 @@ const data = {
   },
   {
    "q": "Can my whole firm use one plan?",
-   "a": "Yes, plans are flat-rate for the firm team as shown on the pricing page."
+   "a": "Yes. Choose your team size with the pricing slider — the total updates per team member for monthly or annual billing."
   },
   {
    "q": "What happens after the free trial?",

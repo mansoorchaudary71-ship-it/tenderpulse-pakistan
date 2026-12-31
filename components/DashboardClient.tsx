@@ -76,27 +76,98 @@ function LineChart() {
 }
 
 function Doughnut({ rows }: { rows: [string, number][] }) {
-  const colors = ["#2563EB", "#16A34A", "#8B5CF6", "#F59E0B", "#94A3B8"];
+  // 3D extruded pie: elliptical top faces + darker side walls, hover/focus lift.
+  const palette: [string, string][] = [
+    ["#2563EB", "#1E40AF"], ["#16A34A", "#166534"], ["#8B5CF6", "#6D28D9"],
+    ["#F59E0B", "#B45309"], ["#94A3B8", "#64748B"],
+  ];
+  const [active, setActive] = useState<number | null>(null);
   const total = Math.max(1, rows.reduce((a, [, v]) => a + v, 0));
   let acc = 0;
   const segs = rows.map(([name, v], i) => {
     const start = (acc / total) * 360; acc += v; const end = (acc / total) * 360;
-    return { name, v, color: colors[i % colors.length], start, end };
+    return { name, v, top: palette[i % palette.length][0], side: palette[i % palette.length][1], start, end, mid: (start + end) / 2 };
   });
-  const arc = (a0: number, a1: number) => {
-    const r = 52, cx = 70, cy = 70, p = (a: number) => [cx + r * Math.cos((a - 90) * Math.PI / 180), cy + r * Math.sin((a - 90) * Math.PI / 180)];
-    const [x0, y0] = p(a0), [x1, y1] = p(Math.min(a1, a0 + 359.9));
-    return `M ${x0} ${y0} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`;
+  const cx = 84, cy = 62, rx = 66, ry = 42, irx = 36, iry = 23, depth = 15;
+  const pt = (a: number, rX: number, rY: number, dy = 0) =>
+    [cx + rX * Math.cos((a - 90) * Math.PI / 180), cy + dy + rY * Math.sin((a - 90) * Math.PI / 180)] as const;
+  const topPath = (a0: number, a1: number) => {
+    const e = Math.min(a1, a0 + 359.9), large = e - a0 > 180 ? 1 : 0;
+    const [x0, y0] = pt(a0, rx, ry), [x1, y1] = pt(e, rx, ry);
+    const [ix1, iy1] = pt(e, irx, iry), [ix0, iy0] = pt(a0, irx, iry);
+    return `M ${x0} ${y0} A ${rx} ${ry} 0 ${large} 1 ${x1} ${y1} L ${ix1} ${iy1} A ${irx} ${iry} 0 ${large} 0 ${ix0} ${iy0} Z`;
   };
+  const sidePath = (a0: number, a1: number) => {
+    const e = Math.min(a1, a0 + 359.9), large = e - a0 > 180 ? 1 : 0;
+    const [x0, y0] = pt(a0, rx, ry), [x1, y1] = pt(e, rx, ry);
+    const [bx1, by1] = pt(e, rx, ry, depth), [bx0, by0] = pt(a0, rx, ry, depth);
+    return `M ${x0} ${y0} A ${rx} ${ry} 0 ${large} 1 ${x1} ${y1} L ${bx1} ${by1} A ${rx} ${ry} 0 ${large} 0 ${bx0} ${by0} Z`;
+  };
+  const shown = active !== null ? segs[active] : segs.slice().sort((a, b) => b.v - a.v)[0];
+  const pct = (v: number) => Math.round((v / total) * 100);
   return (
-    <div className="flex flex-col items-start gap-3 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-4">
-      <svg viewBox="0 0 140 140" className="w-[132px] shrink-0" role="img" aria-label="Sample tenders by province doughnut chart">
-        {segs.map((sg) => <path key={sg.name} d={arc(sg.start, sg.end)} fill="none" stroke={sg.color} strokeWidth="27"><title>{sg.name}: {sg.v} sample ({Math.round(sg.v / total * 100)}%)</title></path>)}
-        <text x="70" y="68" textAnchor="middle" fontSize="21" fontWeight="800" fill="#102B3F">{Math.round(Math.max(...rows.map(([,v])=>v))/total*100)}%</text><text x="70" y="86" textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">{rows.slice().sort((a,b)=>b[1]-a[1])[0]?.[0]}</text>
-      </svg>
-      <ul className="grid grid-cols-1 gap-1.5 text-[13.5px] min-[420px]:block min-[420px]:space-y-1.5">
-        {segs.map((sg) => <li key={sg.name}><span className="inline-block w-3 h-3 rounded-full mr-2" style={{ background: sg.color }} />{sg.name} <b className="mono float-right ml-5">{Math.round(sg.v / total * 100)}%</b></li>)}
-      </ul>
+    <div>
+      <div className="flex flex-col items-start gap-2 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-3">
+        <svg viewBox="0 0 168 132" className="w-[138px] shrink-0 overflow-visible" role="group" aria-label="Sample tenders by province, 3D pie chart. Tab through segments or use the legend.">
+          <ellipse cx={cx} cy={cy + depth + ry - 4} rx={rx - 4} ry={13} fill="#0F172A" opacity="0.14" />
+          {segs.map((sg, i) => {
+            const lift = active === i;
+            const dx = lift ? Math.cos((sg.mid - 90) * Math.PI / 180) * 7 : 0;
+            const dy = lift ? Math.sin((sg.mid - 90) * Math.PI / 180) * 5 - 7 : 0;
+            return (
+              <g
+                key={sg.name}
+                tabIndex={0}
+                role="button"
+                aria-label={`${sg.name}: ${sg.v} sample tenders, ${pct(sg.v)} percent`}
+                aria-pressed={lift}
+                className="cursor-pointer outline-none"
+                style={{
+                  transform: `translate(${dx}px, ${dy}px) scale(${lift ? 1.045 : 1})`,
+                  transformOrigin: `${cx}px ${cy}px`,
+                  transition: "transform .35s cubic-bezier(.16,1,.3,1), filter .35s",
+                  filter: lift ? "drop-shadow(0 12px 10px rgba(15,23,42,.35)) brightness(1.07)" : "drop-shadow(0 3px 3px rgba(15,23,42,.18))",
+                }}
+                onMouseEnter={() => setActive(i)}
+                onMouseLeave={() => setActive(null)}
+                onFocus={() => setActive(i)}
+                onBlur={() => setActive(null)}
+                onClick={() => setActive(i)}
+              >
+                <path d={sidePath(sg.start, sg.end)} fill={sg.side} />
+                <path d={topPath(sg.start, sg.end)} fill={sg.top} stroke="#FFFFFF" strokeWidth={lift ? 2.4 : 1.6} strokeLinejoin="round">
+                  <title>{sg.name}: {sg.v} sample ({pct(sg.v)}%)</title>
+                </path>
+              </g>
+            );
+          })}
+          <text x={cx} y={cy - 1} textAnchor="middle" fontSize="19" fontWeight="800" fill="#102B3F" pointerEvents="none">{shown ? pct(shown.v) : 0}%</text>
+          <text x={cx} y={cy + 14} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569" pointerEvents="none">{shown?.name}</text>
+        </svg>
+        <ul className="grid w-full grid-cols-1 gap-0.5 text-[12.5px] min-[420px]:w-auto min-[420px]:flex-1">
+          {segs.map((sg, i) => (
+            <li key={sg.name}>
+              <button
+                type="button"
+                aria-pressed={active === i}
+                onMouseEnter={() => setActive(i)}
+                onMouseLeave={() => setActive(null)}
+                onFocus={() => setActive(i)}
+                onBlur={() => setActive(null)}
+                onClick={() => setActive(i)}
+                className={`flex w-full items-center rounded-lg px-2 py-1 text-left transition ${active === i ? "bg-[#F1F5F9] font-bold text-[#102B3F]" : "text-[#334155] hover:bg-[#F8FAFC]"}`}
+              >
+                <span className="mr-2 inline-block h-3 w-3 shrink-0 rounded-[4px] shadow-inner" style={{ background: `linear-gradient(180deg, ${sg.top} 55%, ${sg.side} 55%)` }} />
+                {sg.name}
+                <b className="mono ml-auto pl-2">{pct(sg.v)}%</b>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p aria-live="polite" className="mt-1 min-h-5 text-[12px] font-semibold text-[#475569]">
+        {shown ? `${shown.name}: ${shown.v} sample tender${shown.v === 1 ? "" : "s"} · ${pct(shown.v)}% of ${total} (SAMPLE data)` : ""}
+      </p>
     </div>
   );
 }
