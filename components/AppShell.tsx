@@ -103,6 +103,16 @@ export default function AppShell({ title, children }: { title: string; children:
 
   const isActive = (href: string) =>
     href === "/dashboard" || href === "/" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName || "")) {
+        e.preventDefault();
+        document.getElementById(window.innerWidth < 768 ? "tp-search-mobile" : "tp-search-desktop")?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
     router.push("/dashboard?q=" + encodeURIComponent(q.trim()));
@@ -111,7 +121,7 @@ export default function AppShell({ title, children }: { title: string; children:
   const planLabel = subscription ? `${subscription.plan} · ${subscription.status}` : user ? "Free Trial" : "7-Day Free Trial";
 
   const sidebar = (compactable: boolean) => (
-    <div className="flex h-full min-h-0 flex-col" style={{ background: NAVY }}>
+    <div className="flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden" style={{ background: NAVY }}>
       {/* Brand (mobile: right padding reserves space for the close button) */}
       <div className={`flex shrink-0 items-center gap-3 px-5 pb-5 pt-6 ${compactable ? "" : "pb-4 pr-[68px] pt-5"}`}>
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: EMERALD }} aria-hidden="true">
@@ -134,9 +144,9 @@ export default function AppShell({ title, children }: { title: string; children:
       </div>
 
       {/* Grouped nav */}
-      <nav aria-label="Workspace" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 [-webkit-overflow-scrolling:touch]">
+      <nav aria-label="Workspace" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8 [-webkit-overflow-scrolling:touch]">
         {groups.map((g) => (
-          <div key={g.heading} className="mt-4 first:mt-2">
+          <div key={g.heading} className={`${compactable ? "mt-4" : "mt-3"} first:mt-2`}>
             <p className={`px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[.14em] text-slate-500 ${compactable ? "hidden lg:block" : ""}`}>{g.heading}</p>
             <ul className="space-y-0.5">
               {g.items.map((item) => {
@@ -144,7 +154,7 @@ export default function AppShell({ title, children }: { title: string; children:
                 return (
                   <li key={item.href}>
                     <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)}
-                      className={`flex items-center gap-3 rounded-[8px] px-3 py-2.5 text-[13.5px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "text-white shadow-sm" : "text-[#CBD5E1] hover:bg-[#1B3A52] hover:text-white"}`}
+                      className={`flex items-center gap-3 rounded-[8px] px-3 ${compactable ? "py-2.5" : "py-2"} text-[13.5px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "text-white shadow-sm" : "text-[#CBD5E1] hover:bg-[#1B3A52] hover:text-white"}`}
                       style={active ? { background: EMERALD } : undefined}>
                       <span className={active ? "text-white" : "text-[#94A3B8]"}><Icon name={item.icon} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
@@ -161,15 +171,15 @@ export default function AppShell({ title, children }: { title: string; children:
       </nav>
 
       {/* Footer: upgrade card + account/region */}
-      <div className={`shrink-0 px-4 pb-5 ${compactable ? "hidden lg:block" : "px-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]"}`}>
-        <div className={`rounded-[12px] border border-white/10 bg-white/[.06] ${compactable ? "p-4" : "p-3"}`}>
+      <div className={`relative shrink-0 px-4 pb-5 ${compactable ? "hidden lg:block" : "px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))]"}`}>
+        <div className={`rounded-[12px] border border-white/10 bg-white/[.06] ${compactable ? "p-4" : "p-2.5"}`}>
           <p className="flex items-center gap-2 text-sm font-semibold text-white"><span className="text-[#F59E0B]"><Icon name="crown" size={17} /></span>Upgrade to Pro</p>
-          <p className={`mt-1 leading-relaxed text-slate-400 ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
-          <Link href="/pricing" className={`block rounded-[8px] px-3 text-center text-[13px] font-semibold text-white transition hover:brightness-110 ${compactable ? "mt-3 py-2" : "mt-2 py-1.5"}`} style={{ background: EMERALD }}>
+          <p className={`mt-1 leading-relaxed text-slate-400 ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug [@media(max-height:640px)]:hidden"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
+          <Link href="/pricing" className={`block rounded-[8px] px-3 text-center text-[13px] font-semibold text-white transition hover:brightness-110 ${compactable ? "mt-3 py-2" : "mt-1.5 py-1.5"}`} style={{ background: EMERALD }}>
             {t("upgrade")}
           </Link>
         </div>
-        <div className={`flex items-center gap-2.5 px-1 ${compactable ? "mt-4" : "mt-2.5"}`}>
+        <div className={`flex items-center gap-2.5 px-1 ${compactable ? "mt-4" : "mt-2"}`}>
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white" style={{ background: EMERALD }} aria-hidden="true">
             {displayName.charAt(0).toUpperCase()}
           </span>
@@ -188,9 +198,17 @@ export default function AppShell({ title, children }: { title: string; children:
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><Icon name="search" size={17} /></span>
         <input id={id} aria-label="Search tenders" value={q} onChange={(e) => setQ(e.target.value)}
           placeholder="Search tenders across Pakistan…"
-          className="!rounded-[10px] !border-[#E2E8F0] !bg-[#F8FAFC] !py-2.5 !pl-9 !pr-3 !text-[13.5px] transition focus:!border-[#087F65] focus:!bg-white focus:!outline-none focus:ring-[3px] focus:ring-emerald-100" />
+          className="!rounded-[10px] !border-[#E2E8F0] !bg-[#F8FAFC] !py-2.5 !pl-9 !pr-14 !text-[13.5px] transition focus:!border-[#087F65] focus:!bg-white focus:!outline-none focus:ring-[3px] focus:ring-emerald-100" />
+        {q ? (
+          <button type="button" aria-label="Clear search" onClick={() => setQ("")}
+            className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-white hover:text-[#102B3F]">
+            <Icon name="close" size={14} />
+          </button>
+        ) : (
+          <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 lg:block">/</kbd>
+        )}
       </div>
-      <button type="submit" className="shrink-0 rounded-[10px] px-4 py-2.5 text-[13.5px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
+      <button type="submit" className="shrink-0 rounded-[10px] px-3 py-2.5 sm:px-4 text-[13.5px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
         Search
       </button>
     </form>
@@ -205,7 +223,7 @@ export default function AppShell({ title, children }: { title: string; children:
       <div className={`fixed inset-0 z-50 md:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
         <button type="button" aria-label="Close navigation" tabIndex={drawer ? 0 : -1} onClick={() => setDrawer(false)}
           className={`absolute inset-0 bg-[#102B3F]/60 backdrop-blur-[2px] transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
-        <aside className={`absolute inset-y-0 left-0 h-[100dvh] w-[250px] max-w-[85vw] shadow-2xl transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
+        <aside className={`absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-[250px] max-w-[85vw] flex-col overflow-hidden shadow-2xl transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
           role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)}
             className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-[10px] text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
@@ -217,10 +235,10 @@ export default function AppShell({ title, children }: { title: string; children:
 
       <div className="min-w-0 flex-1">
         {/* Top header */}
-        <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 shadow-[0_1px_12px_rgba(16,43,63,.05)] backdrop-blur">
           <div className="flex h-[64px] items-center gap-3 px-4 sm:px-6 lg:h-[72px]">
             <button type="button" aria-label="Open navigation menu" aria-expanded={drawer} onClick={() => setDrawer(true)}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#0F172A] transition hover:bg-[#F8FAFC] md:hidden">
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#0F172A] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50 md:hidden">
               <Icon name="menu" size={20} />
             </button>
             <div className="min-w-0 shrink-0">
@@ -231,7 +249,7 @@ export default function AppShell({ title, children }: { title: string; children:
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
               <span className="hidden sm:block"><LanguageToggle /></span>
               <Link href="/dashboard/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
-                className="relative grid h-10 w-10 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#102B3F]">
+                className="relative grid h-11 w-11 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#102B3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50">
                 <Icon name="alerts" size={19} />
                 {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>}
               </Link>
