@@ -1,0 +1,1 @@
+import AppShell from "@/components/AppShell";import DashboardClient from "@/components/DashboardClient";export default function Page(){return <AppShell title="Command Center"><DashboardClient/></AppShell>}

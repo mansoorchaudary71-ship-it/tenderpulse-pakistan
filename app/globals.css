@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+@tailwind base;@tailwind components;@tailwind utilities;
+body{background:#F8FAFC;color:#0F172A;font-family:Inter,sans-serif}
+h1,h2,h3{font-family:"Plus Jakarta Sans",sans-serif}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:8px}
+.btn{background:#059669;color:#fff;padding:.6rem 1rem;border-radius:6px;font-weight:600;display:inline-block}
+.btn:hover{background:#047857}.btn-ghost{border:1px solid #E2E8F0;background:#fff;padding:.6rem 1rem;border-radius:6px;font-weight:600;display:inline-block}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;font-size:.72rem;font-weight:700;border:1px solid #E2E8F0}
+.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+input,select,textarea{border:1px solid #E2E8F0;border-radius:6px;padding:.55rem .7rem;background:#fff;width:100%}
+label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:.25rem}
+table{width:100%;border-collapse:collapse}th,td{padding:.65rem .75rem;border-bottom:1px solid #E2E8F0;text-align:left;font-size:.9rem}th{color:#475569;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}

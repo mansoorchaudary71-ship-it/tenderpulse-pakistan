@@ -1,0 +1,1 @@
+import AppShell from "@/components/AppShell";import ToolsClient from "@/components/ToolsClient";export default function Page(){return <AppShell title="Civil Estimation Suite"><ToolsClient/></AppShell>}

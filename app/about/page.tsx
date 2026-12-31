@@ -1,0 +1,2 @@
+import PublicShell from "@/components/PublicShell";export const metadata={title:"About"};
+export default function Page(){return <PublicShell><section className="max-w-3xl mx-auto px-4 py-14"><h1 className="text-4xl font-extrabold">About</h1><p className="text-muted mt-4 leading-7">Built for PEC-registered contractors and engineering consultants in Pakistan. We structure PPRA, EPADS and newspaper tender notices so firms can decide faster. Independent service — not a government department. Verify every tender from its official notice.</p></section></PublicShell>}

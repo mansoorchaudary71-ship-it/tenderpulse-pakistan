@@ -1,0 +1,1 @@
+import AppShell from "@/components/AppShell";import BidRoomClient from "@/components/BidRoomClient";export default function Page(){return <AppShell title="Bid Room"><BidRoomClient/></AppShell>}

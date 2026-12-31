@@ -1,0 +1,1 @@
+import AppShell from "@/components/AppShell";import AdminClient from "@/components/AdminClient";export default function Page(){return <AppShell title="Admin & Operations"><AdminClient/></AppShell>}

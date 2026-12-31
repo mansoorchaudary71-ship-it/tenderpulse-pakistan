@@ -1,0 +1,2 @@
+export const brand={name:"TenderPulse Pakistan",short:"TenderPulse",tagline:"Construction & engineering tender intelligence for Pakistan",domain:"https://tenderpulse.example.pk",supportEmail:"support@example.pk",trialDays:7,currency:"PKR"} as const;
+export const colors={pakistanEmerald:"#059669",deepGreen:"#064E3B",concrete:"#64748B",slate:"#0F172A",safetyAmber:"#D97706",crimson:"#DC2626",indigo:"#4F46E5",canvas:"#F8FAFC",border:"#E2E8F0"};

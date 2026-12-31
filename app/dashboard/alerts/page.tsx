@@ -1,0 +1,1 @@
+import AppShell from "@/components/AppShell";import AlertsClient from "@/components/AlertsClient";export default function Page(){return <AppShell title="Alerts"><AlertsClient/></AppShell>}

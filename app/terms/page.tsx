@@ -1,0 +1,2 @@
+import PublicShell from "@/components/PublicShell";export const metadata={title:"Terms"};
+export default function Page(){return <PublicShell><section className="max-w-3xl mx-auto px-4 py-14"><h1 className="text-4xl font-extrabold">Terms</h1><p className="text-muted mt-4 leading-7">Tender information is provided for intelligence only and may contain extraction errors. The official notice governs. CDR, eligibility and deadlines must be verified by the bidder. Replace this template with counsel-reviewed terms before launch.</p></section></PublicShell>}

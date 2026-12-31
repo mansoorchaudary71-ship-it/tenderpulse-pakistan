@@ -1,0 +1,2 @@
+import PublicShell from "@/components/PublicShell";export const metadata={title:"Contact"};
+export default function Page(){return <PublicShell><section className="max-w-3xl mx-auto px-4 py-14"><h1 className="text-4xl font-extrabold">Contact</h1><p className="text-muted mt-4 leading-7">Email support@example.pk (replace in config/brand.ts). For tender corrections, include the official notice link.</p></section></PublicShell>}
