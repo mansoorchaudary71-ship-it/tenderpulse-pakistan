@@ -128,20 +128,18 @@ export default function AppShell({ title, children }: { title: string; children:
   const sidebar = (compactable: boolean) => (
     <div className="flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden" style={{ background: NAVY }}>
       {/* Brand (mobile: right padding reserves space for the close button) */}
-      <div className={`flex shrink-0 items-center gap-3 px-5 pb-5 pt-6 ${compactable ? "" : "pb-4 pr-[68px] pt-5"}`}>
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: EMERALD }} aria-hidden="true">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"><path d="M3 17c3-6 6-9 9-9s6 3 9 9" /><path d="M12 8V4M12 4l-2.5 2M12 4l2.5 2" /></svg>
-        </span>
+      <div className={`flex shrink-0 flex-col items-center px-5 pb-4 pt-5 text-center ${compactable ? "" : "items-start pr-[68px] text-left"}`}>
+        <svg width="46" height="34" viewBox="0 0 48 36" aria-hidden="true" className="mb-1.5"><path d="M24 2 44 22l-7 7L24 16 11 29 4 22Z" fill="#0FA47E"/><path d="M24 16 37 29l-5 5-8-8-8 8-5-5Z" fill="#087F65" opacity=".72"/></svg>
         <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
-          <span className={`font-head block font-bold leading-tight !text-white ${compactable ? "whitespace-nowrap text-[15.5px]" : "text-[15px]"}`}>{brand.name}</span>
-          <span className="block text-[11.5px] leading-tight text-slate-400">{t("sideTagline")}</span>
+          <span className={`font-head block font-bold leading-tight !text-white ${compactable ? "text-[19px] leading-[1.08]" : "text-[15px]"}`}>{brand.name}</span>
+          <span className="mt-1 block text-[10.5px] leading-tight text-slate-400">{t("sideTagline")}</span>
         </span>
       </div>
 
       {/* New Bid */}
-      <div className="shrink-0 px-4 pb-2">
+      <div className="shrink-0 px-3 pb-1.5">
         <Link href="/dashboard/bid-room" aria-label={t("newBid")}
-          className="flex items-center justify-center gap-2 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[.99]"
+          className="flex items-center justify-center gap-2 rounded-[7px] px-3 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[.99]"
           style={{ background: EMERALD }}>
           <Icon name="plus" size={17} />
           <span className={compactable ? "hidden lg:inline" : ""}>{t("newBid").replace(/^＋\s*/, "")}</span>
@@ -151,15 +149,15 @@ export default function AppShell({ title, children }: { title: string; children:
       {/* Grouped nav */}
       <nav aria-label="Workspace" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8 [-webkit-overflow-scrolling:touch]">
         {groups.map((g) => (
-          <div key={g.heading} className={`${compactable ? "mt-4" : "mt-3"} first:mt-2`}>
-            <p className={`px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[.14em] text-slate-500 ${compactable ? "hidden lg:block" : ""}`}>{g.heading}</p>
+          <div key={g.heading} className={`${compactable ? "mt-2.5" : "mt-3"} first:mt-1`}>
+            <p className={`px-3 pb-1 text-[9.5px] opacity-70 font-bold uppercase tracking-[.14em] text-slate-500 ${compactable ? "hidden lg:block" : ""}`}>{g.heading}</p>
             <ul className="space-y-0.5">
               {g.items.map((item) => {
                 const active = isActive(item.href);
                 return (
                   <li key={item.href}>
                     <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)}
-                      className={`flex items-center gap-3 rounded-[8px] px-3 ${compactable ? "py-2.5" : "py-2"} text-[13.5px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "text-white shadow-sm" : "text-[#CBD5E1] hover:bg-[#1B3A52] hover:text-white"}`}
+                      className={`flex items-center gap-3 rounded-[8px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "text-white shadow-sm" : "text-[#CBD5E1] hover:bg-[#1B3A52] hover:text-white"}`}
                       style={active ? { background: EMERALD } : undefined}>
                       <span className={active ? "text-white" : "text-[#94A3B8]"}><Icon name={item.icon} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
@@ -179,9 +177,9 @@ export default function AppShell({ title, children }: { title: string; children:
       </nav>
 
       {/* Footer: upgrade card + account/region */}
-      <div className={`relative shrink-0 px-4 pb-5 ${compactable ? "hidden lg:block" : "px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))]"}`}>
-        <div className={`rounded-[12px] border border-white/10 bg-white/[.06] ${compactable ? "p-4" : "p-2.5"}`}>
-          <p className="flex items-center gap-2 text-sm font-semibold text-white"><span className="text-[#F59E0B]"><Icon name="crown" size={17} /></span>Upgrade to Pro</p>
+      <div className={`relative shrink-0 px-3.5 pb-3.5 ${compactable ? "hidden lg:block" : "px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))]"}`}>
+        <div className={`rounded-[10px] border border-[#FACC15]/35 bg-[#0B2236] text-center shadow-[inset_0_1px_0_rgba(255,255,255,.06)] ${compactable ? "p-4" : "p-2.5"}`}>
+          <p className="flex items-center justify-center gap-2 text-[13px] font-semibold text-[#FDE68A]"><span className="text-[#F59E0B]"><Icon name="crown" size={17} /></span>Upgrade to Pro</p>
           <p className={`mt-1 leading-relaxed text-slate-400 ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug [@media(max-height:640px)]:hidden"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
           <Link href="/pricing" className={`block rounded-full px-3 text-center text-[13px] font-bold text-[#102B3F] transition hover:brightness-105 ${compactable ? "mt-3 py-2" : "mt-1.5 py-1.5"}`} style={{ background: "#FACC15" }}>
             View Plans →
@@ -211,7 +209,7 @@ export default function AppShell({ title, children }: { title: string; children:
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><Icon name="search" size={17} /></span>
         <input id={id} aria-label="Search tenders" value={q} onChange={(e) => setQ(e.target.value)}
           placeholder="Search tenders across Pakistan…"
-          className="!rounded-[10px] !border-[#E2E8F0] !bg-[#F8FAFC] min-h-[44px] !py-2.5 !pl-10 !pr-12 !text-[16px] lg:!text-[13.5px] transition focus:!border-[#087F65] focus:!bg-white focus:!outline-none focus:ring-[3px] focus:ring-emerald-100" />
+          className="!rounded-none !border-0 !bg-transparent min-h-[42px] !py-2 !pl-11 !pr-10 !text-[16px] lg:!text-[13.5px] !shadow-none focus:!outline-none focus:!ring-0" />
         {q ? (
           <button type="button" aria-label="Clear search" onClick={() => setQ("")}
             className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-white hover:text-[#102B3F]">
@@ -221,7 +219,7 @@ export default function AppShell({ title, children }: { title: string; children:
           <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 lg:block">/</kbd>
         )}
       </div>
-      <button type="submit" className="min-h-[44px] shrink-0 rounded-[10px] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
+      <button type="submit" className="min-h-[38px] m-[3px] shrink-0 rounded-full px-7 py-2 text-[14px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
         Search
       </button>
     </form>
@@ -230,7 +228,7 @@ export default function AppShell({ title, children }: { title: string; children:
   return (
     <div className="flex min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A]">
       {/* Desktop full sidebar / tablet compact rail */}
-      <aside className="sticky top-0 hidden h-screen w-[250px] shrink-0 lg:block">{sidebar(true)}</aside>
+      <aside className="sticky top-0 hidden h-screen w-[212px] shrink-0 lg:block">{sidebar(true)}</aside>
 
       {/* Mobile drawer + backdrop */}
       <div className={`fixed inset-0 z-50 lg:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
@@ -249,35 +247,35 @@ export default function AppShell({ title, children }: { title: string; children:
       <div className="min-w-0 flex-1">
         {/* Top header */}
         <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 shadow-[0_1px_12px_rgba(16,43,63,.05)] backdrop-blur">
-          <div className="flex min-h-[68px] items-center gap-2.5 px-3.5 py-2 sm:gap-3 sm:px-6 lg:h-[72px] lg:py-0">
+          <div className="flex min-h-[62px] items-center gap-2.5 px-3.5 py-2 sm:gap-3 sm:px-5 lg:h-[64px] lg:py-0">
             <button type="button" aria-label="Open navigation menu" aria-expanded={drawer} onClick={() => setDrawer(true)}
               className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#0F172A] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50 lg:hidden">
               <Icon name="menu" size={20} />
             </button>
-            <div className="min-w-0 shrink-0">
+            <div className="min-w-0 shrink-0 lg:hidden">
               <p className="text-[12px] font-medium leading-tight text-[#64748B]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#087F65]">{title}</span></p>
               <h1 className="truncate text-[18px] font-bold leading-tight lg:text-[19px]" style={{ color: NAVY }}>{title}</h1>
             </div>
-            {searchForm("tp-search-desktop", "mx-auto hidden min-w-0 flex-1 max-w-[560px] items-center gap-2 lg:flex")}
+            {searchForm("tp-search-desktop", "mx-auto hidden min-w-0 flex-1 max-w-[760px] items-center gap-0 overflow-hidden rounded-full border border-[#DCE5EC] bg-white shadow-[0_2px_10px_rgba(16,43,63,.06)] focus-within:border-[#087F65] focus-within:ring-[3px] focus-within:ring-emerald-100 lg:flex")}
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
               <span className="hidden md:block"><LanguageToggle /></span>
               <label className="relative hidden xl:block">
                 <span className="sr-only">Department filter</span>
                 <select aria-label="All Departments" value={dept} onChange={(e) => { setDept(e.target.value); router.push(e.target.value === "All Departments" ? "/dashboard" : "/dashboard?q=" + encodeURIComponent(e.target.value.replace(/^Sample: /, ""))); }}
-                  className="!w-auto cursor-pointer !rounded-[10px] !border-[#E2E8F0] !bg-white !py-2.5 !pl-3 !pr-8 !text-[13px] font-medium text-[#102B3F]">
+                  className="!w-auto cursor-pointer !rounded-[8px] !border-[#DCE5EC] !bg-white !py-2 !pl-3 !pr-8 shadow-sm !text-[13px] font-medium text-[#102B3F]">
                   <option>All Departments</option>
                   {Array.from(new Set(tenders.map((x) => x.department))).map((d) => <option key={d} value={d}>{d.replace(/^Sample: /, "")}</option>)}
                 </select>
               </label>
               <Link href="/dashboard/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
-                className="relative grid h-11 w-11 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#102B3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50">
+                className="relative grid h-10 w-10 place-items-center rounded-full text-[#102B3F] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#102B3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50">
                 <Icon name="alerts" size={19} />
                 {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>}
               </Link>
               {/* Profile / account dropdown */}
               <div className="relative" ref={profileRef}>
                 <button type="button" aria-haspopup="menu" aria-expanded={profile} onClick={() => setProfile((v) => !v)}
-                  className="flex items-center gap-2.5 rounded-[10px] border border-[#E2E8F0] py-1.5 pl-1.5 pr-2.5 transition hover:bg-[#F8FAFC]">
+                  className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition hover:bg-[#F8FAFC]">
                   <span className="grid h-8 w-8 place-items-center rounded-full text-[13px] font-bold text-white" style={{ background: EMERALD }} aria-hidden="true">
                     {displayName.charAt(0).toUpperCase()}
                   </span>
@@ -320,15 +318,15 @@ export default function AppShell({ title, children }: { title: string; children:
           </div>
         </header>
 
-        {/* Trial banner */}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-amber-200 bg-[#FFFBEB] px-4 py-2 text-[13px] text-[#92400E] sm:px-6">
+        {/* Trial banner (dashboard hero carries trial status in header/sidebar) */}
+        {pathname !== "/dashboard" && <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-amber-200 bg-[#FFFBEB] px-4 py-2 text-[13px] text-[#92400E] sm:px-6">
           <span className="text-[#F59E0B]"><Icon name="crown" size={15} /></span>
           <b>{t("trialBanner")}</b>
           <span className="text-[#B45309]">— {t("trialBannerText")}</span>
           <Link className="ml-auto font-semibold underline-offset-2 hover:underline" style={{ color: EMERALD }} href="/pricing">{t("upgrade")} →</Link>
-        </div>
+        </div>}
 
-        <main id="main" className="mx-auto w-full max-w-[1600px] px-3.5 py-4 sm:p-6">
+        <main id="main" className="mx-auto w-full max-w-[1600px] px-3.5 py-3.5 sm:px-5 sm:py-4">
           <AuthGate>{children}</AuthGate>
         </main>
       </div>
