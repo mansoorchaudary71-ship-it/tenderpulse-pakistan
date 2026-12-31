@@ -111,20 +111,20 @@ export default function AppShell({ title, children }: { title: string; children:
   const planLabel = subscription ? `${subscription.plan} · ${subscription.status}` : user ? "Free Trial" : "7-Day Free Trial";
 
   const sidebar = (compactable: boolean) => (
-    <div className="flex h-full flex-col" style={{ background: NAVY }}>
-      {/* Brand */}
-      <div className="flex items-center gap-3 px-5 pb-5 pt-6">
+    <div className="flex h-full min-h-0 flex-col" style={{ background: NAVY }}>
+      {/* Brand (mobile: right padding reserves space for the close button) */}
+      <div className={`flex shrink-0 items-center gap-3 px-5 pb-5 pt-6 ${compactable ? "" : "pb-4 pr-[68px] pt-5"}`}>
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: EMERALD }} aria-hidden="true">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"><path d="M3 17c3-6 6-9 9-9s6 3 9 9" /><path d="M12 8V4M12 4l-2.5 2M12 4l2.5 2" /></svg>
         </span>
-        <span className={compactable ? "hidden lg:block" : ""}>
-          <span className="font-head block whitespace-nowrap text-[15.5px] font-bold leading-tight !text-white">{brand.name}</span>
+        <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
+          <span className={`font-head block font-bold leading-tight !text-white ${compactable ? "whitespace-nowrap text-[15.5px]" : "text-[15px]"}`}>{brand.name}</span>
           <span className="block text-[11.5px] leading-tight text-slate-400">{t("sideTagline")}</span>
         </span>
       </div>
 
       {/* New Bid */}
-      <div className="px-4 pb-2">
+      <div className="shrink-0 px-4 pb-2">
         <Link href="/dashboard/bid-room" aria-label={t("newBid")}
           className="flex items-center justify-center gap-2 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[.99]"
           style={{ background: EMERALD }}>
@@ -134,7 +134,7 @@ export default function AppShell({ title, children }: { title: string; children:
       </div>
 
       {/* Grouped nav */}
-      <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 pb-4">
+      <nav aria-label="Workspace" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 [-webkit-overflow-scrolling:touch]">
         {groups.map((g) => (
           <div key={g.heading} className="mt-4 first:mt-2">
             <p className={`px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[.14em] text-slate-500 ${compactable ? "hidden lg:block" : ""}`}>{g.heading}</p>
@@ -161,15 +161,15 @@ export default function AppShell({ title, children }: { title: string; children:
       </nav>
 
       {/* Footer: upgrade card + account/region */}
-      <div className={`px-4 pb-5 ${compactable ? "hidden lg:block" : ""}`}>
-        <div className="rounded-[12px] border border-white/10 bg-white/[.06] p-4">
+      <div className={`shrink-0 px-4 pb-5 ${compactable ? "hidden lg:block" : "px-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]"}`}>
+        <div className={`rounded-[12px] border border-white/10 bg-white/[.06] ${compactable ? "p-4" : "p-3"}`}>
           <p className="flex items-center gap-2 text-sm font-semibold text-white"><span className="text-[#F59E0B]"><Icon name="crown" size={17} /></span>Upgrade to Pro</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-slate-400">Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
-          <Link href="/pricing" className="mt-3 block rounded-[8px] px-3 py-2 text-center text-[13px] font-semibold text-white transition hover:brightness-110" style={{ background: EMERALD }}>
+          <p className={`mt-1 leading-relaxed text-slate-400 ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
+          <Link href="/pricing" className={`block rounded-[8px] px-3 text-center text-[13px] font-semibold text-white transition hover:brightness-110 ${compactable ? "mt-3 py-2" : "mt-2 py-1.5"}`} style={{ background: EMERALD }}>
             {t("upgrade")}
           </Link>
         </div>
-        <div className="mt-4 flex items-center gap-2.5 px-1">
+        <div className={`flex items-center gap-2.5 px-1 ${compactable ? "mt-4" : "mt-2.5"}`}>
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white" style={{ background: EMERALD }} aria-hidden="true">
             {displayName.charAt(0).toUpperCase()}
           </span>
@@ -205,11 +205,11 @@ export default function AppShell({ title, children }: { title: string; children:
       <div className={`fixed inset-0 z-50 md:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
         <button type="button" aria-label="Close navigation" tabIndex={drawer ? 0 : -1} onClick={() => setDrawer(false)}
           className={`absolute inset-0 bg-[#102B3F]/60 backdrop-blur-[2px] transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
-        <aside className={`absolute inset-y-0 left-0 w-[250px] max-w-[85vw] shadow-2xl transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
+        <aside className={`absolute inset-y-0 left-0 h-[100dvh] w-[250px] max-w-[85vw] shadow-2xl transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
           role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)}
-            className="absolute right-3 top-4 z-10 grid h-9 w-9 place-items-center rounded-[9px] text-slate-300 transition hover:bg-white/10 hover:text-white">
-            <Icon name="close" size={19} />
+            className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-[10px] text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            <Icon name="close" size={20} />
           </button>
           {sidebar(false)}
         </aside>
