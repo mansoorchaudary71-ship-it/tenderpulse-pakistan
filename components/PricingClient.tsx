@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { apiPath } from "@/lib/match";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { track } from "@/lib/analytics";
 
@@ -19,13 +20,14 @@ const payDetails: Record<string, string> = {
 };
 
 export default function PricingClient() {
+  const router = useRouter();
   const { user, demo, subscription, accessToken, refreshSubscription } = useAuth();
   const [plan, setPlan] = useState<any>(null);
   const [method, setMethod] = useState("raast");
   const [msg, setMsg] = useState("");
 
   async function startTrial() { track("trial_start");
-    if (!user) { window.location.href = "/signup?next=/dashboard"; return; }
+    if (!user) { router.push("/signup?next=/dashboard"); return; }
     if (demo) {
       const trial = { plan: "pro", status: "trialing", trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString() };
       localStorage.setItem("tp-demo-subscription", JSON.stringify(trial));
@@ -42,7 +44,7 @@ export default function PricingClient() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) { track("payment_submit",{plan:plan?.id});
     e.preventDefault();
-    if (!user) { window.location.href = "/login?next=/pricing"; return; }
+    if (!user) { router.push("/login?next=/pricing"); return; }
     const f = new FormData(e.currentTarget);
     f.set("plan", plan.id); f.set("amount", String(plan.price));
     if (demo) { // static preview has no API server; demo record stays in browser

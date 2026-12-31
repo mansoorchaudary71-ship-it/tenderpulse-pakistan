@@ -78,7 +78,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     const sb = getSupabase(); if (!sb) return "Supabase keys not configured.";
     const { data, error } = await sb.auth.signUp({
       email, password,
-      options: { data: { company }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: { data: { company }, emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback` },
     });
     if (error) return error.message;
     if (!data.session) return "CONFIRM_EMAIL";

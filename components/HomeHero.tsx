@@ -5,8 +5,13 @@ import { useLanguage } from "@/lib/i18n";
 
 export default function HomeHero() {
   const { t } = useLanguage();
-  const feats: [string, string][] = [
-    [t("feat1t"), t("feat1d")], [t("feat2t"), t("feat2d")], [t("feat3t"), t("feat3d")],
+  // Each card links to its own working page. Use next/link (never a raw
+  // <a href="/...">) so the GitHub Pages basePath (/tenderpulse-pakistan)
+  // is prepended — a raw absolute href 404s on the preview.
+  const feats: [string, string, string, string][] = [
+    [t("feat1t"), t("feat1d"), "/dashboard", t("feat1b")],
+    [t("feat2t"), t("feat2d"), "/sources", t("feat2b")],
+    [t("feat3t"), t("feat3d"), "/dashboard/bid-room", t("feat3b")],
   ];
   return <>
     <section className="max-w-7xl mx-auto px-4 py-14 grid lg:grid-cols-2 gap-10 items-center">
@@ -27,9 +32,9 @@ export default function HomeHero() {
       <div className="hero-slide"><TenderPreview /></div>
     </section>
     <section className="max-w-7xl mx-auto px-4 pb-14 grid md:grid-cols-3 gap-4">
-      {feats.map(([title, desc], i) => (
+      {feats.map(([title, desc, href, cta], i) => (
         <div key={title} className={`card num-card p-5 border-t-4 ${i%2?"border-t-amber2 reveal-even":"border-t-emerald2 reveal-odd"}`} style={{animationDelay:`${i*0.12}s`}}>
-          <span className="idx">0{i+1}</span><h2 className="font-bold text-lg mt-1">{title}</h2><p className="text-muted mt-2">{desc}</p><a className="btn mt-4" href="/dashboard/tools">Open Tool</a>
+          <span className="idx">0{i+1}</span><h2 className="font-bold text-lg mt-1">{title}</h2><p className="text-muted mt-2">{desc}</p><Link className="btn mt-4" href={href}>{cta}</Link>
         </div>
       ))}
     </section>
