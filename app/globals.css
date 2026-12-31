@@ -243,8 +243,8 @@ header nav a { border-radius: 6px; padding: 0.3rem 0.5rem; }
 header nav a:hover { background: var(--soft-blue); color: var(--proc-blue); }
 /* Sidebar (navy): secondary text, lighter-navy hover, blue active */
 aside nav a { color: #cbd5e1; }
-aside nav a:hover { background: #1e4a7a; color: #fff; }
-aside nav a.nav-active { background: var(--proc-blue); color: #fff; }
+aside nav a:hover { background: #1a4059; color: #fff; }
+aside nav a.nav-active { background: #087f65; color: #fff; }
 [title] { }
 .tooltip { background: var(--gov-navy); color: #fff; }
 
