@@ -50,7 +50,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             <AuthStatus />
           </div>
         </div>
-        <div className="h-1 bg-procblue" />
+        <div className="h-1" style={{background:"linear-gradient(90deg,#102B3F,#087F65)"}} />
       </header>
       <main id="main">{children}</main>
       <footer className="bg-navy text-slate-200 mt-16">

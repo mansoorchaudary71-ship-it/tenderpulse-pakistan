@@ -15,18 +15,22 @@
   --font-mono: "JetBrains Mono";
   --font-urdu: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif;
   /* Government Procurement SaaS colour system — exact palette, ~70/20/10 */
-  --gov-navy: #163a63;
-  --proc-blue: #2563a6;
-  --proc-blue-hover: #1d4f87;
-  --soft-blue: #eaf2fa;
+  --gov-navy: #102b3f;
+  --proc-blue: #087f65;
+  --proc-blue-hover: #066b55;
+  --soft-blue: #ecfdf5;
+  --violet: #8b5cf6;
+  --violet-bg: #f5f3ff;
+  --info: #3b82f6;
+  --info-bg: #eff6ff;
   --bg: #f8fafc;
   --bg-2: #f1f5f9;
-  --text: #1e293b;
+  --text: #0f172a;
   --text-2: #64748b;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
-  --success: #0f766e;
-  --success-bg: #ccfbf1;
+  --success: #16a34a;
+  --success-bg: #e6f4ea;
   --warning: #d97706;
   --warning-bg: #fff4e5;
   --danger: #dc2626;
@@ -134,8 +138,8 @@ aside label {
 .card {
   background: #fff;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(22, 58, 99, 0.04);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(16, 43, 63, 0.05);
 }
 .btn {
   background: var(--proc-blue);
@@ -189,17 +193,17 @@ aside label {
 }
 /* Tender status badges — text always shown, never colour alone */
 .status-draft { color: #475569; background: #f1f5f9; }
-.status-published { color: #2563a6; background: #eaf2fa; }
+.status-published { color: #2563eb; background: #eff6ff; }
 .status-open { color: #15803d; background: #e6f4ea; }
 .status-closing { color: #b45309; background: #fff4e5; }
 .status-closed { color: #475569; background: #f1f5f9; }
 .status-evaluation { color: #6d28d9; background: #ede9fe; }
-.status-awarded { color: #0f766e; background: #ccfbf1; }
+.status-awarded { color: #15803d; background: #e6f4ea; }
 .status-cancelled { color: #b91c1c; background: #fee2e2; }
 .alert-success { color: var(--success); background: var(--success-bg); }
 .alert-warning { color: #b45309; background: var(--warning-bg); }
 .alert-danger { color: #b91c1c; background: var(--danger-bg); }
-.alert-info { color: var(--proc-blue); background: var(--soft-blue); }
+.alert-info { color: #2563eb; background: var(--info-bg); }
 input,
 select,
 textarea {
@@ -315,18 +319,18 @@ tbody tr{animation:rowIn .45s cubic-bezier(.16,1,.3,1) both}
 tbody tr:nth-child(2){animation-delay:.06s}tbody tr:nth-child(3){animation-delay:.12s}tbody tr:nth-child(4){animation-delay:.18s}tbody tr:nth-child(5){animation-delay:.24s}
 
 .num-card{position:relative;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s,border-color .35s}
-.num-card:hover{transform:translateY(-4px);border-color:#2563a6;box-shadow:0 10px 24px rgba(22,58,99,.10)}
-.num-card .idx{font-family:var(--font-mono);font-size:.72rem;font-weight:700;color:#2563a6;letter-spacing:.08em}
+.num-card:hover{transform:translateY(-4px);border-color:#087f65;box-shadow:0 10px 24px rgba(16,43,63,.12)}
+.num-card .idx{font-family:var(--font-mono);font-size:.72rem;font-weight:700;color:#087f65;letter-spacing:.08em}
 .num-card:nth-child(even) .idx{color:#d97706}
-.specimen{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s;box-shadow:10px 10px 0 #eaf2fa}
+.specimen{transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s;box-shadow:10px 10px 0 #d1fae5}
 .specimen:hover{transform:translate(-3px,-3px);box-shadow:16px 16px 0 #cbd5e1}
 .btn,.btn-ghost{transition:transform .25s cubic-bezier(.16,1,.3,1),background .25s,border-color .25s}
 .btn:hover,.btn-ghost:hover{transform:translateY(-2px)}
 .tools-menu{position:relative}
 .tools-dropdown{position:absolute;top:calc(100% + 10px);left:0;min-width:230px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px;box-shadow:0 14px 32px rgba(22,58,99,.14);opacity:0;pointer-events:none;transform:translateY(-6px);transition:.25s cubic-bezier(.16,1,.3,1);z-index:50}
 .tools-menu:hover .tools-dropdown,.tools-menu:focus-within .tools-dropdown{opacity:1;pointer-events:auto;transform:none;animation:menuIn .28s cubic-bezier(.16,1,.3,1) both}
-.tools-dropdown a{display:flex;padding:10px 12px;border-radius:8px;color:#163a63}
-.tools-dropdown a:hover{background:#eaf2fa;color:#2563a6}
+.tools-dropdown a{display:flex;padding:10px 12px;border-radius:8px;color:#102b3f}
+.tools-dropdown a:hover{background:#ecfdf5;color:#087f65}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Phase 2 premium dashboard: hero / stats / analytics / tender table */
@@ -348,3 +352,17 @@ tbody tr:nth-child(2){animation-delay:.06s}tbody tr:nth-child(3){animation-delay
 .tp-matchbar{height:6px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin-top:4px}
 .tp-matchbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#087F65,#0FA47E)}
 @media (prefers-reduced-motion:reduce){.tp-stat:hover{transform:none}}
+
+/* Complete transformation: sources, activity, AI, notifications, map */
+.tp-sourcebar{height:8px;border-radius:999px;background:#F1F5F9;overflow:hidden}
+.tp-sourcebar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#087F65,#0FA47E);transition:width .6s cubic-bezier(.16,1,.3,1)}
+.tp-activity li{display:flex;gap:.6rem;align-items:flex-start}
+.tp-dot{width:9px;height:9px;border-radius:999px;margin-top:.35rem;flex:none}
+.tp-ai{background:linear-gradient(160deg,#FFFFFF,#F5F3FF);border-top:4px solid #8B5CF6}
+.tp-ai .badge{background:#F5F3FF;color:#6D28D9;border-color:#EDE9FE}
+.tp-mapdot{cursor:pointer;transition:opacity .2s}
+.tp-mapdot:hover circle{fill:#F59E0B}
+@keyframes tpPulse{0%{opacity:.9}50%{opacity:.35}100%{opacity:.9}}
+.tp-pulse{animation:tpPulse 2.2s ease-in-out infinite}
+.btn:active,.btn-ghost:active{transform:translateY(0) scale(.98)}
+@media (prefers-reduced-motion:reduce){.tp-pulse{animation:none}}
