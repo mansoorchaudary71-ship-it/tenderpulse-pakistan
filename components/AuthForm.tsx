@@ -28,7 +28,7 @@ function Form({ mode }: { mode: "login" | "signup" }) {
     <section className="max-w-md mx-auto px-4 py-14">
       <div className="card p-6">
         <h1 className="text-2xl font-bold">{mode === "login" ? "Login" : "Start 7-Day Free Trial"}</h1>
-        <p className="text-sm text-muted mt-2">{brand.name} — PEC contractors ke liye tender intelligence.</p>
+        <p className="text-sm text-muted mt-2"><Link href="/" aria-label={`${brand.name} — homepage`} className="rounded-[4px] font-semibold text-emerald2 outline-none transition hover:underline focus-visible:ring-2 focus-visible:ring-emerald-600/60">{brand.name}</Link> — PEC contractors ke liye tender intelligence.</p>
         {demo && <p className="mt-3 text-sm bg-amber-50 border border-amber-200 rounded-md p-3"><b className="text-amber2">DEMO MODE:</b> Supabase keys abhi set nahi hain, is liye ye login sirf is browser mein demo session banata hai — koi asal account ya data save nahi hota. Owner keys lagne par yehi page asal Supabase Auth se chalega.</p>}
         <form onSubmit={submit} className="space-y-3 mt-5">
           {mode === "signup" && <div><label>Company / firm name</label><input name="company" required minLength={2} placeholder="e.g. ABC Construction (Pvt) Ltd" /></div>}

@@ -128,12 +128,15 @@ export default function AppShell({ title, children }: { title: string; children:
   const sidebar = (compactable: boolean) => (
     <div className="flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden" style={{ background: NAVY }}>
       {/* Brand (mobile: right padding reserves space for the close button) */}
-      <div className={`flex shrink-0 flex-col items-center px-5 pb-4 pt-5 text-center ${compactable ? "" : "items-start pr-[68px] text-left"}`}>
-        <svg width="46" height="34" viewBox="0 0 48 36" aria-hidden="true" className="mb-1.5"><path d="M24 2 44 22l-7 7L24 16 11 29 4 22Z" fill="#0FA47E"/><path d="M24 16 37 29l-5 5-8-8-8 8-5-5Z" fill="#087F65" opacity=".72"/></svg>
-        <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
-          <span className={`font-head block font-bold leading-tight !text-white ${compactable ? "text-[19px] leading-[1.08]" : "text-[15px]"}`}>{brand.name}</span>
-          <span className="mt-1 block text-[10.5px] leading-tight text-slate-400">{t("sideTagline")}</span>
-        </span>
+      <div className={`shrink-0 px-5 pb-4 pt-5 ${compactable ? "" : "pr-[68px]"}`}>
+        <Link href="/" aria-label={`${brand.name} — homepage`} onClick={() => setDrawer(false)}
+          className={`flex flex-col rounded-[10px] outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70 ${compactable ? "items-center text-center" : "items-start text-left"}`}>
+          <svg width="46" height="34" viewBox="0 0 48 36" aria-hidden="true" className="mb-1.5"><path d="M24 2 44 22l-7 7L24 16 11 29 4 22Z" fill="#0FA47E"/><path d="M24 16 37 29l-5 5-8-8-8 8-5-5Z" fill="#087F65" opacity=".72"/></svg>
+          <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
+            <span className={`font-head block font-bold leading-tight !text-white ${compactable ? "text-[19px] leading-[1.08]" : "text-[15px]"}`}>{brand.name}</span>
+            <span className="mt-1 block text-[10.5px] leading-tight text-slate-400">{t("sideTagline")}</span>
+          </span>
+        </Link>
       </div>
 
       {/* New Bid */}

@@ -38,7 +38,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
     <div>
       <header className="bg-white border-b border-line sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-          <Link href="/" className="font-head font-bold text-lg"><span className="text-emerald2">●</span> {brand.name}</Link>
+          <Link href="/" aria-label={`${brand.name} — homepage`} className="font-head rounded-[8px] font-bold text-lg outline-none transition hover:opacity-80 focus-visible:ring-2 focus-visible:ring-emerald-600/60"><span className="text-emerald2" aria-hidden="true">●</span> {brand.name}</Link>
           <nav className="hidden md:flex gap-5 text-sm font-semibold text-muted" aria-label="Main">
             <Link href="/tenders/punjab">{t("navTenders")}</Link>
             <span className="tools-menu"><Link href="/dashboard/tools">Tools ▾</Link><span className="tools-dropdown"><Link href="/dashboard/tools#cdr">CDR Calculator</Link><Link href="/dashboard/tools#pec">PEC Lookup</Link><Link href="/dashboard/tools#boq">BOQ Estimator</Link><Link href="/dashboard/bid-room">Bid Room</Link></span></span>
@@ -56,7 +56,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
       <footer className="bg-navy text-slate-200 mt-16">
         <div className="max-w-7xl mx-auto px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
           <div>
-            <b className="text-white">{brand.name}</b>
+            <Link href="/" aria-label={`${brand.name} — homepage`} className="rounded-[6px] font-bold text-white outline-none transition hover:opacity-80 focus-visible:ring-2 focus-visible:ring-white/70">{brand.name}</Link>
             <p className="mt-2 text-slate-300 leading-6">Independent tender intelligence by {brand.owner}. Not a government department. Always verify from the official notice.</p>
             <div className="flex flex-col gap-2 mt-4">
               <a className="btn text-center" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp {brand.phone}</a>
