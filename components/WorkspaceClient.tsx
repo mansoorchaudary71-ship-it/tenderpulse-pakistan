@@ -1,0 +1,259 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useAuth } from "@/components/AuthProvider";
+import { getSupabase } from "@/lib/supabase/client";
+import { demoGet, demoSet } from "@/lib/demo-store";
+import { DemoBanner, EmptyState, LoadingState } from "@/components/States";
+import { track } from "@/lib/analytics";
+import { brand } from "@/config/brand";
+
+const PEC = ["C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"];
+const CODES = ["CE01", "CE02", "CE09", "CE10", "EE04", "ME06"];
+const DISTRICTS = ["Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Okara", "Gujranwala"];
+
+function Chips({ options, value, set }: { options: string[]; value: string[]; set: (v: string[]) => void }) {
+  return <div className="flex flex-wrap gap-2">{options.map(o => {
+    const on = value.includes(o);
+    return <button key={o} type="button" aria-pressed={on}
+      className={`badge !py-1.5 !px-3 ${on ? "bg-emerald2 text-white" : "bg-white"}`}
+      onClick={() => set(on ? value.filter(x => x !== o) : [...value, o])}>{o}</button>;
+  })}</div>;
+}
+
+/* ---------------- Onboarding ---------------- */
+export function OnboardingClient() {
+  const { user, demo } = useAuth();
+  const [step, setStep] = useState(0);
+  const [company, setCompany] = useState(""); const [pec, setPec] = useState("C-4");
+  const [codes, setCodes] = useState<string[]>([]); const [districts, setDistricts] = useState<string[]>([]);
+  const [whatsapp, setWhatsapp] = useState(""); const [msg, setMsg] = useState("");
+  useEffect(() => { const s = demoGet<any>("tp-profile", null); if (s) { setCompany(s.company || ""); setPec(s.pec || "C-4"); setCodes(s.codes || []); setDistricts(s.districts || []); setWhatsapp(s.whatsapp || ""); } }, []);
+  async function finish() {
+    const profile = { company, pec, codes, districts, whatsapp, onboarded: true };
+    demoSet("tp-profile", profile);
+    if (!demo && user) {
+      const sb = getSupabase();
+      await sb?.from("profiles").upsert({ id: user.id, email: user.email, company, pec_category: pec, phone: whatsapp, onboarded: true });
+      await sb?.from("alert_preferences").upsert({ user_id: user.id, whatsapp, districts, pec_codes: codes });
+    }
+    track("onboarding_complete", { pec });
+    setMsg(demo ? "DEMO: onboarding is browser mein save ho gaya. Alerts aapke PEC codes/districts par match honge." : "Onboarding complete — alerts aapke profile par match honge.");
+  }
+  const steps = ["Firm", "PEC profile", "Districts & alerts"];
+  return <div className="max-w-2xl">
+    {demo && <DemoBanner text="onboarding sirf is browser mein save hota hai. Supabase keys ke baad profile database mein jayega." />}
+    <ol className="flex gap-2 mb-4" aria-label="Onboarding progress">{steps.map((s, i) =>
+      <li key={s} aria-current={step === i ? "step" : undefined} className={`badge !py-1.5 !px-3 ${step >= i ? "bg-emerald2 text-white" : "bg-white"}`}>{i + 1}. {s}</li>)}</ol>
+    <div className="card p-6 space-y-4">
+      {step === 0 && <><h2 className="font-bold text-lg">Aapki firm</h2>
+        <div><label htmlFor="co">Company / firm name</label><input id="co" value={company} onChange={e => setCompany(e.target.value)} placeholder="ABC Construction (Pvt) Ltd" /></div>
+        <div><label htmlFor="wa">WhatsApp number (alerts ke liye)</label><input id="wa" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+923001234567" inputMode="tel" /></div></>}
+      {step === 1 && <><h2 className="font-bold text-lg">PEC category aur specialization</h2>
+        <div><label htmlFor="pec">PEC category</label><select id="pec" value={pec} onChange={e => setPec(e.target.value)}>{PEC.map(p => <option key={p}>{p}</option>)}</select></div>
+        <div><label>Specialization codes</label><Chips options={CODES} value={codes} set={setCodes} /></div>
+        <p className="text-xs text-muted">Financial limits current PEC rules se verify karein — yahan koi limit invent nahi ki gayi.</p></>}
+      {step === 2 && <><h2 className="font-bold text-lg">Target districts</h2>
+        <Chips options={DISTRICTS} value={districts} set={setDistricts} />
+        <p className="text-sm text-muted">Daily digest 12:00 PM PKT. Closing-soon aur corrigendum alerts in districts par ayenge.</p></>}
+      {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg} <Link className="underline" href="/dashboard">Dashboard kholein</Link></p>}
+      <div className="flex gap-2">
+        {step > 0 && <button className="btn-ghost" onClick={() => setStep(step - 1)}>Back</button>}
+        {step < 2 ? <button className="btn" onClick={() => setStep(step + 1)}>Next</button>
+          : <button className="btn" onClick={finish}>Finish onboarding</button>}
+        <Link className="btn-ghost" href="/dashboard">Skip</Link>
+      </div>
+    </div>
+  </div>;
+}
+
+/* ---------------- Settings / profile ---------------- */
+export function SettingsClient() {
+  const { user, demo, signOut } = useAuth();
+  const [company, setCompany] = useState(""); const [phone, setPhone] = useState("");
+  const [pec, setPec] = useState("C-4"); const [msg, setMsg] = useState("");
+  const [emailDigest, setEmailDigest] = useState(true); const [waAlerts, setWaAlerts] = useState(true);
+  useEffect(() => {
+    const s = demoGet<any>("tp-profile", {}); setCompany(s.company || ""); setPhone(s.whatsapp || ""); setPec(s.pec || "C-4");
+    const n = demoGet<any>("tp-notif-prefs", {}); setEmailDigest(n.emailDigest !== false); setWaAlerts(n.waAlerts !== false);
+    if (!demo && user) getSupabase()?.from("profiles").select("company,phone,pec_category").eq("id", user.id).maybeSingle()
+      .then(({ data }) => { if (data) { setCompany(data.company || ""); setPhone(data.phone || ""); setPec(data.pec_category || "C-4"); } });
+  }, [demo, user]);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    demoSet("tp-profile", { ...demoGet<any>("tp-profile", {}), company, whatsapp: phone, pec });
+    demoSet("tp-notif-prefs", { emailDigest, waAlerts });
+    if (!demo && user) {
+      const { error } = await getSupabase()!.from("profiles").upsert({ id: user.id, email: user.email, company, phone, pec_category: pec });
+      setMsg(error ? error.message : "Profile save ho gaya.");
+    } else setMsg("DEMO: settings is browser mein save ho gayi hain.");
+    track("settings_save");
+  }
+  async function changePassword(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (demo) { setMsg("DEMO: password change Supabase keys ke baad asal hoga."); return; }
+    const pw = String(new FormData(e.currentTarget).get("password") || "");
+    const { error } = await getSupabase()!.auth.updateUser({ password: pw });
+    setMsg(error ? error.message : "Password change ho gaya.");
+  }
+  return <div className="max-w-2xl space-y-4">
+    {demo && <DemoBanner text="settings sirf is browser mein save hoti hain." />}
+    <form onSubmit={save} className="card p-6 space-y-4">
+      <h2 className="font-bold text-lg">Profile</h2>
+      <div><label>Email</label><input value={user?.email || ""} disabled aria-readonly="true" /></div>
+      <div><label htmlFor="co2">Company</label><input id="co2" value={company} onChange={e => setCompany(e.target.value)} /></div>
+      <div><label htmlFor="ph">Phone / WhatsApp</label><input id="ph" value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" /></div>
+      <div><label htmlFor="pec2">PEC category</label><select id="pec2" value={pec} onChange={e => setPec(e.target.value)}>{PEC.map(p => <option key={p}>{p}</option>)}</select></div>
+      <fieldset className="space-y-2"><legend className="font-semibold text-sm">Notifications</legend>
+        <label className="!flex gap-2 items-center"><input type="checkbox" className="!w-auto" checked={emailDigest} onChange={e => setEmailDigest(e.target.checked)} /> Daily email digest (12:00 PM PKT)</label>
+        <label className="!flex gap-2 items-center"><input type="checkbox" className="!w-auto" checked={waAlerts} onChange={e => setWaAlerts(e.target.checked)} /> WhatsApp closing-soon alerts</label>
+      </fieldset>
+      {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg}</p>}
+      <button className="btn">Save settings</button>
+    </form>
+    <form onSubmit={changePassword} className="card p-6 space-y-3">
+      <h2 className="font-bold">Password change</h2>
+      <div><label htmlFor="pw">New password (min 8)</label><input id="pw" name="password" type="password" required minLength={8} autoComplete="new-password" /></div>
+      <button className="btn-ghost">Change password</button>
+    </form>
+    <div className="card p-6">
+      <h2 className="font-bold text-crimson">Account</h2>
+      <p className="text-sm text-muted mt-1">Account delete karne ke liye support ticket banayein ya WhatsApp karein — data owner verification ke baad delete hoga.</p>
+      <div className="flex gap-2 mt-3"><button className="btn-ghost" onClick={signOut}>Logout</button>
+        <Link className="btn-ghost" href="/dashboard/support">Support ticket</Link></div>
+    </div>
+  </div>;
+}
+
+/* ---------------- Subscription ---------------- */
+export function SubscriptionClient() {
+  const { subscription, demo, refreshSubscription } = useAuth();
+  const [msg, setMsg] = useState("");
+  const end = subscription?.trial_ends_at || subscription?.current_period_end;
+  const days = end ? Math.max(0, Math.ceil((new Date(end).getTime() - Date.now()) / 864e5)) : null;
+  async function cancel() {
+    if (demo) { demoSet("tp-demo-subscription", { ...subscription, status: "cancelled" }); await refreshSubscription(); setMsg("DEMO: subscription cancel mark ho gayi (browser only)."); return; }
+    const sb = getSupabase(); const { data } = await sb!.auth.getUser();
+    if (data.user) await sb!.from("subscriptions").update({ status: "cancelled" }).eq("user_id", data.user.id).eq("status", "active");
+    await refreshSubscription(); setMsg("Subscription cancel ho gayi. Period end tak access rahega.");
+  }
+  if (!subscription) return <EmptyState title="Koi subscription nahi" text="7-day free trial shuru karein ya plan choose karein." href="/pricing" cta="Plans dekhein" />;
+  return <div className="max-w-2xl space-y-4">
+    {demo && <DemoBanner text="subscription record is browser ka demo hai." />}
+    <div className="card p-6">
+      <p className="text-sm text-muted">Current plan</p>
+      <h2 className="text-2xl font-extrabold capitalize">{subscription.plan} <span className="badge bg-emerald-50 text-emerald2">{subscription.status}</span></h2>
+      {end && <p className="text-sm mt-2">{subscription.status === "trialing" ? "Trial ends" : "Period ends"}: <b className="mono">{new Date(end).toLocaleDateString("en-PK")}</b> ({days} din baqi)</p>}
+      <div className="flex flex-wrap gap-2 mt-5">
+        <Link className="btn" href="/pricing">Upgrade / renew</Link>
+        <Link className="btn-ghost" href="/dashboard/invoices">Invoices &amp; receipts</Link>
+        {subscription.status !== "cancelled" && <button className="btn-ghost !text-crimson" onClick={cancel}>Cancel subscription</button>}
+      </div>
+      {msg && <p className="text-sm font-semibold text-emerald2 mt-3" role="status">{msg}</p>}
+    </div>
+    <p className="text-xs text-muted">Payment Raast/JazzCash/EasyPaisa/bank se manual hai; admin receipt verify karke 30 din activate karta hai. Prices launch placeholders hain.</p>
+  </div>;
+}
+
+/* ---------------- Invoices / receipts ---------------- */
+type Proof = { id: string; plan: string; method: string; reference?: string; amount?: number; status: string; created_at?: string };
+export function InvoicesClient() {
+  const { demo } = useAuth();
+  const [rows, setRows] = useState<Proof[] | null>(null);
+  useEffect(() => {
+    if (demo) { setRows(demoGet<Proof[]>("tp-demo-proofs", [])); return; }
+    getSupabase()?.from("payment_proofs").select("id,plan,method,reference,amount,status,created_at")
+      .order("created_at", { ascending: false }).then(({ data }) => setRows(data || []));
+  }, [demo]);
+  function download(r: Proof) {
+    const text = `${brand.name} — Payment Receipt\nID: ${r.id}\nPlan: ${r.plan}\nMethod: ${r.method}\nReference: ${r.reference || "-"}\nAmount: PKR ${r.amount || "-"}\nStatus: ${r.status}\n${demo ? "DEMO RECORD — asal invoice nahi\n" : ""}`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = `tenderpulse-receipt-${r.id}.txt`; a.click();
+  }
+  if (!rows) return <LoadingState />;
+  if (!rows.length) return <EmptyState title="Koi invoice nahi" text="Payment receipt submit karne ke baad yahan invoice/receipt nazar ayega." href="/pricing" cta="Plan choose karein" />;
+  return <div>{demo && <DemoBanner text="ye receipts is browser ke demo records hain." />}
+    <div className="card p-5 overflow-x-auto"><table>
+      <thead><tr><th>ID</th><th>Plan</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+      <tbody>{rows.map(r => <tr key={r.id}><td className="mono">{r.id}</td><td>{r.plan}</td><td>{r.method}</td>
+        <td className="mono">{r.reference || "—"}</td><td className="mono">{r.amount ? "PKR " + Number(r.amount).toLocaleString("en-PK") : "—"}</td>
+        <td><span className="badge bg-amber-50 text-amber2">{r.status}</span></td>
+        <td><button className="btn-ghost !py-1" onClick={() => download(r)}>Download</button></td></tr>)}</tbody>
+    </table></div></div>;
+}
+
+/* ---------------- Notifications ---------------- */
+type Notif = { id: string; title: string; body: string; read: boolean; created_at?: string };
+export function NotificationsClient() {
+  const { demo } = useAuth();
+  const [rows, setRows] = useState<Notif[] | null>(null);
+  useEffect(() => {
+    if (demo) {
+      setRows(demoGet<Notif[]>("tp-notifications", [
+        { id: "demo-1", title: "SAMPLE: Closing soon", body: "Demo notification — live tenders connect honay par asal alerts ayenge.", read: false },
+        { id: "demo-2", title: "SAMPLE: Corrigendum updated", body: "Demo corrigendum alert.", read: false },
+      ])); return;
+    }
+    getSupabase()?.from("notifications").select("id,title,body,read,created_at").order("created_at", { ascending: false }).limit(50)
+      .then(({ data }) => setRows(data || []));
+  }, [demo]);
+  function markAll() {
+    const next = (rows || []).map(r => ({ ...r, read: true })); setRows(next);
+    if (demo) demoSet("tp-notifications", next);
+    else getSupabase()?.from("notifications").update({ read: true }).eq("read", false);
+  }
+  if (!rows) return <LoadingState />;
+  if (!rows.length) return <EmptyState title="Koi notification nahi" text="Closing-soon, corrigendum aur payment alerts yahan ayenge." href="/dashboard/alerts" cta="Alert preferences" />;
+  return <div>{demo && <DemoBanner text="sample notifications hain, live alerts ingestion ke baad ayenge." />}
+    <button className="btn-ghost mb-3" onClick={markAll}>Sab read mark karein</button>
+    <div className="space-y-2">{rows.map(r =>
+      <article key={r.id} className={`card p-4 ${r.read ? "opacity-70" : "border-l-4 !border-l-emerald2"}`}>
+        <h2 className="font-bold text-sm">{r.title} {!r.read && <span className="badge bg-emerald-50 text-emerald2">New</span>}</h2>
+        <p className="text-sm text-muted mt-1">{r.body}</p>
+      </article>)}</div></div>;
+}
+
+/* ---------------- Support tickets ---------------- */
+type Ticket = { id: string; subject: string; message: string; status: string; created_at?: string };
+export function SupportClient() {
+  const { user, demo } = useAuth();
+  const [rows, setRows] = useState<Ticket[]>([]); const [msg, setMsg] = useState("");
+  useEffect(() => {
+    if (demo) { setRows(demoGet<Ticket[]>("tp-tickets", [])); return; }
+    getSupabase()?.from("support_tickets").select("id,subject,message,status,created_at").order("created_at", { ascending: false })
+      .then(({ data }) => setRows(data || []));
+  }, [demo]);
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const ticket = { subject: String(f.get("subject")), message: String(f.get("message")) };
+    track("support_ticket");
+    if (demo) {
+      const next = [{ id: "DEMO-T-" + Date.now(), ...ticket, status: "open" }, ...rows];
+      setRows(next); demoSet("tp-tickets", next);
+      setMsg("DEMO: ticket is browser mein save ho gaya. Fori madad ke liye WhatsApp karein.");
+    } else {
+      const { error } = await getSupabase()!.from("support_tickets").insert({ user_id: user?.id, ...ticket });
+      setMsg(error ? error.message : "Ticket submit ho gaya. Email par jawab ayega.");
+      if (!error) setRows([{ id: "new", ...ticket, status: "open" }, ...rows]);
+    }
+    e.currentTarget.reset();
+  }
+  return <div className="grid lg:grid-cols-2 gap-4 items-start">
+    <form onSubmit={submit} className="card p-6 space-y-3">
+      <h2 className="font-bold text-lg">Support ticket</h2>
+      {demo && <p className="text-sm bg-amber-50 border border-amber-200 rounded-md p-3"><b className="text-amber2">DEMO:</b> ticket server par nahi jata. Asal support WhatsApp par hai: <a className="font-bold text-emerald2" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a></p>}
+      <div><label htmlFor="subj">Subject</label><input id="subj" name="subject" required minLength={3} /></div>
+      <div><label htmlFor="tmsg">Message</label><textarea id="tmsg" name="message" required minLength={10} rows={5} /></div>
+      {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg}</p>}
+      <button className="btn">Submit ticket</button>
+    </form>
+    <div className="space-y-2">
+      <h2 className="font-bold">Mere tickets</h2>
+      {!rows.length && <EmptyState title="Koi ticket nahi" text="Masla ho to ticket banayein ya WhatsApp karein." />}
+      {rows.map(r => <article key={r.id} className="card p-4">
+        <h3 className="font-bold text-sm">{r.subject} <span className="badge bg-amber-50 text-amber2">{r.status}</span></h3>
+        <p className="text-sm text-muted mt-1">{r.message}</p></article>)}
+    </div>
+  </div>;
+}

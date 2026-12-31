@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
+import { track } from "@/lib/analytics";
 
 const plans = [
   { id: "starter", name: "Starter", price: 2999, features: ["1 province", "Daily email digest", "CDR calculator"] },
@@ -22,7 +23,7 @@ export default function PricingClient() {
   const [method, setMethod] = useState("raast");
   const [msg, setMsg] = useState("");
 
-  async function startTrial() {
+  async function startTrial() { track("trial_start");
     if (!user) { window.location.href = "/signup?next=/dashboard"; return; }
     if (demo) {
       const trial = { plan: "pro", status: "trialing", trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString() };
@@ -38,7 +39,7 @@ export default function PricingClient() {
     await refreshSubscription();
   }
 
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) { track("payment_submit",{plan:plan?.id});
     e.preventDefault();
     if (!user) { window.location.href = "/login?next=/pricing"; return; }
     const f = new FormData(e.currentTarget);

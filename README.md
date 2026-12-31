@@ -46,3 +46,6 @@ Security headers + CSP, Zod validation, rate limiting, Supabase RLS, role model 
 - Payment account details come from `NEXT_PUBLIC_PAY_*` env vars — no account number is hard-coded.
 - **Demo mode** (keys absent or `NEXT_PUBLIC_DEMO_MODE=true`): login/trial/payment/admin flow works in-browser only, clearly labelled DEMO; nothing is stored server-side and no real account/payment exists.
 - Owner to go live: create Supabase free project, run `supabase/schema.sql`, fill `.env.local` from `.env.example` (URL, anon + service keys, ADMIN_EMAIL, payment details), set own `profiles.role='admin'`, set `NEXT_PUBLIC_DEMO_MODE=false`, deploy on Hostinger (Node) — GitHub Pages preview stays demo/static.
+
+## SaaS completeness (2026-12-31)
+Onboarding (`/dashboard/onboarding`), settings/profile + password + notification prefs, subscription management (plan/trial countdown/cancel), invoices/receipts with download, notifications centre, support tickets, analytics hooks (GA4/Plausible env-gated, no ID = no calls), loading/error/empty states, skip-link/focus-visible/reduced-motion accessibility, noindex dashboard pages, robots disallow, HSTS/COOP/CSP security headers. Demo-labelled in browser until Supabase keys are set; support_tickets + notifications tables with RLS in schema.

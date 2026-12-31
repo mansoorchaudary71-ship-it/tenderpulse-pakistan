@@ -50,7 +50,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
         </div>
         <div className="h-1 bg-gradient-to-r from-deepgreen via-emerald2 to-amber2" />
       </header>
-      <main>{children}</main>
+      <main id="main">{children}</main>
       <footer className="bg-navy text-slate-200 mt-16">
         <div className="max-w-7xl mx-auto px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
           <div>

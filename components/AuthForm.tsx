@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { brand } from "@/config/brand";
+import { track } from "@/lib/analytics";
 
 function Form({ mode }: { mode: "login" | "signup" }) {
   const { signIn, signUp, demo } = useAuth();
@@ -21,7 +22,7 @@ function Form({ mode }: { mode: "login" | "signup" }) {
     setBusy(false);
     if (err === "CONFIRM_EMAIL") { setMsg("Account ban gaya — email par confirmation link bheja gaya hai. Confirm karke login karein, phir 7-day trial activate hoga."); return; }
     if (err) { setMsg(err); return; }
-    router.push(next);
+    track(mode==="signup"?"signup":"login"); if(mode==="signup") track("trial_start"); router.push(next);
   }
   return (
     <section className="max-w-md mx-auto px-4 py-14">

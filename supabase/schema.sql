@@ -54,3 +54,14 @@ create policy "own receipt upload" on storage.objects for insert to authenticate
 create policy "own receipt read" on storage.objects for select to authenticated
   using(bucket_id='payment-receipts' and ((storage.foldername(name))[1]=auth.uid()::text
     or exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin')));
+
+-- ===== SaaS completeness (2026-12-31) =====
+alter table profiles add column if not exists phone text;
+alter table profiles add column if not exists onboarded boolean default false;
+create table if not exists support_tickets(id uuid primary key default gen_random_uuid(),user_id uuid references profiles(id),subject text,message text,status text default 'open',created_at timestamptz default now());
+create table if not exists notifications(id uuid primary key default gen_random_uuid(),user_id uuid references profiles(id),title text,body text,read boolean default false,created_at timestamptz default now());
+alter table support_tickets enable row level security;
+alter table notifications enable row level security;
+create policy "own tickets" on support_tickets for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
+create policy "own notifications" on notifications for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
+create policy "admin read tickets" on support_tickets for select using(exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin'));
