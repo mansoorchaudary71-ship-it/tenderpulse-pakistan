@@ -1,6 +1,5 @@
-"""Agent 2: fetch e-paper pages (Jang/Dawn/Nawaiwaqt/Express), detect tender ad boxes, crop, upload to Supabase Storage. Respect publisher terms."""
+"""Wrapper — real implementation in epaper_cropper.py."""
 import sys
-def main():
-    print("E-Paper Vision: configure sources + storage. No fake cutouts created.")
-    return 0
-if __name__=="__main__": sys.exit(main())
+from epaper_cropper import main
+if __name__ == "__main__":
+    sys.exit(main())

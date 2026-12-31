@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { apiPath } from "@/lib/match";
 import { useAuth } from "@/components/AuthProvider";
 import { getSupabase } from "@/lib/supabase/client";
+import { tenders as sampleTenders } from "@/lib/data";
 
 type Row = { id: string; plan: string; method: string; reference?: string; amount?: number; status: string; email?: string; receipt_url?: string | null };
 
@@ -9,6 +11,14 @@ export default function AdminClient() {
   const { demo, accessToken } = useAuth();
   const [rows, setRows] = useState<Row[]>([]);
   const [msg, setMsg] = useState("");
+  const [logs, setLogs] = useState<any[]>([]);
+  const [logMsg, setLogMsg] = useState("");
+  async function loadLogs() {
+    if (demo) { setLogMsg("DEMO: agent_logs Supabase keys ke baad yahan ayenge. Agents local run par skip reason print karte hain."); return; }
+    const sb = getSupabase(); if (!sb) return;
+    const { data, error } = await sb.from("agent_logs").select("agent,status,message,created_at").order("created_at", { ascending: false }).limit(30);
+    if (error) setLogMsg("Logs load nahi huay: " + error.message); else { setLogs(data || []); setLogMsg(data?.length ? "" : "Abhi koi agent log nahi hai."); }
+  }
 
   const load = useCallback(async () => {
     if (demo) {
@@ -36,7 +46,7 @@ export default function AdminClient() {
       return;
     }
     const token = await accessToken();
-    const r = await fetch("/api/admin/approve", {
+    const r = await fetch(apiPath("/api/admin/approve"), {
       method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ id: row.id, action }),
     }).catch(() => null);
@@ -86,8 +96,23 @@ export default function AdminClient() {
           {!rows.length && <p className="text-sm text-muted mt-3">Abhi koi payment proof nahi hai.</p>}
         </section>
         <section className="card p-5">
-          <h2 className="font-bold">AI-parsed tenders &amp; scraping</h2>
-          <p className="text-muted text-sm mt-2">Trigger runs from GitHub Actions workflow <span className="mono">daily-tender-agents.yml</span>. Inspect agent_logs in Supabase.</p>
+          <h2 className="font-bold">AI-parsed tenders &amp; agent runs</h2>
+          <p className="text-muted text-sm mt-2">Agents: portal_scout, epaper_cropper, civil_analyst, client_concierge — daily 11:15 AM PKT + every 4 hours. Keys na hon to har agent saaf skip log karta hai, fake data nahi banta.</p>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <a className="btn" target="_blank" rel="noopener noreferrer" href="https://github.com/mansoorchaudary71-ship-it/tenderpulse-pakistan/actions/workflows/daily-tender-agents.yml">Run agents (GitHub Actions)</a>
+            <button className="btn-ghost" onClick={loadLogs}>Agent logs dekhein</button>
+          </div>
+          {logs.length > 0 && <div className="overflow-x-auto mt-3"><table>
+            <thead><tr><th>Agent</th><th>Status</th><th>Message</th><th>Time</th></tr></thead>
+            <tbody>{logs.map((l: any, i: number) => <tr key={i}><td className="mono">{l.agent}</td><td>{l.status}</td><td className="text-muted">{l.message}</td><td className="mono">{l.created_at}</td></tr>)}</tbody>
+          </table></div>}
+          {logMsg && <p className="text-sm text-muted mt-2">{logMsg}</p>}
+          <h3 className="font-bold mt-5">Tender inspect (sample set)</h3>
+          <div className="overflow-x-auto mt-2"><table>
+            <thead><tr><th>ID</th><th>Title</th><th>Source</th><th>Closing</th></tr></thead>
+            <tbody>{sampleTenders.map(t => <tr key={t.id}><td className="mono">{t.id}</td><td>{t.title}</td><td>{t.source}</td><td className="mono">{new Date(t.closing).toLocaleDateString("en-PK")}</td></tr>)}</tbody>
+          </table></div>
+          <p className="text-xs text-muted mt-2">Live tenders Supabase tenders table mein edit hote hain (admin RLS policy lagi hai); yahan sample sirf inspect ke liye hai.</p>
         </section>
       </div>
       <aside className="card p-4 h-fit">

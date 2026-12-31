@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { apiPath } from "@/lib/match";
 import { getSupabase, isDemoMode } from "@/lib/supabase/client";
 
 export type AuthUser = { id: string; email: string; demo?: boolean };
@@ -81,7 +82,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     });
     if (error) return error.message;
     if (!data.session) return "CONFIRM_EMAIL";
-    await fetch("/api/trial", { method: "POST", headers: { Authorization: `Bearer ${data.session.access_token}` } });
+    await fetch(apiPath("/api/trial"), { method: "POST", headers: { Authorization: `Bearer ${data.session.access_token}` } });
     await refreshSubscription();
     return null;
   };

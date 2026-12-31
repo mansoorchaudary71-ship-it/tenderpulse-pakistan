@@ -36,3 +36,12 @@
 
 ## Owner steps for live
 Supabase project + schema, env keys, payment accounts, final pricing, domain, Hostinger deploy, workflow file via browser.
+
+## Principal audit upgrade (2026-12-31)
+- Dashboard: full filters (source incl. Balochistan PPRA, province, district, PEC category+code, budget min/max, New Today / Corrigendum / Closing 48h, search), dynamic AI match from saved firm profile (Alerts), buyer intelligence drawer, split-view zoom in/out, summary download, real Add to Bid Room (localStorage + Supabase sync), WhatsApp full specs, live countdown, department+regional analytics.
+- Tools: CDR 2/3/5% + PEC category-rank eligibility (limits labelled check PEC, none invented), BOQ mix-ratio cement bags/sand/crush, steel, brickwork, road earthwork/asphalt.
+- Bid Room: kanban+list, 6-doc readiness checklist, editable team tasks, vendor quotes, notes, localStorage persistence, Supabase bid_pipeline upsert when logged in.
+- Backend: schema RLS recursion fix (is_admin security-definer), bid_pipeline jsonb, corrigendum old/new dates, payment method check, tender-cutouts bucket, indexes; alerts API persists; base-path-safe API fetches.
+- Agents: real stdlib implementations portal_scout / epaper_cropper / civil_analyst / client_concierge (+ common.py); no keys/URLs = labelled skip, zero fake data. Workflow 11:15 PKT + every 4h (file add via browser — App permission).
+- Admin: payment approve/reject, agent logs viewer, tender inspect, GitHub Actions run link.
+- Owner steps remain: Supabase project+schema+keys, payment accounts, final pricing, PORTAL_URLS/EPAPER_URLS secrets, Gemini/Resend keys, domain, Hostinger Node deploy, workflow file via browser.

@@ -65,3 +65,63 @@ alter table notifications enable row level security;
 create policy "own tickets" on support_tickets for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
 create policy "own notifications" on notifications for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
 create policy "admin read tickets" on support_tickets for select using(exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin'));
+
+-- ===== Principal audit fixes (2026-12-31) =====
+-- RLS recursion fix: admin check via security-definer function, never a
+-- profiles subquery inside a profiles policy.
+create or replace function public.is_admin() returns boolean
+language sql security definer set search_path = public stable as $$
+  select exists(select 1 from public.profiles where id = auth.uid() and role = 'admin')
+$$;
+drop policy if exists "admin read profiles" on profiles;
+drop policy if exists "admin read payments" on payment_proofs;
+drop policy if exists "admin read subs" on subscriptions;
+drop policy if exists "admin read tickets" on support_tickets;
+drop policy if exists "admin logs" on agent_logs;
+drop policy if exists "own receipt read" on storage.objects;
+create policy "admin read profiles" on profiles for select using(public.is_admin());
+create policy "admin read payments" on payment_proofs for select using(public.is_admin());
+create policy "admin read subs" on subscriptions for select using(public.is_admin());
+create policy "admin read tickets" on support_tickets for select using(public.is_admin());
+create policy "admin logs" on agent_logs for select using(public.is_admin());
+create policy "own receipt read" on storage.objects for select to authenticated
+  using(bucket_id='payment-receipts' and ((storage.foldername(name))[1]=auth.uid()::text or public.is_admin()));
+
+-- Bid Room persistence (docs checklist / team tasks / vendor quotes)
+alter table bid_pipeline add column if not exists docs jsonb default '[]'::jsonb;
+alter table bid_pipeline add column if not exists tasks jsonb default '[]'::jsonb;
+alter table bid_pipeline add column if not exists quotes jsonb default '[]'::jsonb;
+alter table bid_pipeline add column if not exists created_at timestamptz default now();
+
+-- Firm profile for AI matching
+alter table profiles add column if not exists pec_codes text[];
+alter table profiles add column if not exists districts text[];
+alter table profiles add column if not exists min_value numeric;
+alter table profiles add column if not exists max_value numeric;
+
+-- Corrigendum guard: old/new closing dates linked to parent tender
+alter table corrigendums add column if not exists old_closing_at timestamptz;
+alter table corrigendums add column if not exists new_closing_at timestamptz;
+alter table tenders add column if not exists updated_at timestamptz default now();
+
+-- Payment method guard
+alter table payment_proofs drop constraint if exists payment_proofs_method_check;
+alter table payment_proofs add constraint payment_proofs_method_check
+  check(method in ('raast','jazzcash','easypaisa','bank'));
+
+-- Admin write access for AI-parsed tenders / corrigendums / agent logs
+drop policy if exists "admin write tenders" on tenders;
+drop policy if exists "admin write corrigendums" on corrigendums;
+drop policy if exists "admin write logs" on agent_logs;
+create policy "admin write tenders" on tenders for all using(public.is_admin()) with check(public.is_admin());
+create policy "admin write corrigendums" on corrigendums for all using(public.is_admin()) with check(public.is_admin());
+create policy "admin write logs" on agent_logs for all using(public.is_admin()) with check(public.is_admin());
+
+-- Newspaper cutout storage (public read, admin/agent write via service role)
+insert into storage.buckets(id,name,public) values('tender-cutouts','tender-cutouts',true)
+  on conflict(id) do nothing;
+
+create index if not exists tenders_closing_idx on tenders(closing_at);
+create index if not exists tenders_province_idx on tenders(province);
+create index if not exists corrigendums_tender_idx on corrigendums(tender_id);
+create index if not exists payment_proofs_status_idx on payment_proofs(status);

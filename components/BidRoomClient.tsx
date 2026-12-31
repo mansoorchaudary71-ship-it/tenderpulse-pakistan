@@ -1,11 +1,14 @@
-"use client";import {useState} from "react";import {fmtPKR,tenders} from "@/lib/data";import {useLanguage,type DictKey} from "@/lib/i18n";
+"use client";import {useEffect,useState} from "react";
+import {useAuth} from "@/components/AuthProvider";
+import {getSupabase} from "@/lib/supabase/client";
+import {loadProfile,matchScore} from "@/lib/match";import {fmtPKR,tenders} from "@/lib/data";import {useLanguage,type DictKey} from "@/lib/i18n";
 import {CorrigendumBadge,MatchBadge} from "@/components/Intelligence";
 
 // BuildingConnected / PlanHub pattern: kanban + list bid pipeline with document
 // readiness checklists, team task assignments and vendor/subcontractor quote tracking.
 // State is local sample state until Supabase bid_pipeline is connected.
 const stages=["Interested","Preparing Docs","CDR Ready","Submitted","Awarded/Closed"];
-const docNames=["PEC License","NTN / PRA / SRB","CDR / Earnest Money","Bank Statement","Bid Security Form"];
+const docNames=["Valid PEC License","NTN / FBR Active Status","PRA / SRB Registration","CDR Bank Draft","Affidavit","Financial Statement"];
 type Quote={vendor:string;amount:string;status:string};
 type Task={label:string;owner:string;done:boolean};
 type Item={id:string;stage:string;note:string;docs:boolean[];tasks:Task[];quotes:Quote[]};
@@ -16,8 +19,15 @@ const seed:Item[]=tenders.slice(0,4).map((t,i)=>({
          {label:"Arrange CDR from bank",owner:"Accounts",done:false}],
   quotes:i===0?[{vendor:"Sample vendor — aggregates",amount:"",status:"Requested"}]:[],
 }));
-export default function BidRoomClient(){const {t:tr}=useLanguage();const stageLabel=(s:string)=>tr(({"Interested":"stageInterested","Preparing Docs":"stagePreparing","CDR Ready":"stageCdrReady","Submitted":"stageSubmitted","Awarded/Closed":"stageAwarded"} as Record<string,DictKey>)[s]);
+export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,user}=useAuth();const [profile,setProfile]=useState<any>({});const stageLabel=(s:string)=>tr(({"Interested":"stageInterested","Preparing Docs":"stagePreparing","CDR Ready":"stageCdrReady","Submitted":"stageSubmitted","Awarded/Closed":"stageAwarded"} as Record<string,DictKey>)[s]);
   const [items,setItems]=useState<Item[]>(seed);
+  const [loaded,setLoaded]=useState(false);
+  useEffect(()=>{setProfile(loadProfile());try{const saved=JSON.parse(localStorage.getItem("tp-bidroom")||"null");
+    if(Array.isArray(saved)&&saved.length)setItems(saved.filter((x:any)=>tenders.some(t=>t.id===x.id)).map((x:any)=>({id:x.id,stage:x.stage||"Interested",note:x.note||"",docs:Array.from({length:docNames.length},(_,i)=>Boolean(x.docs?.[i])),tasks:x.tasks||[],quotes:x.quotes||[]})));}catch{}
+    setLoaded(true);},[]);
+  useEffect(()=>{if(!loaded)return;try{localStorage.setItem("tp-bidroom",JSON.stringify(items));}catch{}
+    if(!demo&&user){const sb=getSupabase();items.forEach(i=>{sb?.from("bid_pipeline").upsert({user_id:user.id,tender_id:i.id,stage:i.stage,note:i.note,docs:i.docs,tasks:i.tasks,quotes:i.quotes},{onConflict:"user_id,tender_id"}).then(()=>{});});}
+  },[items,loaded,demo,user]);
   const [view,setView]=useState<"kanban"|"list">("kanban");
   const [open,setOpen]=useState<string|null>(seed[0]?.id??null);
   const patch=(id:string,fn:(i:Item)=>Item)=>setItems(items.map(x=>x.id===id?fn(x):x));
@@ -26,7 +36,7 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const stageLa
   const detail=(i:Item)=>{
     const t=tenderOf(i.id);
     return <div className="mt-3 space-y-4 text-sm">
-      <div className="flex flex-wrap gap-1"><MatchBadge tender={t}/><CorrigendumBadge tender={t}/></div>
+      <div className="flex flex-wrap gap-1"><MatchBadge tender={t} score={matchScore(t,profile).score} reasons={matchScore(t,profile).reasons}/><CorrigendumBadge tender={t}/></div>
       <p className="mono text-xs">{tr("estimated")} {fmtPKR(t.estimatedCost)} · CDR {t.cdrPercent}% = {fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))} · {tr("closing")} {new Date(t.closing).toLocaleDateString("en-PK")}</p>
       <fieldset><legend className="font-bold">{tr("docReadiness")} — <span className="mono">{readiness(i)}%</span></legend>
         <div className="h-2 bg-slate-100 rounded mt-1"><div className="h-2 rounded bg-emerald2" style={{width:readiness(i)+"%"}}/></div>
@@ -38,9 +48,11 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const stageLa
         {i.tasks.map((task,k)=><div key={k} className="flex items-center gap-2 mt-2">
           <input type="checkbox" className="w-auto" checked={task.done} aria-label={task.label}
             onChange={()=>patch(i.id,x=>({...x,tasks:x.tasks.map((v,j)=>j===k?{...v,done:!v.done}:v)}))}/>
-          <span className={task.done?"line-through text-muted":""}>{task.label}</span>
-          <span className="badge bg-indigo-50 text-indigo2 ml-auto">{task.owner}</span></div>)}
-        <button className="btn-ghost mt-2 text-xs" onClick={()=>patch(i.id,x=>({...x,tasks:[...x.tasks,{label:"New task — edit in workspace",owner:"Unassigned",done:false}]}))}>{tr("addTask")}</button>
+          <input aria-label="Task" className={task.done?"line-through text-muted":""} value={task.label}
+            onChange={e=>patch(i.id,x=>({...x,tasks:x.tasks.map((v,j)=>j===k?{...v,label:e.target.value}:v)}))}/>
+          <input aria-label="Owner" className="max-w-28" value={task.owner}
+            onChange={e=>patch(i.id,x=>({...x,tasks:x.tasks.map((v,j)=>j===k?{...v,owner:e.target.value}:v)}))}/></div>)}
+        <button className="btn-ghost mt-2 text-xs" onClick={()=>patch(i.id,x=>({...x,tasks:[...x.tasks,{label:"New task",owner:"Unassigned",done:false}]}))}>{tr("addTask")}</button>
       </div>
       <div><b>{tr("vendorQuotes")}</b>
         {i.quotes.length===0&&<p className="text-muted mt-1">{tr("noQuotes")}</p>}
@@ -52,6 +64,7 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const stageLa
         <button className="btn-ghost mt-2 text-xs" onClick={()=>patch(i.id,x=>({...x,quotes:[...x.quotes,{vendor:"New vendor quote request",amount:"",status:"Requested"}]}))}>{tr("requestQuote")}</button>
       </div>
       <textarea placeholder={tr("internalNote")} value={i.note} onChange={e=>patch(i.id,x=>({...x,note:e.target.value}))}/>
+      <button className="btn-ghost text-xs text-crimson" onClick={()=>setItems(items.filter(x=>x.id!==i.id))}>Remove from Bid Room</button>
       <label>{tr("stage")}<select className="mt-1" value={i.stage}
         onChange={e=>patch(i.id,x=>({...x,stage:e.target.value}))}>{stages.map(x=><option key={x} value={x}>{stageLabel(x)}</option>)}</select></label>
     </div>;

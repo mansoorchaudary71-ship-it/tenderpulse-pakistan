@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { apiPath } from "@/lib/match";
 import { useRouter } from "next/navigation";
 import { getSupabase, isDemoMode } from "@/lib/supabase/client";
 import { LanguageToggle } from "@/lib/i18n";
@@ -15,7 +16,7 @@ export default function Page() {
       if (code) await sb.auth.exchangeCodeForSession(code);
       const { data } = await sb.auth.getSession();
       if (!data.session) { setMsg("Confirmation link expire ho gaya hai — dobara signup/login karein."); return; }
-      await fetch("/api/trial", { method: "POST", headers: { Authorization: `Bearer ${data.session.access_token}` } });
+      await fetch(apiPath("/api/trial"), { method: "POST", headers: { Authorization: `Bearer ${data.session.access_token}` } });
       router.replace("/dashboard");
     })();
   }, [router]);

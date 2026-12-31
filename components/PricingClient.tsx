@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { apiPath } from "@/lib/match";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import { track } from "@/lib/analytics";
@@ -33,7 +34,7 @@ export default function PricingClient() {
       return;
     }
     const token = await accessToken();
-    const r = await fetch("/api/trial", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    const r = await fetch(apiPath("/api/trial"), { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     const j = await r.json().catch(() => ({}));
     setMsg(r.ok ? "7-day free trial activate ho gaya hai." : (j.error || "Trial activate nahi hua."));
     await refreshSubscription();
@@ -52,7 +53,7 @@ export default function PricingClient() {
       return;
     }
     const token = await accessToken();
-    const r = await fetch("/api/payment-proof", {
+    const r = await fetch(apiPath("/api/payment-proof"), {
       method: "POST", body: f,
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     }).catch(() => null);

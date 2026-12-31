@@ -41,7 +41,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
           <Link href="/" className="font-head font-bold text-lg"><span className="text-emerald2">●</span> {brand.name}</Link>
           <nav className="hidden md:flex gap-5 text-sm font-semibold text-muted" aria-label="Main">
             <Link href="/tenders/punjab">{t("navTenders")}</Link>
-            <span className="tools-menu"><Link href="/dashboard/tools">Tools ▾</Link><span className="tools-dropdown"><Link href="/dashboard/tools">CDR Calculator</Link><Link href="/dashboard/tools">PEC Lookup</Link><Link href="/dashboard/tools">BOQ Estimator</Link><Link href="/dashboard/bid-room">Bid Room</Link></span></span>
+            <span className="tools-menu"><Link href="/dashboard/tools">Tools ▾</Link><span className="tools-dropdown"><Link href="/dashboard/tools#cdr">CDR Calculator</Link><Link href="/dashboard/tools#pec">PEC Lookup</Link><Link href="/dashboard/tools#boq">BOQ Estimator</Link><Link href="/dashboard/bid-room">Bid Room</Link></span></span>
             <Link href="/pricing">{t("navPricing")}</Link>
             <Link href="/contact">{t("navContact")}</Link>
           </nav>

@@ -1,10 +1,10 @@
 import {awardTracking,departmentIntelligence,fmtPKR,matchTier,regionalAnalytics,tenders,totalSampleVolume,type Tender} from "@/lib/data";
 
 /** AI relevance badge (Jorpex/Stotles pattern). Score is a sample-profile score until live matching runs on alert_preferences. */
-export function MatchBadge({tender}:{tender:Tender}){
-  const s=tender.matchScore;
+export function MatchBadge({tender,score,reasons}:{tender:Tender;score?:number;reasons?:string[]}){
+  const s=score??tender.matchScore;
   const cls=s>=80?"bg-emerald2 text-white":s>=65?"bg-amber-50 text-amber2":"bg-slate-100 text-muted";
-  return <span className={`badge ${cls}`} title={tender.matchReasons.join(" · ")}>AI match <span className="mono">{s}%</span> · {matchTier(s)}</span>;
+  return <span className={`badge ${cls}`} title={(reasons??tender.matchReasons).join(" · ")}>AI match <span className="mono">{s}%</span> · {matchTier(s)}</span>;
 }
 
 /** Corrigendum guard badge (BidPrime/BidNet pattern): visible only when a corrigendum is linked. */
@@ -63,5 +63,20 @@ export function AwardTracking(){
       <tbody>{awardTracking.map(a=><tr key={a.id}><td><b>{a.tender}</b></td><td>{a.department}</td>
         <td><span className="badge bg-indigo-50 text-indigo2">{a.status}</span></td><td className="text-muted">{a.note}</td></tr>)}</tbody>
     </table></div>
+  </section>;
+}
+
+/** Department demand bars (ConstructConnect/Dodge pattern), sample-derived. */
+export function DepartmentAnalytics(){
+  const max=Math.max(1,...departmentIntelligence.map(d=>d.volume));
+  return <section aria-label="Department demand analytics" className="card p-4">
+    <div className="flex items-center justify-between gap-2"><h2 className="font-bold">Department demand</h2><span className="badge bg-amber-50 text-amber2">SAMPLE</span></div>
+    <div className="space-y-3 mt-3">{departmentIntelligence.map(d=><div key={d.department}>
+      <div className="flex justify-between text-xs gap-2"><span className="font-semibold">{d.department}</span>
+      <span className="mono">{d.count} · {fmtPKR(d.volume)}</span></div>
+      <div className="h-2 bg-slate-100 rounded mt-1"><div className="h-2 rounded bg-indigo2" style={{width:Math.round(d.volume/max*100)+"%"}}/></div>
+      <div className="text-[11px] text-muted mt-0.5">Avg {fmtPKR(Math.round(d.volume/d.count))} · {d.provinces.join(", ")}</div>
+    </div>)}</div>
+    <p className="text-[11px] text-muted mt-2">Live ranking: NHA, C&amp;W, Local Govt, WAPDA, Irrigation, PHED after verified ingestion.</p>
   </section>;
 }
