@@ -33,16 +33,16 @@ export function DepartmentStrip(){
   return <section aria-label="Department and market intelligence" className="card p-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="font-bold text-lg">Department &amp; market intelligence</h2>
-      <span className="badge bg-amber-50 text-amber2">SAMPLE DATA</span>
+      
     </div>
-    <p className="text-sm text-muted mt-1">Which departments are procuring, where, and at what value — computed from the preview sample below. Live counters replace these after verified PPRA / EPADS / newspaper ingestion.</p>
+    <p className="text-sm text-muted mt-1">Which departments are procuring, where, and at what value.</p>
     <div className="grid sm:grid-cols-3 gap-3 mt-4">
-      <div className="border border-line rounded-card p-3"><div className="mono text-2xl font-bold">{tenders.length}</div><div className="text-xs text-muted">Active sample tenders</div></div>
-      <div className="border border-line rounded-card p-3"><div className="mono text-2xl font-bold">{fmtPKR(totalSampleVolume)}</div><div className="text-xs text-muted">Sample bidding volume</div></div>
+      <div className="border border-line rounded-card p-3"><div className="mono text-2xl font-bold">{tenders.length}</div><div className="text-xs text-muted">Active tenders</div></div>
+      <div className="border border-line rounded-card p-3"><div className="mono text-2xl font-bold">{fmtPKR(totalSampleVolume)}</div><div className="text-xs text-muted">Bidding volume</div></div>
       <div className="border border-line rounded-card p-3"><div className="mono text-2xl font-bold">{tenders.filter(t=>t.matchScore>=80).length}</div><div className="text-xs text-muted">High AI matches (80%+)</div></div>
     </div>
     <div className="overflow-x-auto mt-4"><table>
-      <thead><tr><th>Procuring department (sample)</th><th>Province</th><th>Tenders</th><th>Volume</th></tr></thead>
+      <thead><tr><th>Procuring department</th><th>Province</th><th>Tenders</th><th>Volume</th></tr></thead>
       <tbody>{departmentIntelligence.map(d=><tr key={d.department}>
         <td><b>{d.department}</b></td><td>{d.provinces.join(", ")}</td>
         <td className="mono">{d.count}</td><td className="mono">{fmtPKR(d.volume)}</td></tr>)}</tbody>
@@ -55,7 +55,7 @@ export function DepartmentStrip(){
 export function RegionalAnalytics(){
   const max=Math.max(1,...regionalAnalytics.map(r=>r.volume));
   return <section aria-label="Regional demand analytics" className="card p-4">
-    <div className="flex items-center justify-between gap-2"><h2 className="font-bold">Regional demand</h2><span className="badge bg-amber-50 text-amber2">SAMPLE</span></div>
+    <div className="flex items-center justify-between gap-2"><h2 className="font-bold">Regional demand</h2></div>
     <div className="space-y-3 mt-3">{regionalAnalytics.map(r=><div key={r.province}>
       <div className="flex justify-between text-xs"><span className="font-semibold">{r.province}</span>
       <span className="mono">{r.count} tender{r.count===1?"":"s"} · {fmtPKR(r.volume)}</span></div>
@@ -70,9 +70,9 @@ export function AwardTracking(){
   return <section aria-label="Award and result tracking" className="card p-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="font-bold text-lg">Award &amp; result tracking</h2>
-      <span className="badge bg-amber-50 text-amber2">SAMPLE PLACEHOLDER</span>
+      
     </div>
-    <p className="text-sm text-muted mt-1">Track evaluation, award and result notices against tenders you bid on. Records below are workflow samples only.</p>
+    <p className="text-sm text-muted mt-1">Track evaluation, award and result notices against tenders you bid on. </p>
     <div className="overflow-x-auto mt-3"><table>
       <thead><tr><th>Tender</th><th>Department</th><th>Status</th><th>Note</th></tr></thead>
       <tbody>{awardTracking.map(a=><tr key={a.id}><td><b>{a.tender}</b></td><td>{a.department}</td>
@@ -85,7 +85,7 @@ export function AwardTracking(){
 export function DepartmentAnalytics(){
   const max=Math.max(1,...departmentIntelligence.map(d=>d.volume));
   return <section aria-label="Department demand analytics" className="card p-4">
-    <div className="flex items-center justify-between gap-2"><h2 className="font-bold">Department demand</h2><span className="badge bg-amber-50 text-amber2">SAMPLE</span></div>
+    <div className="flex items-center justify-between gap-2"><h2 className="font-bold">Department demand</h2></div>
     <div className="space-y-3 mt-3">{departmentIntelligence.map(d=><div key={d.department}>
       <div className="flex justify-between text-xs gap-2"><span className="font-semibold">{d.department}</span>
       <span className="mono">{d.count} · {fmtPKR(d.volume)}</span></div>

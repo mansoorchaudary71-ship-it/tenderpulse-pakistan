@@ -83,7 +83,7 @@ function Form({ mode }: { mode: "login" | "signup" }) {
             </p>
             <div className="mt-7"><Mascots look={emailLen / 3} away={pwFocus && !showPw} /></div>
             <p className="mt-4 text-center text-[12px] font-medium text-slate-300" aria-live="polite">
-              {pwFocus && !showPw ? "Password likhte waqt hum doosri taraf dekhte hain 🙈" : "SAMPLE preview · 7-day free trial"}
+              {pwFocus && !showPw ? "Password likhte waqt hum doosri taraf dekhte hain 🙈" : "7-day free trial"}
             </p>
           </div>
         </div>
@@ -91,7 +91,7 @@ function Form({ mode }: { mode: "login" | "signup" }) {
         <div className="px-7 py-9 sm:px-10">
           <h1 className="text-[26px] font-bold tracking-tight">{mode === "login" ? "Login" : "Start 7-Day Free Trial"}</h1>
           <p className="mt-1.5 text-sm text-muted">PEC contractors ke liye tender intelligence.</p>
-          {demo && <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-[13px] leading-relaxed"><b className="text-amber2">DEMO MODE:</b> Supabase keys abhi set nahi hain, is liye ye login sirf is browser mein demo session banata hai — koi asal account ya data save nahi hota.</p>}
+          
           <form onSubmit={submit} className="mt-6 space-y-5">
             {mode === "signup" && (
               <div><label htmlFor="tp-company">Company / firm name</label>

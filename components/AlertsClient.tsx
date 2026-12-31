@@ -45,13 +45,13 @@ export default function AlertsClient() {
       body: JSON.stringify(body),
     }).catch(() => null);
     setMsg(r?.ok
-      ? "Preferences save ho gayeen (DEMO browser + server validated). AI match ab inhi par calculate hoga."
-      : "Preferences DEMO browser mein save ho gayeen. AI match ab inhi par calculate hoga; asal digest Supabase keys ke baad chalega.");
+      ? "Preferences save ho gayeen (browser + server validated). AI match ab inhi par calculate hoga."
+      : "Preferences browser mein save ho gayeen. AI match ab inhi par calculate hoga; asal digest Supabase keys ke baad chalega.");
   }
 
   return (
     <form onSubmit={submit} className="card p-5 max-w-2xl space-y-3">
-      <h2 className="font-bold text-lg">AI Agent &amp; Alert Preferences {demo && <span className="badge bg-amber-50 text-amber2">DEMO</span>}</h2>
+      <h2 className="font-bold text-lg">AI Agent &amp; Alert Preferences</h2>
       <div><label>WhatsApp number</label><input name="whatsapp" placeholder="+923001234567" required defaultValue={saved?.whatsapp || ""} /></div>
       <div className="grid grid-cols-2 gap-3">
         <div><label>Daily digest time (PKT)</label><input name="digestTime" type="time" defaultValue={saved?.digestTime || "12:00"} /></div>

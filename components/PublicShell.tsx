@@ -72,7 +72,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
         </div>
         <div className="border-t border-white/10">
           <div className="max-w-7xl mx-auto px-4 py-4 text-xs text-slate-300 flex flex-wrap gap-2 justify-between">
-            <span>© 2026 {brand.name}. Preview listings are SAMPLE-labelled.</span>
+            <span>© 2026 {brand.name}. </span>
             <span>PPRA · EPADS · Jang · Dawn · Nawaiwaqt · Express</span>
           </div>
         </div>

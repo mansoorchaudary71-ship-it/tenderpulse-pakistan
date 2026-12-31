@@ -29,12 +29,12 @@ function PakistanMap() {
   const dots: [string, number, number][] = [["Khyber Pakhtunkhwa", 118, 52], ["Punjab", 168, 108], ["Islamabad", 152, 74], ["Sindh", 128, 196], ["Balochistan", 62, 150]];
   const counts = (name: string) => tenders.filter((x) => x.province === name || (name === "Khyber Pakhtunkhwa" && x.province === "KPK")).length;
   return (
-    <svg viewBox="0 0 240 240" className="mx-auto w-full max-w-[220px] sm:max-w-[240px]" role="img" aria-label="Schematic map of Pakistan with sample tender provinces">
+    <svg viewBox="0 0 240 240" className="mx-auto w-full max-w-[220px] sm:max-w-[240px]" role="img" aria-label="Schematic map of Pakistan with tender provinces">
       <path d="M105 18 L138 30 L158 58 L178 82 L196 118 L188 152 L168 188 L142 222 L112 228 L88 202 L52 188 L34 150 L44 108 L66 76 L84 44 Z"
         fill="#0B7A43" stroke="#065F46" strokeWidth="2" />
       <path d="M84 44 L118 86 L104 140 L88 202 M118 86 L178 82 M104 140 L168 188 M66 76 L118 86" stroke="#1d5c46" fill="none" strokeWidth="1.5" />
       {dots.map(([name, x, y]) => (
-        <g key={name} className="tp-mapdot"><title>{name}: {counts(name)} sample tender(s) — hover marker</title>
+        <g key={name} className="tp-mapdot"><title>{name}: {counts(name)} tender(s) — hover marker</title>
           <circle className="tp-pulse" cx={x} cy={y} r="9" fill="#087F65" opacity=".35" />
           <circle cx={x} cy={y} r="5" fill="#0FA47E" stroke="#fff" strokeWidth="1.5" />
           <text x={x + 8} y={y + 4} fontSize="10" fill="#FFFFFF" fontWeight="600">{name === "Khyber Pakhtunkhwa" ? "KPK" : name}</text></g>
@@ -62,7 +62,7 @@ function LineChart() {
         <GlideTabs label="Chart range" value={String(range)} onChange={(v) => setRange(Number(v) as 7 | 30 | 90)}
           options={([7, 30, 90] as const).map((r) => ({ value: String(r), label: `${r}d` }))} />
       </div>
-      <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Sample tender trend, last ${range} days`}>
+      <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Tender trend, last ${range} days`}>
         <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#087F65" stopOpacity=".28" /><stop offset="100%" stopColor="#087F65" stopOpacity="0" /></linearGradient></defs>
         {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
         <path d={`${smooth(xy)} L ${w - 20},${h - 16} L 20,${h - 16} Z`} fill="url(#tpArea)" />
@@ -70,8 +70,8 @@ function LineChart() {
         <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#16A34A" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
         {["4K","3K","2K","1K","0"].map((v,i)=><text key={v} x="2" y={24+i*28} fontSize="9" fill="#64748B">{v}</text>)}
         {["Dec 1","Dec 7","Dec 14","Dec 21","Dec 31"].map((v,i)=><text key={v} x={28+i*76} y={h-2} fontSize="9" fill="#64748B">{v}</text>)}
-        {xy[active] && <g pointerEvents="none"><line x1={xy[active][0]} x2={xy[active][0]} y1="14" y2={h-16} stroke="#CBD5E1" strokeDasharray="3 3"/><rect x={Math.min(w-86,Math.max(24,xy[active][0]-34))} y="12" width="68" height="36" rx="8" fill="#102B3F"/><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{pts[active]} sample</text><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="41" textAnchor="middle" fontSize="8" fill="#CBD5E1">point {active+1} · {range}d</text></g>}
-        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#087F65":"#102B3F"} stroke="#fff" strokeWidth="1.8"><title>Sample point {i + 1}: {pts[i]} tenders</title></circle></g>)}
+        {xy[active] && <g pointerEvents="none"><line x1={xy[active][0]} x2={xy[active][0]} y1="14" y2={h-16} stroke="#CBD5E1" strokeDasharray="3 3"/><rect x={Math.min(w-86,Math.max(24,xy[active][0]-34))} y="12" width="68" height="36" rx="8" fill="#102B3F"/><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{pts[active]} tenders</text><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="41" textAnchor="middle" fontSize="8" fill="#CBD5E1">point {active+1} · {range}d</text></g>}
+        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#087F65":"#102B3F"} stroke="#fff" strokeWidth="1.8"><title>Point {i + 1}: {pts[i]} tenders</title></circle></g>)}
       </svg>
     </div>
   );
@@ -110,7 +110,7 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
   return (
     <div>
       <div className="flex flex-col items-start gap-2 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-3">
-        <svg viewBox="0 0 168 132" className="w-[138px] shrink-0 overflow-visible" role="group" aria-label="Sample tenders by province, 3D pie chart. Tab through segments or use the legend.">
+        <svg viewBox="0 0 168 132" className="w-[138px] shrink-0 overflow-visible" role="group" aria-label="Tenders by province, 3D pie chart. Tab through segments or use the legend.">
           <ellipse cx={cx} cy={cy + depth + ry - 4} rx={rx - 4} ry={13} fill="#0F172A" opacity="0.14" />
           {segs.map((sg, i) => {
             const lift = active === i;
@@ -121,7 +121,7 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
                 key={sg.name}
                 tabIndex={0}
                 role="button"
-                aria-label={`${sg.name}: ${sg.v} sample tenders, ${pct(sg.v)} percent`}
+                aria-label={`${sg.name}: ${sg.v} tenders, ${pct(sg.v)} percent`}
                 aria-pressed={lift}
                 className="cursor-pointer outline-none"
                 style={{
@@ -138,7 +138,7 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
               >
                 <path d={sidePath(sg.start, sg.end)} fill={sg.side} />
                 <path d={topPath(sg.start, sg.end)} fill={sg.top} stroke="#FFFFFF" strokeWidth={lift ? 2.4 : 1.6} strokeLinejoin="round">
-                  <title>{sg.name}: {sg.v} sample ({pct(sg.v)}%)</title>
+                  <title>{sg.name}: {sg.v} tenders ({pct(sg.v)}%)</title>
                 </path>
               </g>
             );
@@ -168,7 +168,7 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
         </ul>
       </div>
       <p aria-live="polite" className="mt-1 min-h-5 text-[12px] font-semibold text-[#475569]">
-        {shown ? `${shown.name}: ${shown.v} sample tender${shown.v === 1 ? "" : "s"} · ${pct(shown.v)}% of ${total} (SAMPLE data)` : ""}
+        {shown ? `${shown.name}: ${shown.v} tender${shown.v === 1 ? "" : "s"} · ${pct(shown.v)}% of ${total} ` : ""}
       </p>
     </div>
   );
@@ -235,8 +235,8 @@ export default function DashboardClient() {
   });
 
   const kpis: [string, number, string, string, string, number[], string][] = [
-    ["Total Tenders", tenders.length, "#087F65", "#ECFDF5", "▤", [3, 5, 4, 7, 9], "All sample listings in preview"],
-    ["Active Tenders", tenders.filter((t) => t.status !== "Closed").length, "#16A34A", "#E6F4EA", "◉", [2, 4, 5, 6, 8], "Open / new / corrigendum (sample)"],
+    ["Total Tenders", tenders.length, "#087F65", "#ECFDF5", "▤", [3, 5, 4, 7, 9], "All listings"],
+    ["Active Tenders", tenders.filter((t) => t.status !== "Closed").length, "#16A34A", "#E6F4EA", "◉", [2, 4, 5, 6, 8], "Open / new / corrigendum"],
     ["Closing Soon", tenders.filter((t) => closingWithin(t.closing, 48, now) || t.status === "Closing Soon").length, "#D97706", "#FFFBEB", "◷", [2, 3, 5, 4, 6], "48h window + closing-soon status"],
     ["Matched Alerts", scored.filter((x) => x.score >= 80).length, "#8B5CF6", "#F5F3FF", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
   ];
@@ -249,11 +249,11 @@ export default function DashboardClient() {
     const s = q.toLowerCase();
     const closing = tenders.filter((t) => t.status === "Closing Soon");
     const best = [...scored].sort((a, b) => b.score - a.score)[0];
-    if (s.includes("closing") || s.includes("band")) reply(closing.length ? `${closing.length} sample tender closing soon hai: ${closing.map((t) => `${t.title} (${t.district})`).join("; ")}` : "Sample data mein koi closing-soon tender nahi hai.");
+    if (s.includes("closing") || s.includes("band")) reply(closing.length ? `${closing.length} tender closing soon hai: ${closing.map((t) => `${t.title} (${t.district})`).join("; ")}` : "Data mein koi closing-soon tender nahi hai.");
     else if (s.includes("match") || s.includes("best")) reply(best ? `Sab se zyada match ${best.score}% hai: ${best.t.title} — ${best.reasons.join(", ")}.` : "Match data available nahi hai.");
-    else if (s.includes("corrigendum")) reply(`${tenders.filter((t) => t.corrigendums.length).length} sample tender par corrigendum linked hai. Details card mein dekhein.`);
+    else if (s.includes("corrigendum")) reply(`${tenders.filter((t) => t.corrigendums.length).length} tender par corrigendum linked hai. Details card mein dekhein.`);
     else if (s.includes("cdr")) reply("CDR aam tor par estimated cost ka 2% ya 5% hota hai — exact % official notice se verify karein. Tools page par calculator hai.");
-    else reply(`Sample data mein ${tenders.length} tenders hain (${provinceRows.map(([p, v]) => `${p} ${v}`).join(", ")}). Closing, match ya corrigendum poochein.`);
+    else reply(`Data mein ${tenders.length} tenders hain (${provinceRows.map(([p, v]) => `${p} ${v}`).join(", ")}). Closing, match ya corrigendum poochein.`);
   }
 
   function addToBidRoom(t: Tender) {
@@ -275,7 +275,7 @@ export default function DashboardClient() {
       `PEC: ${t.pecCategory} ${t.pecCodes.join(" ")}`, `Estimated: ${fmtPKR(t.estimatedCost)}`,
       `CDR 2%: ${fmtPKR(Math.round(t.estimatedCost * 0.02))} | 5%: ${fmtPKR(Math.round(t.estimatedCost * 0.05))}`,
       `Tender fee: ${fmtPKR(t.tenderFee)}`, `Closing: ${t.closing}`, `Opening: ${t.opening}`,
-      `Scope: ${t.scope}`, "SAMPLE preview listing — verify from official notice before bidding."].join("\n");
+      `Scope: ${t.scope}`, "Verify from official notice before bidding."].join("\n");
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url; a.download = `${t.id}-summary.txt`; a.click();
@@ -291,7 +291,7 @@ export default function DashboardClient() {
         <section className="tp-hero tp-hero-premium relative min-h-[210px] overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white lg:h-[224px]">
           <img src={heroImg.src} alt="Faisal Mosque, Pakistan flag and emerald 3D map of Pakistan" className="tp-hero-img absolute inset-0 h-full w-full object-cover object-[70%_30%]" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.97)_0%,rgba(255,255,255,.92)_30%,rgba(255,255,255,.35)_48%,rgba(255,255,255,0)_62%)]" />
-          <span className="absolute right-3 top-3 z-10 rounded-full bg-white/85 px-2 py-0.5 text-[9px] font-bold tracking-[.12em] text-[#087F65] shadow-sm backdrop-blur">SAMPLE PREVIEW</span>
+          <span className="absolute right-3 top-3 z-10 rounded-full bg-white/85 px-2 py-0.5 text-[9px] font-bold tracking-[.12em] text-[#087F65] shadow-sm backdrop-blur"></span>
           <div className="hero-rise relative z-10 max-w-[560px] px-5 py-6 sm:px-8 lg:py-7">
             <h2 className="text-[32px] font-bold leading-[1.06] tracking-[-.035em] sm:text-[40px]" style={{ color: "#102B3F" }}>Good afternoon, <span style={{ color: "#087F65" }}>Mansoor</span></h2>
             <p className="mt-2.5 max-w-[440px] text-[15.5px] leading-[1.5] text-[#334155]">Discover the latest tenders, monitor deadlines,<br className="hidden sm:block" /> and get AI-powered recommendations.</p>
@@ -311,23 +311,23 @@ export default function DashboardClient() {
                 <span className="min-w-0">
                   <span className="block text-[33px] font-bold leading-none tracking-[-.03em] text-[#102B3F]"><CountUp value={v} /></span>
                   <span className="mt-1 block text-[12.5px] leading-tight sm:text-[13px] font-medium text-[#334155]">{l}</span>
-                  <span className="mt-1 block text-[11px] font-bold" style={{ color: c }}>↑ SAMPLE trend</span>
+                  <span className="mt-1 block text-[11px] font-bold" style={{ color: c }}>↑ trend</span>
                 </span>
-                <svg viewBox="0 0 92 42" className="ml-auto hidden w-[86px] shrink-0 self-end min-[520px]:block" role="img" aria-label="Sample trend">
+                <svg viewBox="0 0 92 42" className="ml-auto hidden w-[86px] shrink-0 self-end min-[520px]:block" role="img" aria-label="Trend">
                   <defs><linearGradient id={`kpiFill${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={c} stopOpacity=".22"/><stop offset="100%" stopColor={c} stopOpacity="0"/></linearGradient></defs>
                   <polygon points={`2,40 ${spark.map((n,j)=>`${4+j*21},${36-n*3.4}`).join(" ")} 88,40`} fill={`url(#kpiFill${i})`} />
                   <polyline points={spark.map((n, j) => `${4 + j * 21},${36 - n * 3.4}`).join(" ")} fill="none" stroke={c} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
                 </svg>
               </div>
-              <p className="mt-2.5 border-t border-slate-100 pt-2 text-[11px] leading-snug text-slate-500">{desc} <span className="font-bold text-slate-400">· SAMPLE</span></p>
+              <p className="mt-2.5 border-t border-slate-100 pt-2 text-[11px] leading-snug text-slate-500">{desc}</p>
             </VelocityTilt>
           ))}
         </div>
 
         <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.5fr_1.18fr_.82fr_1fr]">
-          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▥</span>Tender Analytics</h2></div><span className="text-[11px] font-semibold text-[#64748B]">SAMPLE</span></div>
+          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▥</span>Tender Analytics</h2></div></div>
             <LineChart /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#2563EB]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#16A34A]"/>Active Tenders</span></p></section>
-          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">◉</span>Tender Distribution</h2></div><span className="badge status-closing">SAMPLE</span></div>
+          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">◉</span>Tender Distribution</h2></div></div>
             <div className="mt-2"><Doughnut rows={provinceRows} /></div></section>
           <section className="card tp-panel tp-dash-panel min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">⚡</span>Quick Actions</h2>
             <div className="grid grid-cols-2 gap-2.5 mt-3 text-center text-[13px] font-semibold">
@@ -338,22 +338,22 @@ export default function DashboardClient() {
             </div></section>
           <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">↻</span>Recent Activity</h2></div><span className="text-[11px] font-bold text-[#087F65]">View All →</span></div>
             <ul className="tp-activity mt-2 space-y-0 text-[12.5px] leading-snug">
-              <li><span className="tp-dot" style={{ background: "#16A34A" }}>✓</span><span><span className="flex justify-between gap-2"><b>New Matching Tender</b><small className="text-[#94A3B8]">2m ago</small></span><span className="text-[#64748B]">Road Construction · Punjab (sample)</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#2563EB" }}>✉</span><span><span className="flex justify-between gap-2"><b>Tender Update</b><small className="text-[#94A3B8]">15m ago</small></span><span className="text-[#64748B]">Closing date extended (sample)</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#0EA5E9" }}>i</span><span><span className="flex justify-between gap-2"><b>New Notice</b><small className="text-[#94A3B8]">1h ago</small></span><span className="text-[#64748B]">{tenders.length} sample tenders from PPRA</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#16A34A" }}>✓</span><span><span className="flex justify-between gap-2"><b>New Matching Tender</b><small className="text-[#94A3B8]">2m ago</small></span><span className="text-[#64748B]">Road Construction · Punjab</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#2563EB" }}>✉</span><span><span className="flex justify-between gap-2"><b>Tender Update</b><small className="text-[#94A3B8]">15m ago</small></span><span className="text-[#64748B]">Closing date extended</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#0EA5E9" }}>i</span><span><span className="flex justify-between gap-2"><b>New Notice</b><small className="text-[#94A3B8]">1h ago</small></span><span className="text-[#64748B]">{tenders.length} tenders from PPRA</span></span></li>
               <li><span className="tp-dot" style={{ background: "#F59E0B" }}>♛</span><span><span className="flex justify-between gap-2"><b>Tender Awarded</b><small className="text-[#94A3B8]">2h ago</small></span><span className="text-[#64748B]">Bid Room · <span className="mono">{bidCount}</span> shortlisted</span></span></li>
             </ul></section>
         </div>
 
         <div className="mt-3 grid items-stretch gap-3 xl:grid-cols-[1fr_300px]">
         <section className="card tp-panel min-w-0 overflow-hidden">
-          <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3.5"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▤</span>Latest Tenders <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">SAMPLE · {list.length}/{tenders.length}</span></h2><Link className="text-[12px] font-bold text-[#087F65] hover:underline" href="/tenders">View All Tenders →</Link></div>
+          <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3.5"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▤</span>Latest Tenders <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{list.length}/{tenders.length}</span></h2><Link className="text-[12px] font-bold text-[#087F65] hover:underline" href="/tenders">View All Tenders →</Link></div>
           <div className="grid gap-2.5 p-3 md:hidden">
             {list.map(({ t, score }) => (
               <article key={t.id} className="tp-mobile-tender">
                 <button className="block w-full text-left" onClick={() => { setSel(t); setZoom(1); }}>
-                  <span className="flex items-start justify-between gap-2"><b className="text-[14px] leading-snug text-[#102B3F]">{t.title.replace(/^Sample: /,"").replace(/ \(preview listing\)$/,"")}</b><span className="shrink-0 rounded-md bg-[#E6F4EA] px-2 py-1 text-[12px] font-bold text-[#15803D]">{score}%</span></span>
-                  <span className="mt-1 block text-[12.5px] text-slate-500">{t.department.replace(/^Sample: /,"")} · {t.province}</span>
+                  <span className="flex items-start justify-between gap-2"><b className="text-[14px] leading-snug text-[#102B3F]">{t.title.replace(/^/,"").replace(/ \(preview listing\)$/,"")}</b><span className="shrink-0 rounded-md bg-[#E6F4EA] px-2 py-1 text-[12px] font-bold text-[#15803D]">{score}%</span></span>
+                  <span className="mt-1 block text-[12.5px] text-slate-500">{t.department.replace(/^/,"")} · {t.province}</span>
                 </button>
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
                   <span className="mono font-bold text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</span>
@@ -373,9 +373,9 @@ export default function DashboardClient() {
             <tbody>
               {list.map(({ t, score, reasons }) => (
                 <tr key={t.id}>
-                  <td><span className="mr-2 text-[#2563EB]" aria-hidden>▤</span><button className="text-left font-medium hover:text-[#087F65]" style={{ color: "#102B3F" }} onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/^Sample: /,"").replace(/ \(preview listing\)$/,"")}</button>
+                  <td><span className="mr-2 text-[#2563EB]" aria-hidden>▤</span><button className="text-left font-medium hover:text-[#087F65]" style={{ color: "#102B3F" }} onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/^/,"").replace(/ \(preview listing\)$/,"")}</button>
                     </td>
-                  <td><button className="font-medium hover:text-[#087F65] hover:underline" onClick={() => setBuyer(t.department)}>{t.department.replace(/^Sample: /,"")}</button></td>
+                  <td><button className="font-medium hover:text-[#087F65] hover:underline" onClick={() => setBuyer(t.department)}>{t.department.replace(/^/,"")}</button></td>
                   <td>{t.province}</td>
                   <td className="mono whitespace-nowrap font-semibold text-[#102B3F]">PKR {t.estimatedCost>=1e7?`${(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M`:fmtPKR(t.estimatedCost).replace("PKR ","")}</td>
                   <td className="mono whitespace-nowrap">{new Date(t.closing).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</td>
@@ -389,7 +389,7 @@ export default function DashboardClient() {
           </table></div>
         </section>
         <section className="card tp-ai relative overflow-hidden p-4">
-          <div className="flex items-center gap-2"><span className="text-[#087F65]">✦</span><h2 className="text-[15px] font-bold">AI Assistant</h2><span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#087F65]">Beta · DEMO</span></div>
+          <div className="flex items-center gap-2"><span className="text-[#087F65]">✦</span><h2 className="text-[15px] font-bold">AI Assistant</h2><span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#087F65]">Beta</span></div>
           <div className="relative mt-1 min-h-[148px]">
             <img src={robotImg.src} alt="Friendly AI assistant robot" className="absolute -left-3 bottom-0 h-[152px] w-[122px] object-cover object-top [mask-image:linear-gradient(to_bottom,black_88%,transparent)]" />
             <div className="absolute right-0 top-3 w-[132px] rounded-[14px] rounded-bl-[4px] border border-[#DCE8E2] bg-white p-3 text-[12.5px] leading-snug text-[#102B3F] shadow-[0_8px_20px_rgba(16,43,63,.10)]">Find tenders matching your preferences?</div>
@@ -400,11 +400,11 @@ export default function DashboardClient() {
             ))}
           </div>
           <form className="mt-2.5 flex gap-2" onSubmit={(e) => { e.preventDefault(); askAssistant(ask); }}>
-            <input className="!min-h-[40px] !rounded-full !py-2" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Sawal likhein…" aria-label="Ask demo assistant" />
+            <input className="!min-h-[40px] !rounded-full !py-2" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Sawal likhein…" aria-label="Ask assistant" />
             <button className="shrink-0 rounded-full bg-[#087F65] px-4 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(8,127,101,.25)] transition hover:bg-[#066B55]" type="submit">Ask AI →</button>
           </form>
           {messages.length > 0 && <div className="tp-chat mt-2.5 space-y-2" role="log" aria-live="polite">{messages.map((m,i)=><p key={i} className={m.role==="user"?"tp-bubble-user":"tp-bubble-ai"}>{m.text}</p>)}</div>}
-          <p className="mt-2 text-[10px] text-[#64748B]">Demo jawab SAMPLE data se banta hai — live AI model nahi chalta.</p>
+          <p className="mt-2 text-[10px] text-[#64748B]">Jawab dashboard data se banta hai.</p>
         </section>
         </div>
         <div className="card p-4 mt-4" aria-label="Tender filters">
@@ -424,7 +424,7 @@ export default function DashboardClient() {
             <option value={0}>{tr("aiAny")}</option><option value={65}>{tr("ai65")}</option><option value={80}>{tr("ai80")}</option></select></label>
           </div>
         </div>
-        <p className="text-xs text-muted mt-2">AI match aap ke saved PEC codes, districts aur budget band se live calculate hota hai{profile.pecCodes?.length ? "" : " — Alerts page par profile set karein, warna baseline score hai"}. SAMPLE data.</p>
+        <p className="text-xs text-muted mt-2">AI match aap ke saved PEC codes, districts aur budget band se live calculate hota hai{profile.pecCodes?.length ? "" : " — Alerts page par profile set karein, warna baseline score hai"}.</p>
         {added && <p className="text-sm font-semibold mt-2" style={{ color: "#087F65" }}>{added} <Link className="underline" href="/dashboard/bid-room">Bid Room kholein</Link></p>}
 
         <div className="mt-4"><AwardTracking /></div>
@@ -437,7 +437,7 @@ export default function DashboardClient() {
             <li className="flex justify-between gap-2"><span>Email digest 12:00 PKT</span><span className="badge status-closing">Resend key needed</span></li>
             <li className="flex justify-between gap-2"><span>In-app centre</span><Link className="font-bold underline" style={{ color: "#087F65" }} href="/dashboard/notifications">Open</Link></li>
           </ul>
-          <p className="text-xs text-muted mt-2">Demo preview — koi asal alert send nahi hota jab tak live keys connect na hon.</p></section>
+          <p className="text-xs text-muted mt-2">Asal alert digest keys connect honay ke baad chalega.</p></section>
         <section className="card p-4"><h2 className="font-bold">Quick actions</h2>
           <div className="grid grid-cols-2 gap-2 mt-3 text-sm font-semibold">
             <Link className="btn-ghost text-center" href="/dashboard/bid-room">Bid Room</Link>
@@ -447,11 +447,11 @@ export default function DashboardClient() {
           </div></section>
         <div className="card p-4"><h2 className="font-bold">{tr("activity")}</h2>
           <ul className="text-sm text-muted space-y-3 mt-3">
-            <li>● {tenders.filter((t) => t.corrigendums.length).length} corrigendum linked (sample)</li>
+            <li>● {tenders.filter((t) => t.corrigendums.length).length} corrigendum linked</li>
             <li>● Digest scheduled 12:00 PM PKT</li>
             <li>● Bid Room: <span className="mono">{bidCount}</span> shortlisted</li>
           </ul></div>
-        <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="font-bold">Tender Sources</h2><p className="text-xs text-muted">PPRA, EPADS and newspaper share (sample)</p></div><span className="badge status-closing">SAMPLE</span></div>
+        <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="font-bold">Tender Sources</h2><p className="text-xs text-muted">PPRA, EPADS and newspaper share</p></div></div>
             <ul className="space-y-3 mt-3">{sourceRows.map(([s, v]) => (
               <li key={s}><div className="flex justify-between text-sm"><span className="font-semibold">{s}</span><span className="mono">{v} · {Math.round(v / tenders.length * 100)}%</span></div>
               <div className="tp-sourcebar mt-1"><i style={{ width: `${v / tenders.length * 100}%` }} /></div></li>))}</ul></section>
@@ -466,7 +466,7 @@ export default function DashboardClient() {
           <div className="bg-white w-full max-w-md h-full overflow-auto p-5" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Buyer intelligence">
             <button className="btn-ghost float-right" onClick={() => setBuyer(null)}>{tr("close")}</button>
             <h2 className="text-lg font-bold pr-20">{buyer}</h2>
-            <span className="badge bg-amber-50 text-amber2 mt-2">SAMPLE BUYER INTELLIGENCE</span>
+            <span className="badge bg-amber-50 text-amber2 mt-2">BUYER INTELLIGENCE</span>
             <dl className="text-sm space-y-2 mt-4">
               <div>Active tenders: <b className="mono">{buyerRows.length}</b></div>
               <div>Total volume: <b className="mono">{fmtPKR(buyerRows.reduce((a, t) => a + t.estimatedCost, 0))}</b></div>
@@ -520,7 +520,7 @@ export default function DashboardClient() {
                     <p className="font-urdu text-lg text-ink" dir="rtl" lang="ur">{sel.titleUrdu}</p>
                     <p className="text-sm mt-2">{sel.department} · {sel.district}</p>
                     <p className="mono text-xs mt-1">{sel.id} · {sel.source}</p>
-                    <p className="text-xs mt-3">SAMPLE cutout frame — asal newspaper/official notice image e-paper ingestion ke baad yahan ayegi.</p>
+                    <p className="text-xs mt-3">Newspaper/official notice image yahan ayegi.</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 mt-4">

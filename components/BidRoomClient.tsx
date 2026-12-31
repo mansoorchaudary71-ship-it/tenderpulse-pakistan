@@ -18,7 +18,7 @@ const seed:Item[]=tenders.slice(0,4).map((t,i)=>({
   docs:docNames.map((_,d)=>d<i),
   tasks:[{label:"Verify official notice & corrigendums",owner:"Estimator",done:i>0},
          {label:"Arrange CDR from bank",owner:"Accounts",done:false}],
-  quotes:i===0?[{vendor:"Sample vendor — aggregates",amount:"",status:"Requested"}]:[],
+  quotes:i===0?[{vendor:"Vendor — aggregates",amount:"",status:"Requested"}]:[],
 }));
 export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,user}=useAuth();const [profile,setProfile]=useState<any>({});const stageLabel=(s:string)=>tr(({"Interested":"stageInterested","Preparing Docs":"stagePreparing","CDR Ready":"stageCdrReady","Submitted":"stageSubmitted","Awarded/Closed":"stageAwarded"} as Record<string,DictKey>)[s]);
   const [items,setItems]=useState<Item[]>(seed);

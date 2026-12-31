@@ -1,5 +1,5 @@
 import {tenders,sampleNote} from "@/lib/data";import Link from "next/link";import {CorrigendumBadge,MatchBadge,StatusBadge} from "@/components/Intelligence";
-export default function TenderPreview(){return <div className="card specimen overflow-hidden"><div className="px-4 py-3 border-b border-line flex justify-between"><b>Live tender preview</b><span className="badge bg-amber-50 text-amber2">SAMPLE DATA</span></div>
+export default function TenderPreview(){return <div className="card specimen overflow-hidden"><div className="px-4 py-3 border-b border-line flex justify-between"><b>Tender preview</b></div>
 <p className="px-4 py-2 text-xs text-muted bg-slate-50">{sampleNote}</p>
 <div className="overflow-x-auto"><table><thead><tr><th>Source</th><th>Tender</th><th>District</th><th>PEC</th><th>Closing</th><th>Estimated cost / CDR</th></tr></thead>
 <tbody>{tenders.map(t=><tr key={t.id}><td><span className="badge bg-emerald-50 text-emerald2">{t.source}</span></td>

@@ -9,13 +9,13 @@ import { GlideTabs, Magnetic, ProgressButton, VelocityTilt } from "@/components/
 
 /*
   Win-Win pricing calculator (reference-card layout, TenderPulse identity).
-  Rates are LAUNCH PLACEHOLDERS per team member — the owner confirms final
+  Rates are LAUNCH PLACEHOLDERS per plan — the owner confirms final
   pricing before any real charging. No payment account number is invented.
 */
 const plans = [
-  { id: "starter", name: "Starter", monthly: 999, annual: 799, pop: false, features: ["1 province", "Daily email digest", "CDR calculator"] },
-  { id: "pro", name: "Pro Contractor", monthly: 1499, annual: 1199, pop: true, features: ["All provinces + newspapers", "WhatsApp alerts", "Bid Room + BOQ tools", "Corrigendum tracking"] },
-  { id: "enterprise", name: "Enterprise", monthly: 2499, annual: 1999, pop: false, features: ["Priority alerts", "Admin support", "Department intelligence"] },
+  { id: "starter", name: "Starter", monthly: 2999, annual: 2399, pop: false, features: ["1 province", "Daily email digest", "CDR calculator"] },
+  { id: "pro", name: "Pro Contractor", monthly: 5999, annual: 4799, pop: true, features: ["All provinces + newspapers", "WhatsApp alerts", "Bid Room + BOQ tools", "Corrigendum tracking"] },
+  { id: "enterprise", name: "Enterprise", monthly: 14999, annual: 11999, pop: false, features: ["Whole firm team included", "Priority alerts", "Admin support", "Department intelligence"] },
 ] as const;
 type Plan = (typeof plans)[number];
 type Cycle = "monthly" | "annual";
@@ -32,7 +32,6 @@ export default function PricingClient() {
   const router = useRouter();
   const { user, demo, subscription, accessToken, refreshSubscription } = useAuth();
   const [plan, setPlan] = useState<Plan>(plans[1]);
-  const [seats, setSeats] = useState(5);
   const [cycle, setCycle] = useState<Cycle>("monthly");
   const [payOpen, setPayOpen] = useState(false);
   const [method, setMethod] = useState("raast");
@@ -41,13 +40,12 @@ export default function PricingClient() {
   const [trialBusy, setTrialBusy] = useState(false);
   const [trialDone, setTrialDone] = useState(false);
 
-  const perUser = cycle === "monthly" ? plan.monthly : plan.annual;
+  const price = cycle === "monthly" ? plan.monthly : plan.annual;
   const total = useMemo(
-    () => (cycle === "monthly" ? plan.monthly * seats : plan.annual * seats * 12),
-    [plan, seats, cycle],
+    () => (cycle === "monthly" ? plan.monthly : plan.annual * 12),
+    [plan, cycle],
   );
-  const annualSaving = (plan.monthly - plan.annual) * seats * 12;
-  const sliderPct = ((seats - 1) / 24) * 100;
+  const annualSaving = (plan.monthly - plan.annual) * 12;
 
   async function startTrial() {
     track("trial_start");
@@ -58,7 +56,7 @@ export default function PricingClient() {
       const trial = { plan: plan.id, status: "trialing", trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString() };
       localStorage.setItem("tp-demo-subscription", JSON.stringify(trial));
       await refreshSubscription();
-      setTrialDone(true); setMsg("DEMO trial activate ho gaya (sirf is browser mein). Dashboard kholein.");
+      setTrialDone(true); setMsg("Trial activate ho gaya (sirf is browser mein). Dashboard kholein.");
       return;
     }
     const token = await accessToken();
@@ -71,12 +69,12 @@ export default function PricingClient() {
   function saveDemoProof(f: FormData) {
     const rows = JSON.parse(localStorage.getItem("tp-demo-proofs") || "[]");
     rows.push({
-      id: "DEMO-" + Date.now(), plan: plan.name, method: String(f.get("method")),
-      reference: String(f.get("reference")), amount: total, seats, billing_cycle: cycle,
+      id: "TP-" + Date.now(), plan: plan.name, method: String(f.get("method")),
+      reference: String(f.get("reference")), amount: total, billing_cycle: cycle,
       status: "pending", email: user?.email,
     });
     localStorage.setItem("tp-demo-proofs", JSON.stringify(rows));
-    setMsg("DEMO: payment proof is browser mein save ho gaya, admin page par approve karke flow test karein. Asal receipt Supabase keys ke baad upload hoga.");
+    setMsg("Payment proof is browser mein save ho gaya, admin page par approve karke flow test karein. Asal receipt Supabase keys ke baad upload hoga.");
   }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -86,7 +84,6 @@ export default function PricingClient() {
     const f = new FormData(e.currentTarget);
     f.set("plan", plan.id);
     f.set("amount", String(total));
-    f.set("seats", String(seats));
     f.set("billing_cycle", cycle);
     if (demo) { saveDemoProof(f); return; }
     setBusy(true);
@@ -104,36 +101,8 @@ export default function PricingClient() {
     } finally { setBusy(false); }
   }
 
-  const billingCard = (c: Cycle, label: string, rate: number, strike?: number) => (
-    <button
-      type="button"
-      aria-pressed={cycle === c}
-      onClick={() => setCycle(c)}
-      className={`tp-toggle-squash h-fit rounded-2xl border-2 bg-white px-4 py-4 text-left transition hover:-translate-y-0.5 ${
-        cycle === c
-          ? "border-[#087F65] shadow-[0_14px_30px_-18px_rgba(8,127,101,.65)]"
-          : "border-[#E2E8F0] hover:border-[#CBD5E1]"
-      }`}
-    >
-      <span className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[#64748B]">
-        {label}
-        {c === "annual" && <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#087F65]">Save 20%</span>}
-      </span>
-      <span className="mono mt-2 flex flex-wrap items-baseline gap-x-1.5 text-[clamp(16px,4.6vw,21px)] font-bold leading-none tracking-[-0.06em] text-[#0F172A]">
-        <span className="whitespace-nowrap">{pkr(rate)}</span>
-        {strike ? <s className="ml-1 align-middle text-[11px] font-medium text-[#94A3B8]">{strike.toLocaleString("en-PK")}</s> : null}
-      </span>
-      <span className="mt-1 block text-[12px] text-[#64748B]">/ team member / month</span>
-    </button>
-  );
-
   return (
     <div>
-      {demo && (
-        <p className="card mb-4 bg-amber-50 p-4 text-sm">
-          <b className="text-amber2">DEMO MODE:</b> Supabase keys set nahi hain. Login, trial aur payment proof sirf is browser mein demo ke tor par chalte hain — koi asal payment ya account nahi banta.
-        </p>
-      )}
       {subscription && (
         <p className="card mb-4 p-4 text-sm">
           Aapki subscription: <b>{subscription.plan}</b> — {subscription.status}
@@ -152,7 +121,7 @@ export default function PricingClient() {
             <div>
               <h1 className="text-[32px] font-bold leading-[1.08] text-[#0F172A] sm:text-[40px]">Win-Win Pricing</h1>
               <p className="mt-1 text-[24px] font-medium leading-tight text-[#0F172A] sm:text-[30px]">
-                Just <span className="mono whitespace-nowrap font-bold tracking-[-0.06em] text-[#087F65]">{pkr(perUser)}</span> per team member
+                Just <span className="mono whitespace-nowrap font-bold tracking-[-0.06em] text-[#087F65]">{pkr(price)}</span> / month
               </p>
             </div>
             <span className="rounded-full border border-amber-200 bg-[#FFF4E5] px-3 py-1 text-[11px] font-bold text-[#B45309]">
@@ -176,40 +145,34 @@ export default function PricingClient() {
 
           {/* Calculator */}
           <VelocityTilt className="mt-5 rounded-[18px] border border-[#E7ECEF] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(15,23,42,.45)] sm:p-6">
-            <div className="grid items-start gap-7 md:grid-cols-[1.1fr_1fr]">
+            <div className="grid items-center gap-7 md:grid-cols-[1fr_1.1fr]">
               <div>
-                <label htmlFor="tp-seats" className="text-[15px] font-semibold text-[#0F172A]">
-                  How many team members will use TenderPulse?
-                </label>
-                <div className="mt-5 flex items-center gap-3">
-                  <input
-                    id="tp-seats"
-                    type="range"
-                    min={1}
-                    max={25}
-                    step={1}
-                    value={seats}
-                    onChange={(e) => setSeats(Number(e.target.value))}
-                    aria-valuetext={`${seats} team members`}
-                    className="tp-seat-slider h-2 flex-1 cursor-pointer appearance-none rounded-full border-0 p-0"
-                    style={{ background: `linear-gradient(90deg,#087F65 ${sliderPct}%,#E2E8F0 ${sliderPct}%)` }}
-                  />
-                  <span className="mono grid h-10 min-w-12 place-items-center rounded-full border border-[#E2E8F0] bg-white px-2 text-[15px] font-bold text-[#0F172A] shadow-sm">
-                    {seats}
-                  </span>
-                </div>
-                <div className="mono mt-2 flex justify-between text-[11px] text-[#94A3B8]"><span>1</span><span>25</span></div>
-                <p className="mt-2 text-[12px] text-[#64748B]">Drag the slider to update your team size.</p>
-                <ul className="mt-4 space-y-1.5 text-sm text-[#334155]">
+                <p className="text-[15px] font-semibold text-[#0F172A]">{plan.name} includes</p>
+                <ul className="mt-3 space-y-2 text-sm text-[#334155]">
                   {plan.features.map((f) => (
                     <li key={f} className="flex gap-2"><span className="font-bold text-[#087F65]">✓</span>{f}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                {billingCard("monthly", "Billed Monthly", plan.monthly)}
-                {billingCard("annual", "Billed Annually", plan.annual, plan.monthly)}
+              {/* Single selected price display */}
+              <div className="rounded-[18px] border-2 border-[#087F65] bg-[#F7FCFA] px-6 py-5 text-center shadow-[0_18px_36px_-24px_rgba(8,127,101,.65)]">
+                <GlideTabs
+                  label="Billing cycle"
+                  value={cycle}
+                  onChange={setCycle}
+                  options={[
+                    { value: "monthly", label: "Monthly" },
+                    { value: "annual", label: <>Annual <span className="ml-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#087F65]">Save 20%</span></> },
+                  ]}
+                />
+                <p key={`${plan.id}-${cycle}`} className="pop-in mono mt-4 whitespace-nowrap text-[clamp(30px,6vw,42px)] font-bold leading-none tracking-[-0.05em] text-[#0F172A]">
+                  {pkr(price)}
+                  {cycle === "annual" && <s className="ml-2 align-middle text-[15px] font-medium text-[#94A3B8]">{plan.monthly.toLocaleString("en-PK")}</s>}
+                </p>
+                <p className="mt-2 text-[13px] text-[#64748B]">
+                  per month, billed {cycle}{cycle === "annual" ? ` — ${pkr(total)} once a year` : ""}
+                </p>
               </div>
             </div>
 
@@ -276,7 +239,7 @@ export default function PricingClient() {
               Pay for {plan.name} — <span className="tabular-data">{pkr(total)}</span>
             </h3>
             <p className="mt-1 text-[13px] text-[#64748B]">
-              {seats} team member{seats > 1 ? "s" : ""} × <span className="mono">{pkr(perUser)}</span>/month, billed {cycle}
+              {plan.name} plan — <span className="mono">{pkr(price)}</span>/month, billed {cycle}
               {cycle === "annual" ? " (12 months)" : ""}. Placeholder pricing — final pricing owner confirm karega.
             </p>
             <div className="mt-4 space-y-3">
@@ -309,20 +272,6 @@ export default function PricingClient() {
         </div>
       )}
 
-      <style jsx global>{`
-        .tp-seat-slider{min-height:8px!important;height:8px!important;padding:0!important}
-        .tp-seat-slider::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          width: 22px; height: 22px; border-radius: 999px;
-          background: #fff; border: 3px solid #087F65;
-          box-shadow: 0 6px 16px -6px rgba(8,127,101,.8);
-        }
-        .tp-seat-slider::-moz-range-thumb {
-          width: 16px; height: 16px; border-radius: 999px;
-          background: #fff; border: 3px solid #087F65;
-          box-shadow: 0 6px 16px -6px rgba(8,127,101,.8);
-        }
-      `}</style>
     </div>
   );
 }

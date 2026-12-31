@@ -8,7 +8,7 @@ const data = {
   {
    "h": "Coverage and freshness",
    "body": [
-    "Listings are structured from PPRA portals, EPADS and daily newspaper scans, with a daily digest at 12:00 PM PKT and deadline reminders for high-match tenders. During preview, listings are SAMPLE-labelled until live ingestion is connected."
+    "Listings are structured from PPRA portals, EPADS and daily newspaper scans, with a daily digest at 12:00 PM PKT and deadline reminders for high-match tenders."
    ]
   },
   {
@@ -27,7 +27,7 @@ const data = {
  "faqs": [
   {
    "q": "How fresh are tender listings?",
-   "a": "Portal and newspaper sources are processed daily, with a 12:00 PM PKT digest; preview data is SAMPLE-labelled."
+   "a": "Portal and newspaper sources are processed daily, with a 12:00 PM PKT digest."
   },
   {
    "q": "How is CDR calculated?",

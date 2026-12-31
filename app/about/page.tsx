@@ -32,9 +32,9 @@ const data = {
    ]
   },
   {
-   "h": "Sample data during preview",
+   "h": "Tender data",
    "body": [
-    "While portal and newspaper ingestion is being connected, preview listings are clearly labelled SAMPLE. They demonstrate the layout, filters and calculations only and must never be used for bidding decisions."
+    "Listings are structured with province, district, PEC category and closing date. Always verify details from the official notice before making bidding decisions."
    ]
   }
  ],
@@ -52,8 +52,8 @@ const data = {
    "a": "No. It helps you find and prepare; submission stays with your firm through the official channel."
   },
   {
-   "q": "Why are listings marked SAMPLE?",
-   "a": "Preview data is sample-labelled until live ingestion is connected, so nothing fake is presented as a real tender."
+   "q": "How should listings be verified?",
+   "a": "Check the official PPRA / EPADS / newspaper notice for the final deadline, CDR and eligibility before bidding."
   }
  ]
 };

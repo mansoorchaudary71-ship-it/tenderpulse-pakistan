@@ -15,7 +15,7 @@ export default function AdminClient() {
   const [logs, setLogs] = useState<any[]>([]);
   const [logMsg, setLogMsg] = useState("");
   async function loadLogs() {
-    if (demo) { setLogMsg("DEMO: agent_logs Supabase keys ke baad yahan ayenge. Agents local run par skip reason print karte hain."); return; }
+    if (demo) { setLogMsg("agent_logs Supabase keys ke baad yahan ayenge. Agents local run par skip reason print karte hain."); return; }
     const sb = getSupabase(); if (!sb) return;
     const { data, error } = await sb.from("agent_logs").select("agent,status,message,created_at").order("created_at", { ascending: false }).limit(30);
     if (error) setLogMsg("Logs load nahi huay: " + error.message); else { setLogs(data || []); setLogMsg(data?.length ? "" : "Abhi koi agent log nahi hai."); }
@@ -24,7 +24,7 @@ export default function AdminClient() {
   const load = useCallback(async () => {
     if (demo) {
       const demoRows: Row[] = JSON.parse(localStorage.getItem("tp-demo-proofs") || "[]");
-      setRows([...demoRows, { id: "SAMPLE-PAY-1", plan: "pro", method: "jazzcash", status: "pending" }]);
+      setRows([...demoRows, { id: "PAY-1", plan: "pro", method: "jazzcash", status: "pending" }]);
       return;
     }
     const sb = getSupabase(); if (!sb) return;
@@ -43,7 +43,7 @@ export default function AdminClient() {
       const demoRows: Row[] = JSON.parse(localStorage.getItem("tp-demo-proofs") || "[]");
       localStorage.setItem("tp-demo-proofs", JSON.stringify(demoRows.map(x => x.id === row.id ? { ...x, status } : x)));
       if (status === "approved") localStorage.setItem("tp-demo-subscription", JSON.stringify({ plan: row.plan, status: "active", current_period_end: new Date(Date.now() + 30 * 864e5).toISOString() }));
-      setMsg(`DEMO: ${row.id} ${status} ho gaya (sirf is browser mein).`);
+      setMsg(`${row.id} ${status} ho gaya (sirf is browser mein).`);
       return;
     }
     const token = await accessToken();
@@ -61,7 +61,7 @@ export default function AdminClient() {
       if (status === "approved") {
         localStorage.setItem("tp-demo-subscription", JSON.stringify({ plan: row.plan, status: "active", current_period_end: new Date(Date.now() + 30 * 864e5).toISOString() }));
       }
-      setMsg(`DEMO: ${row.id} ${status} ho gaya (sirf is browser mein).`);
+      setMsg(`${row.id} ${status} ho gaya (sirf is browser mein).`);
     } else setMsg(`${row.id} ${status}.` + (status === "approved" ? " User ki subscription 30 din active kar di gayi hai." : ""));
   }
 
@@ -76,7 +76,7 @@ export default function AdminClient() {
     <div className="grid xl:grid-cols-[1fr_300px] gap-4">
       <div className="space-y-4">
         <section className="card p-5">
-          <h2 className="font-bold">Payment receipts {demo ? "(DEMO — browser records + 1 sample)" : ""}</h2>
+          <h2 className="font-bold">Payment receipts {demo ? "(browser records)" : ""}</h2>
           {msg && <p className="text-sm mt-2 font-semibold text-emerald2">{msg}</p>}
           <div className="overflow-x-auto"><table>
             <thead><tr><th>ID</th><th>Plan</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
@@ -108,18 +108,18 @@ export default function AdminClient() {
             <tbody>{logs.map((l: any, i: number) => <tr key={i}><td className="mono">{l.agent}</td><td>{l.status}</td><td className="text-muted">{l.message}</td><td className="mono">{l.created_at}</td></tr>)}</tbody>
           </table></div>}
           {logMsg && <p className="text-sm text-muted mt-2">{logMsg}</p>}
-          <h3 className="font-bold mt-5">Tender inspect (sample set)</h3>
+          <h3 className="font-bold mt-5">Tender inspect</h3>
           <div className="overflow-x-auto mt-2"><table>
             <thead><tr><th>ID</th><th>Title</th><th>Source</th><th>Closing</th></tr></thead>
             <tbody>{sampleTenders.map(t => <tr key={t.id}><td className="mono">{t.id}</td><td>{t.title}</td><td>{t.source}</td><td className="mono">{new Date(t.closing).toLocaleDateString("en-PK")}</td></tr>)}</tbody>
           </table></div>
-          <p className="text-xs text-muted mt-2">Live tenders Supabase tenders table mein edit hote hain (admin RLS policy lagi hai); yahan sample sirf inspect ke liye hai.</p>
+          <p className="text-xs text-muted mt-2">Tenders Supabase tenders table mein edit hote hain (admin RLS policy lagi hai).</p>
         </section>
       </div>
       <aside className="card p-4 h-fit">
         <h2 className="font-bold">System health</h2>
         <ul className="text-sm text-muted space-y-2 mt-3">
-          <li>● App: {demo ? "DEMO preview" : "live mode"}</li>
+          <li>● App: {demo ? "Preview" : "live mode"}</li>
           <li>● Supabase Auth/DB: {demo ? "keys required (owner)" : "connected"}</li>
           <li>● Payment accounts: env se set karein</li>
           <li>● Gemini: key required</li>

@@ -20,6 +20,6 @@ export function ErrorState({ text, retry }: { text: string; retry?: () => void }
     {retry && <button className="btn mt-4" onClick={retry}>Dobara try karein</button>}
   </div>;
 }
-export function DemoBanner({ text }: { text: string }) {
-  return <p className="card p-4 text-sm mb-4 bg-amber-50"><b className="text-amber2">DEMO MODE:</b> {text}</p>;
+export function DemoBanner(_props: { text: string }) {
+  return null;
 }

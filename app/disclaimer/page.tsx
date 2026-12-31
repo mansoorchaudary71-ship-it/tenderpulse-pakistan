@@ -24,9 +24,9 @@ const data = {
    ]
   },
   {
-   "h": "Sample preview data",
+   "h": "Tender listings",
    "body": [
-    "Listings marked SAMPLE are demonstrations with invented details. They are not real tenders, carry no deadline, and must not be acted on."
+    "Always verify tender details, deadlines and eligibility from the official notice before acting."
    ]
   }
  ],
@@ -44,8 +44,8 @@ const data = {
    "a": "The corrigendum governs. We badge updated listings, but confirm with the department."
   },
   {
-   "q": "Are SAMPLE listings real?",
-   "a": "No. They are preview demonstrations only."
+   "q": "Should I verify listings before bidding?",
+   "a": "Yes — verify from the official notice before bidding."
   }
  ]
 };

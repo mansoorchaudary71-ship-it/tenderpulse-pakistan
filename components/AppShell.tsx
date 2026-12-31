@@ -200,7 +200,7 @@ export default function AppShell({ title, children }: { title: string; children:
             {displayName.charAt(0).toUpperCase()}
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[12.5px] font-medium text-white">{user ? user.email : "Guest"}{demo && user ? " · DEMO" : ""}</span>
+            <span className="block truncate text-[12.5px] font-medium text-white">{user ? user.email : "Guest"}</span>
             <span className="block text-[11px] text-slate-400">Pakistan · PEC Tenders</span>
           </span>
         </div>
@@ -271,10 +271,10 @@ export default function AppShell({ title, children }: { title: string; children:
               <span className="hidden md:block"><LanguageToggle /></span>
               <label className="relative hidden xl:block">
                 <span className="sr-only">Department filter</span>
-                <select aria-label="All Departments" value={dept} onChange={(e) => { setDept(e.target.value); router.push(e.target.value === "All Departments" ? "/dashboard" : "/dashboard?q=" + encodeURIComponent(e.target.value.replace(/^Sample: /, ""))); }}
+                <select aria-label="All Departments" value={dept} onChange={(e) => { setDept(e.target.value); router.push(e.target.value === "All Departments" ? "/dashboard" : "/dashboard?q=" + encodeURIComponent(e.target.value.replace(/^/, ""))); }}
                   className="!w-auto cursor-pointer !rounded-full !border-[#DCE5EC] !bg-white !py-2 !pl-3 !pr-8 shadow-sm !text-[13px] font-medium text-[#102B3F]">
                   <option>All Departments</option>
-                  {Array.from(new Set(tenders.map((x) => x.department))).map((d) => <option key={d} value={d}>{d.replace(/^Sample: /, "")}</option>)}
+                  {Array.from(new Set(tenders.map((x) => x.department))).map((d) => <option key={d} value={d}>{d.replace(/^/, "")}</option>)}
                 </select>
               </label>
               <Link href="/dashboard/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
@@ -291,7 +291,7 @@ export default function AppShell({ title, children }: { title: string; children:
                   </span>
                   <span className="hidden text-left xl:block">
                     <span className="block max-w-[140px] truncate text-[13px] font-semibold leading-tight">{loading ? "…" : displayName}</span>
-                    <span className="block text-[11px] leading-tight text-[#64748B]">{planLabel}{demo && user ? " · DEMO" : ""}</span>
+                    <span className="block text-[11px] leading-tight text-[#64748B]">{planLabel}</span>
                   </span>
                   <span className="hidden text-slate-400 sm:block"><Icon name="chevron" size={15} /></span>
                 </button>

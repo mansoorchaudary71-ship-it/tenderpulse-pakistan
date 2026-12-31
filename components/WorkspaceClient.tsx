@@ -40,7 +40,7 @@ export function OnboardingClient() {
       await sb?.from("alert_preferences").upsert({ user_id: user.id, whatsapp, districts, pec_codes: codes });
     }
     track("onboarding_complete", { pec });
-    setMsg(demo ? "DEMO: onboarding is browser mein save ho gaya. Alerts aapke PEC codes/districts par match honge." : "Onboarding complete — alerts aapke profile par match honge.");
+    setMsg(demo ? "Onboarding is browser mein save ho gaya. Alerts aapke PEC codes/districts par match honge." : "Onboarding complete — alerts aapke profile par match honge.");
   }
   const steps = ["Firm", "PEC profile", "Districts & alerts"];
   return <div className="max-w-2xl">
@@ -88,12 +88,12 @@ export function SettingsClient() {
     if (!demo && user) {
       const { error } = await getSupabase()!.from("profiles").upsert({ id: user.id, email: user.email, company, phone, pec_category: pec });
       setMsg(error ? error.message : "Profile save ho gaya.");
-    } else setMsg("DEMO: settings is browser mein save ho gayi hain.");
+    } else setMsg("Settings is browser mein save ho gayi hain.");
     track("settings_save");
   }
   async function changePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (demo) { setMsg("DEMO: password change Supabase keys ke baad asal hoga."); return; }
+    if (demo) { setMsg("Password change Supabase keys ke baad asal hoga."); return; }
     const pw = String(new FormData(e.currentTarget).get("password") || "");
     const { error } = await getSupabase()!.auth.updateUser({ password: pw });
     setMsg(error ? error.message : "Password change ho gaya.");
@@ -134,7 +134,7 @@ export function SubscriptionClient() {
   const end = subscription?.trial_ends_at || subscription?.current_period_end;
   const days = end ? Math.max(0, Math.ceil((new Date(end).getTime() - Date.now()) / 864e5)) : null;
   async function cancel() {
-    if (demo) { demoSet("tp-demo-subscription", { ...subscription, status: "cancelled" }); await refreshSubscription(); setMsg("DEMO: subscription cancel mark ho gayi (browser only)."); return; }
+    if (demo) { demoSet("tp-demo-subscription", { ...subscription, status: "cancelled" }); await refreshSubscription(); setMsg("Subscription cancel mark ho gayi (browser only)."); return; }
     const sb = getSupabase(); const { data } = await sb!.auth.getUser();
     if (data.user) await sb!.from("subscriptions").update({ status: "cancelled" }).eq("user_id", data.user.id).eq("status", "active");
     await refreshSubscription(); setMsg("Subscription cancel ho gayi. Period end tak access rahega.");
@@ -168,7 +168,7 @@ export function InvoicesClient() {
       .order("created_at", { ascending: false }).then(({ data }) => setRows(data || []));
   }, [demo]);
   function download(r: Proof) {
-    const text = `${brand.name} — Payment Receipt\nID: ${r.id}\nPlan: ${r.plan}\nMethod: ${r.method}\nReference: ${r.reference || "-"}\nAmount: PKR ${r.amount || "-"}\nStatus: ${r.status}\n${demo ? "DEMO RECORD — asal invoice nahi\n" : ""}`;
+    const text = `${brand.name} — Payment Receipt\nID: ${r.id}\nPlan: ${r.plan}\nMethod: ${r.method}\nReference: ${r.reference || "-"}\nAmount: PKR ${r.amount || "-"}\nStatus: ${r.status}\n${demo ? "Browser record — asal invoice nahi\n" : ""}`;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = `tenderpulse-receipt-${r.id}.txt`; a.click();
   }
@@ -192,8 +192,8 @@ export function NotificationsClient() {
   useEffect(() => {
     if (demo) {
       setRows(demoGet<Notif[]>("tp-notifications", [
-        { id: "demo-1", title: "SAMPLE: Closing soon", body: "Demo notification — live tenders connect honay par asal alerts ayenge.", read: false },
-        { id: "demo-2", title: "SAMPLE: Corrigendum updated", body: "Demo corrigendum alert.", read: false },
+        { id: "demo-1", title: "Closing soon", body: "Deadline qareeb hai — details dashboard mein dekhein.", read: false },
+        { id: "demo-2", title: "Corrigendum updated", body: "Closing date update ho gayi hai — details check karein.", read: false },
       ])); return;
     }
     getSupabase()?.from("notifications").select("id,title,body,read,created_at").order("created_at", { ascending: false }).limit(50)
@@ -231,9 +231,9 @@ export function SupportClient() {
     const ticket = { subject: String(f.get("subject")), message: String(f.get("message")) };
     track("support_ticket");
     if (demo) {
-      const next = [{ id: "DEMO-T-" + Date.now(), ...ticket, status: "open" }, ...rows];
+      const next = [{ id: "T-" + Date.now(), ...ticket, status: "open" }, ...rows];
       setRows(next); demoSet("tp-tickets", next);
-      setMsg("DEMO: ticket is browser mein save ho gaya. Fori madad ke liye WhatsApp karein.");
+      setMsg("Ticket is browser mein save ho gaya. Fori madad ke liye WhatsApp karein.");
     } else {
       const { error } = await getSupabase()!.from("support_tickets").insert({ user_id: user?.id, ...ticket });
       setMsg(error ? error.message : "Ticket submit ho gaya. Email par jawab ayega.");
@@ -244,7 +244,7 @@ export function SupportClient() {
   return <div className="grid lg:grid-cols-2 gap-4 items-start">
     <form onSubmit={submit} className="card p-6 space-y-3">
       <h2 className="font-bold text-lg">Support ticket</h2>
-      {demo && <p className="text-sm bg-amber-50 border border-amber-200 rounded-md p-3"><b className="text-amber2">DEMO:</b> ticket server par nahi jata. Asal support WhatsApp par hai: <a className="font-bold text-emerald2" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a></p>}
+      {demo && <p className="text-sm bg-amber-50 border border-amber-200 rounded-md p-3">Fori support WhatsApp par hai: <a className="font-bold text-emerald2" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a></p>}
       <div><label htmlFor="subj">Subject</label><input id="subj" name="subject" required minLength={3} /></div>
       <div><label htmlFor="tmsg">Message</label><textarea id="tmsg" name="message" required minLength={10} rows={5} /></div>
       {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg}</p>}

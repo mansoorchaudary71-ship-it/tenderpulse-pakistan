@@ -38,7 +38,7 @@ const data = {
   {
    "h": "Preview phase note",
    "body": [
-    "During the public preview, sample listings require no account. If analytics or advertising tools are added later, this policy and the cookie policy will be updated before they run."
+    "Public listings require no account. If analytics or advertising tools are added later, this policy and the cookie policy will be updated before they run."
    ]
   }
  ],

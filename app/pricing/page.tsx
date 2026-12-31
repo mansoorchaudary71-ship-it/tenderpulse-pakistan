@@ -4,7 +4,7 @@ import PricingClient from "@/components/PricingClient";
 export const metadata = {
   title: "Pricing — TenderPulse Pakistan",
   description:
-    "Win-Win per-team-member pricing for Pakistani contractors. 7-day free trial, pay by Raast, JazzCash, EasyPaisa or bank transfer. Launch placeholder prices.",
+    "Win-Win flat-rate pricing for Pakistani contractors. 7-day free trial, pay by Raast, JazzCash, EasyPaisa or bank transfer. Launch placeholder prices.",
 };
 
 export default function Page() {
