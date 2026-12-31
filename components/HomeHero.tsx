@@ -10,7 +10,7 @@ export default function HomeHero() {
   ];
   return <>
     <section className="max-w-7xl mx-auto px-4 py-14 grid lg:grid-cols-2 gap-10 items-center">
-      <div>
+      <div className="hero-rise">
         <span className="badge bg-emerald-50 text-emerald2">{t("heroBadge")}</span>
         <h1 className="text-4xl md:text-5xl font-bold leading-tight mt-4">{t("heroTitle")}</h1>
         <p className="text-muted text-lg mt-4">{t("heroSub")}</p>
@@ -24,12 +24,12 @@ export default function HomeHero() {
           <li>✓ {t("heroUrdu")}</li>
         </ul>
       </div>
-      <TenderPreview />
+      <div className="hero-slide"><TenderPreview /></div>
     </section>
     <section className="max-w-7xl mx-auto px-4 pb-14 grid md:grid-cols-3 gap-4">
-      {feats.map(([title, desc]) => (
-        <div key={title} className="card p-5 border-t-4 border-t-emerald2">
-          <h2 className="font-bold text-lg">{title}</h2><p className="text-muted mt-2">{desc}</p>
+      {feats.map(([title, desc], i) => (
+        <div key={title} className={`card num-card p-5 border-t-4 ${i%2?"border-t-amber2 reveal-even":"border-t-emerald2 reveal-odd"}`} style={{animationDelay:`${i*0.12}s`}}>
+          <span className="idx">0{i+1}</span><h2 className="font-bold text-lg mt-1">{title}</h2><p className="text-muted mt-2">{desc}</p><a className="btn mt-4" href="/dashboard/tools">Open Tool</a>
         </div>
       ))}
     </section>
