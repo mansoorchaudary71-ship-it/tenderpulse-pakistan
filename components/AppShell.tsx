@@ -126,7 +126,7 @@ export default function AppShell({ title, children }: { title: string; children:
   const planLabel = subscription ? `${subscription.plan} · ${subscription.status}` : user ? "Free Trial" : "7-Day Free Trial";
 
   const sidebar = (compactable: boolean) => (
-    <div className="flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden" style={{ background: NAVY }}>
+    <div className="flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden" style={{ background: "linear-gradient(180deg,#122F47 0%,#102B3F 45%,#0B2236 100%)" }}>
       {/* Brand (mobile: right padding reserves space for the close button) */}
       <div className={`shrink-0 px-5 pb-4 pt-5 ${compactable ? "" : "pr-[68px]"}`}>
         <Link href="/" aria-label={`${brand.name} — homepage`} onClick={() => setDrawer(false)}
@@ -161,7 +161,7 @@ export default function AppShell({ title, children }: { title: string; children:
                   <li key={item.href}>
                     <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)}
                       className={`flex items-center gap-3 rounded-[8px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "text-white shadow-sm" : "text-[#CBD5E1] hover:bg-[#1B3A52] hover:text-white"}`}
-                      style={active ? { background: EMERALD } : undefined}>
+                      style={active ? { background: "linear-gradient(90deg,#087F65,#0A9B78)", boxShadow: "0 10px 20px -10px rgba(8,127,101,.85)" } : undefined}>
                       <span className={active ? "text-white" : "text-[#94A3B8]"}><Icon name={item.icon} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
                       {item.href === "/dashboard/notifications" && unread > 0 && (
@@ -181,12 +181,18 @@ export default function AppShell({ title, children }: { title: string; children:
 
       {/* Footer: upgrade card + account/region */}
       <div className={`relative shrink-0 px-3.5 pb-3.5 ${compactable ? "hidden lg:block" : "px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))]"}`}>
-        <div className={`rounded-[10px] border border-[#FACC15]/35 bg-[#0B2236] text-center shadow-[inset_0_1px_0_rgba(255,255,255,.06)] ${compactable ? "p-4" : "p-2.5"}`}>
-          <p className="flex items-center justify-center gap-2 text-[13px] font-semibold text-[#FDE68A]"><span className="text-[#F59E0B]"><Icon name="crown" size={17} /></span>Upgrade to Pro</p>
-          <p className={`mt-1 leading-relaxed text-slate-400 ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug [@media(max-height:640px)]:hidden"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
-          <Link href="/pricing" className={`block rounded-full px-3 text-center text-[13px] font-bold text-[#102B3F] transition hover:brightness-105 ${compactable ? "mt-3 py-2" : "mt-1.5 py-1.5"}`} style={{ background: "#FACC15" }}>
-            View Plans →
-          </Link>
+        <div className={`tp-upgrade relative overflow-hidden rounded-[22px] text-left shadow-[0_18px_34px_-18px_rgba(0,0,0,.55)] ${compactable ? "p-4" : "p-3"}`}>
+          <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] w-full" viewBox="0 0 200 90" preserveAspectRatio="none">
+            {[0,1,2,3,4].map((r) => <path key={r} d={`M-10 ${34 + r * 13} C 40 ${12 + r * 13}, 80 ${56 + r * 13}, 125 ${30 + r * 13} S 190 ${18 + r * 13}, 215 ${38 + r * 13}`} fill="none" stroke="#94A3B8" strokeWidth="2.6" strokeDasharray="0.1 7" strokeLinecap="round" opacity={0.95 - r * 0.12} />)}
+          </svg>
+          <div className="relative">
+            <p className="flex items-center gap-2 text-[14px] font-bold text-[#102B3F]"><span className="grid h-7 w-7 place-items-center rounded-full bg-[#102B3F] text-[#FACC15]"><Icon name="crown" size={15} /></span>Upgrade to Pro</p>
+            <p className={`mt-1.5 leading-relaxed text-[#475569] ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug [@media(max-height:640px)]:hidden"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
+            <Link href="/pricing" className={`group flex items-center justify-between rounded-full bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-[#102B3F] shadow-[0_10px_22px_-12px_rgba(15,23,42,.5)] transition hover:-translate-y-0.5 ${compactable ? "mt-3.5" : "mt-2"}`}>
+              Upgrade now
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#102B3F] text-white transition group-hover:translate-x-0.5" aria-hidden>→</span>
+            </Link>
+          </div>
         </div>
         <div className={`flex items-center gap-2.5 px-1 ${compactable ? "mt-4" : "mt-2"}`}>
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white" style={{ background: EMERALD }} aria-hidden="true">
@@ -265,7 +271,7 @@ export default function AppShell({ title, children }: { title: string; children:
               <label className="relative hidden xl:block">
                 <span className="sr-only">Department filter</span>
                 <select aria-label="All Departments" value={dept} onChange={(e) => { setDept(e.target.value); router.push(e.target.value === "All Departments" ? "/dashboard" : "/dashboard?q=" + encodeURIComponent(e.target.value.replace(/^Sample: /, ""))); }}
-                  className="!w-auto cursor-pointer !rounded-[8px] !border-[#DCE5EC] !bg-white !py-2 !pl-3 !pr-8 shadow-sm !text-[13px] font-medium text-[#102B3F]">
+                  className="!w-auto cursor-pointer !rounded-full !border-[#DCE5EC] !bg-white !py-2 !pl-3 !pr-8 shadow-sm !text-[13px] font-medium text-[#102B3F]">
                   <option>All Departments</option>
                   {Array.from(new Set(tenders.map((x) => x.department))).map((d) => <option key={d} value={d}>{d.replace(/^Sample: /, "")}</option>)}
                 </select>

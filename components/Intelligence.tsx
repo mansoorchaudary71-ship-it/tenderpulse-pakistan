@@ -25,7 +25,7 @@ export function StatusBadge({status}:{status:string}){
 /** Corrigendum guard badge (BidPrime/BidNet pattern): visible only when a corrigendum is linked. */
 export function CorrigendumBadge({tender}:{tender:Tender}){
   if(!tender.corrigendums.length) return null;
-  return <span className="badge bg-red-50 text-crimson">⚠ Corrigendum ×{tender.corrigendums.length} — deadline/scope changed</span>;
+  return <span className="badge bg-red-50 text-crimson">⚠ Corrigendum ×{tender.corrigendums.length}</span>;
 }
 
 /** Department & market intelligence strip. Figures are computed from the labelled sample set, never presented as live market totals. */

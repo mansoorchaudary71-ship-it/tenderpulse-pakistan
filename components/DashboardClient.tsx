@@ -48,6 +48,11 @@ function LineChart() {
   const pts = series[range];
   const max = 10, w = 360, h = 150;
   const xy = pts.map((v, i) => [20 + i * ((w - 40) / (pts.length - 1)), h - 16 - (v / max) * (h - 38)] as const);
+  const smooth = (pts2: readonly (readonly [number, number])[]) => pts2.map(([x, y], i) => {
+    if (i === 0) return `M ${x},${y}`;
+    const [px, py] = pts2[i - 1]; const cx = (px + x) / 2;
+    return `C ${cx},${py} ${cx},${y} ${x},${y}`;
+  }).join(" ");
   const line = xy.map(([x, y]) => `${x},${y}`).join(" ");
   return (
     <div>
@@ -57,9 +62,9 @@ function LineChart() {
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Sample tender trend, last ${range} days`}>
         <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#087F65" stopOpacity=".28" /><stop offset="100%" stopColor="#087F65" stopOpacity="0" /></linearGradient></defs>
         {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
-        <polygon points={`20,${h - 16} ${line} ${w - 20},${h - 16}`} fill="url(#tpArea)" />
-        <polyline points={line} fill="none" stroke="#087F65" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-        <polyline points={xy.map(([x,y])=>`${x},${y+18}`).join(" ")} fill="none" stroke="#16A34A" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={`${smooth(xy)} L ${w - 20},${h - 16} L 20,${h - 16} Z`} fill="url(#tpArea)" />
+        <path d={smooth(xy)} fill="none" stroke="#2563EB" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#16A34A" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
         {["4K","3K","2K","1K","0"].map((v,i)=><text key={v} x="2" y={24+i*28} fontSize="9" fill="#64748B">{v}</text>)}
         {["Dec 1","Dec 7","Dec 14","Dec 21","Dec 31"].map((v,i)=><text key={v} x={28+i*76} y={h-2} fontSize="9" fill="#64748B">{v}</text>)}
         <g><rect x={w-92} y="18" width="58" height="34" rx="6" fill="#102B3F"/><text x={w-63} y="33" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">SAMPLE</text><text x={w-63} y="46" textAnchor="middle" fontSize="8" fill="#CBD5E1">Dec 21</text></g>
@@ -85,11 +90,11 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
   return (
     <div className="flex flex-col items-start gap-3 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-4">
       <svg viewBox="0 0 140 140" className="w-[132px] shrink-0" role="img" aria-label="Sample tenders by province doughnut chart">
-        {segs.map((sg) => <path key={sg.name} d={arc(sg.start, sg.end)} fill="none" stroke={sg.color} strokeWidth="22"><title>{sg.name}: {sg.v} sample ({Math.round(sg.v / total * 100)}%)</title></path>)}
+        {segs.map((sg) => <path key={sg.name} d={arc(sg.start, sg.end)} fill="none" stroke={sg.color} strokeWidth="27"><title>{sg.name}: {sg.v} sample ({Math.round(sg.v / total * 100)}%)</title></path>)}
         <text x="70" y="68" textAnchor="middle" fontSize="21" fontWeight="800" fill="#102B3F">{Math.round(Math.max(...rows.map(([,v])=>v))/total*100)}%</text><text x="70" y="86" textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">{rows.slice().sort((a,b)=>b[1]-a[1])[0]?.[0]}</text>
       </svg>
       <ul className="grid grid-cols-1 gap-1.5 text-[13.5px] min-[420px]:block min-[420px]:space-y-1.5">
-        {segs.map((sg) => <li key={sg.name}><span className="inline-block w-3 h-3 rounded-sm mr-2" style={{ background: sg.color }} />{sg.name} <b className="mono float-right ml-5">{Math.round(sg.v / total * 100)}%</b></li>)}
+        {segs.map((sg) => <li key={sg.name}><span className="inline-block w-3 h-3 rounded-full mr-2" style={{ background: sg.color }} />{sg.name} <b className="mono float-right ml-5">{Math.round(sg.v / total * 100)}%</b></li>)}
       </ul>
     </div>
   );
@@ -208,28 +213,28 @@ export default function DashboardClient() {
   return (
     <div>
       <div className="min-w-0">
-        <section className="tp-hero tp-hero-premium relative min-h-[196px] overflow-hidden rounded-[14px] border border-[#DCE8E2] bg-[#EEF6F3] shadow-[0_10px_30px_rgba(16,43,63,.10)] lg:h-[204px]">
-          <img src={heroImg.src} alt="Faisal Mosque, Pakistan flag and emerald 3D map of Pakistan" className="absolute inset-0 h-full w-full object-cover object-[72%_48%] scale-[1.04]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(248,252,250,.98)_0%,rgba(248,252,250,.94)_34%,rgba(248,252,250,.42)_55%,rgba(248,252,250,0)_74%)]" />
+        <section className="tp-hero tp-hero-premium relative min-h-[210px] overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white lg:h-[224px]">
+          <img src={heroImg.src} alt="Faisal Mosque, Pakistan flag and emerald 3D map of Pakistan" className="tp-hero-img absolute inset-0 h-full w-full object-cover object-[70%_30%]" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,.97)_0%,rgba(255,255,255,.92)_30%,rgba(255,255,255,.35)_48%,rgba(255,255,255,0)_62%)]" />
           <span className="absolute right-3 top-3 z-10 rounded-full bg-white/85 px-2 py-0.5 text-[9px] font-bold tracking-[.12em] text-[#087F65] shadow-sm backdrop-blur">SAMPLE PREVIEW</span>
-          <div className="hero-rise relative z-10 max-w-[560px] px-5 py-5 sm:px-7 lg:py-6">
-            <h2 className="text-[30px] font-bold leading-[1.08] tracking-[-.035em] sm:text-[36px]" style={{ color: "#102B3F" }}>Good afternoon, <span style={{ color: "#087F65" }}>Mansoor</span></h2>
-            <p className="mt-2 max-w-[430px] text-[14.5px] leading-[1.45] text-[#243746]">Discover the latest tenders, monitor deadlines,<br className="hidden sm:block" /> and get AI-powered recommendations.</p>
+          <div className="hero-rise relative z-10 max-w-[560px] px-5 py-6 sm:px-8 lg:py-7">
+            <h2 className="text-[32px] font-bold leading-[1.06] tracking-[-.035em] sm:text-[40px]" style={{ color: "#102B3F" }}>Good afternoon, <span style={{ color: "#087F65" }}>Mansoor</span></h2>
+            <p className="mt-2.5 max-w-[440px] text-[15.5px] leading-[1.5] text-[#334155]">Discover the latest tenders, monitor deadlines,<br className="hidden sm:block" /> and get AI-powered recommendations.</p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <Link className="inline-flex items-center gap-2 rounded-full bg-[#087F65] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_8px_18px_rgba(8,127,101,.28)] transition hover:-translate-y-0.5 hover:bg-[#066B55]" href="/dashboard/bid-room"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> Explore Tenders <span aria-hidden>→</span></Link>
               <Link className="inline-flex items-center gap-2 rounded-full border border-[#B9CBD6] bg-white/90 px-5 py-2.5 text-[13.5px] font-semibold text-[#102B3F] shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-[#087F65]" href="/dashboard/alerts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg> Create Alert</Link>
             </div>
           </div>
-          <p className="absolute bottom-3.5 right-4 z-10 hidden rounded-[10px] bg-white/[.78] px-3 py-2 text-right text-[16px] font-bold italic leading-[1.15] text-[#102B3F] shadow-sm backdrop-blur-[3px] md:block">Smarter Insights.<br/><span className="text-[#087F65]">Greater Opportunities.</span></p>
+          <p className="absolute bottom-5 right-6 z-10 hidden rounded-2xl bg-white/75 px-3.5 py-2 text-right text-[17px] shadow-sm backdrop-blur-md font-bold italic leading-[1.2] text-[#102B3F] [text-shadow:0_1px_10px_rgba(255,255,255,.9)] md:block">Smarter Insights.<br/><span className="text-[#087F65]">Greater Opportunities.</span></p>
         </section>
 
         <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {kpis.map(([l, v, c, bg, icon, spark, desc], i) => (
-            <div key={l} className="card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4" style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
+            <div key={l} className={`card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4 ${i===2?"tp-warm":""}`} style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
               <div className="flex items-center gap-3.5">
-                <span className="grid h-[50px] w-[50px] sm:h-[58px] sm:w-[58px] shrink-0 place-items-center rounded-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]" style={{ background: bg, color: c }} aria-hidden><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
+                <span className="tp-kpi-icon grid h-[54px] w-[54px] sm:h-[62px] sm:w-[62px] shrink-0 place-items-center rounded-[15px] text-white" style={{ background: `linear-gradient(145deg, ${["#3B82F6","#10B981","#F59E0B","#8B5CF6"][i]}, ${c})` }} aria-hidden><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
                 <span className="min-w-0">
-                  <span className="block text-[29px] font-bold leading-none tracking-[-.03em] text-[#102B3F]"><CountUp value={v} /></span>
+                  <span className="block text-[33px] font-bold leading-none tracking-[-.03em] text-[#102B3F]"><CountUp value={v} /></span>
                   <span className="mt-1 block text-[12.5px] leading-tight sm:truncate sm:text-[13px] font-medium text-[#334155]">{l}</span>
                   <span className="mt-1 block text-[11px] font-bold" style={{ color: c }}>↑ SAMPLE trend</span>
                 </span>
@@ -277,7 +282,7 @@ export default function DashboardClient() {
                     </td>
                   <td className="whitespace-nowrap"><button className="font-medium hover:text-[#087F65] hover:underline" onClick={() => setBuyer(t.department)}>{t.department.replace(/^Sample: /,"")}</button></td>
                   <td>{t.province}</td>
-                  <td className="mono whitespace-nowrap font-medium">{fmtPKR(t.estimatedCost)}</td>
+                  <td className="mono whitespace-nowrap font-semibold text-[#102B3F]">PKR {t.estimatedCost>=1e7?`${(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M`:fmtPKR(t.estimatedCost).replace("PKR ","")}</td>
                   <td className="mono whitespace-nowrap">{new Date(t.closing).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</td>
                   <td><span title={reasons.join(", ")} className="inline-block min-w-[52px] rounded-md bg-[#E6F4EA] px-2 py-1 text-center text-[12px] font-bold text-[#15803D]">{score}%</span></td>
                   <td className="whitespace-nowrap"><StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} /> <CorrigendumBadge tender={t} /></td>
