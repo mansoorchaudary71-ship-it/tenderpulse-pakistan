@@ -20,3 +20,37 @@ create policy "read corrigendums" on corrigendums for select using(true);
 create policy "own pipeline" on bid_pipeline for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
 create policy "own alerts" on alert_preferences for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
 create policy "admin logs" on agent_logs for select using(exists(select 1 from profiles where id=auth.uid() and role='admin'));
+
+-- ===== Login + payment integration (2026-12-31) =====
+alter table payment_proofs add column if not exists reviewed_by uuid references profiles(id);
+alter table payment_proofs add column if not exists reviewed_at timestamptz;
+alter table profiles add column if not exists company text;
+
+-- Auto-create profile on signup
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles(id,email,company) values(new.id,new.email,new.raw_user_meta_data->>'company')
+  on conflict(id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Admin access (role='admin' in profiles; set manually for owner)
+create policy "admin read profiles" on profiles for select
+  using(exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin'));
+create policy "admin read payments" on payment_proofs for select
+  using(exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin'));
+create policy "admin read subs" on subscriptions for select
+  using(exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin'));
+
+-- Private receipt storage
+insert into storage.buckets(id,name,public) values('payment-receipts','payment-receipts',false)
+  on conflict(id) do nothing;
+create policy "own receipt upload" on storage.objects for insert to authenticated
+  with check(bucket_id='payment-receipts' and (storage.foldername(name))[1]=auth.uid()::text);
+create policy "own receipt read" on storage.objects for select to authenticated
+  using(bucket_id='payment-receipts' and ((storage.foldername(name))[1]=auth.uid()::text
+    or exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin')));

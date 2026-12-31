@@ -1,4 +1,4 @@
-import Link from "next/link";import {brand} from "@/config/brand";
+import Link from "next/link";import {brand} from "@/config/brand";import AuthGate from "@/components/AuthGate";import AuthStatus from "@/components/AuthStatus";
 const nav=[["⌂","Command Center","/dashboard"],["▦","Bid Room","/dashboard/bid-room"],["⚒","Estimation Tools","/dashboard/tools"],["🔔","Alerts","/dashboard/alerts"],["⚙","Admin","/admin"],["↩","Public Site","/"]];
 export default function AppShell({title,children}:{title:string;children:React.ReactNode}){
 return <div className="min-h-screen flex bg-canvas">
@@ -10,7 +10,7 @@ return <div className="min-h-screen flex bg-canvas">
 <div className="flex-1 min-w-0">
 <header className="bg-topbar border-b border-line px-4 py-3 flex items-center justify-between gap-3">
 <div><h1 className="font-extrabold text-lg">{title}</h1><p className="text-xs text-muted">Sample preview data — live ingestion pending</p></div>
-<input className="max-w-xs hidden sm:block" placeholder="Search tenders, districts, PEC codes…"/></header>
+<div className="flex items-center gap-3"><input className="max-w-xs hidden lg:block" placeholder="Search tenders, districts, PEC codes…"/><AuthStatus/></div></header>
 <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-sm"><b className="text-amber2">7-Day Free Trial</b> — unlock estimated cost, exact CDR, contacts and newspaper cutouts. <Link className="font-bold text-emerald2" href="/pricing">Upgrade</Link></div>
 <nav className="md:hidden flex gap-2 px-4 py-2 overflow-x-auto text-sm font-semibold">{nav.map(([i,l,h])=><Link key={h} href={h} className="badge bg-white">{l}</Link>)}</nav>
-<main className="p-4">{children}</main></div></div>}
+<main className="p-4"><AuthGate>{children}</AuthGate></main></div></div>}

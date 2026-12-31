@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
+import AuthStatus from "@/components/AuthStatus";
 
 const provinces = ["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"];
 const categories: [string, string][] = [
@@ -42,9 +43,9 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             <Link href="/about">About</Link>
             <Link href="/contact">Contact</Link>
           </nav>
-          <div className="flex gap-2">
-            <Link className="btn-ghost" href="/dashboard">Dashboard</Link>
-            <Link className="btn" href="/pricing">7-Day Free Trial</Link>
+          <div className="flex gap-2 items-center">
+            <Link className="btn-ghost hidden sm:inline-block" href="/dashboard">Dashboard</Link>
+            <AuthStatus />
           </div>
         </div>
         <div className="h-1 bg-gradient-to-r from-deepgreen via-emerald2 to-amber2" />

@@ -38,3 +38,11 @@ Daylight #F8FAFC, white cards, hairline #E2E8F0 borders, Pakistan emerald #05966
 
 ## Security
 Security headers + CSP, Zod validation, rate limiting, Supabase RLS, role model user/subscriber/admin, middleware route protection when demo mode is off.
+
+## Login + payment integration (2026-12-31)
+- `/login`, `/signup`, `/auth/callback`: Supabase Auth (email/password). Signup auto-creates profile (DB trigger) and activates the one-time 7-day trial (`POST /api/trial`).
+- Middleware (`@supabase/ssr` cookie session) protects `/dashboard` + `/admin`; `AuthGate` guards client-side on the static preview.
+- Payment: pricing modal (Raast/JazzCash/EasyPaisa/bank) uploads receipt (JPG/PNG/WebP/PDF, max 5MB) via `POST /api/payment-proof` to private Storage bucket `payment-receipts` + `payment_proofs` row (pending). Admin approves/rejects in `/admin` via `POST /api/admin/approve` (role `admin` or `ADMIN_EMAIL`); approve activates a 30-day subscription.
+- Payment account details come from `NEXT_PUBLIC_PAY_*` env vars — no account number is hard-coded.
+- **Demo mode** (keys absent or `NEXT_PUBLIC_DEMO_MODE=true`): login/trial/payment/admin flow works in-browser only, clearly labelled DEMO; nothing is stored server-side and no real account/payment exists.
+- Owner to go live: create Supabase free project, run `supabase/schema.sql`, fill `.env.local` from `.env.example` (URL, anon + service keys, ADMIN_EMAIL, payment details), set own `profiles.role='admin'`, set `NEXT_PUBLIC_DEMO_MODE=false`, deploy on Hostinger (Node) — GitHub Pages preview stays demo/static.
