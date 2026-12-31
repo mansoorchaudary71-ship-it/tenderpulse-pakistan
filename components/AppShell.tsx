@@ -1,16 +1,298 @@
-"use client";import Link from "next/link";import {usePathname,useRouter} from "next/navigation";import {useState} from "react";import {brand} from "@/config/brand";import AuthGate from "@/components/AuthGate";import AuthStatus from "@/components/AuthStatus";import {LanguageToggle,useLanguage,type DictKey} from "@/lib/i18n";
-const nav:[string,DictKey,string][]=[["⌂","sideCommand","/dashboard"],["▦","sideBidRoom","/dashboard/bid-room"],["⚒","sideTools","/dashboard/tools"],["🔔","sideAlerts","/dashboard/alerts"],["✦","sideOnboarding","/dashboard/onboarding"],["◎","sideNotifications","/dashboard/notifications"],["▤","sideSubscription","/dashboard/subscription"],["🧾","sideInvoices","/dashboard/invoices"],["⚙","sideSettings","/dashboard/settings"],["?","sideSupport","/dashboard/support"],["⚙","sideAdmin","/admin"],["↩","sidePublic","/"]];
-export default function AppShell({title,children}:{title:string;children:React.ReactNode}){const {t}=useLanguage();const router=useRouter();const pathname=usePathname();const [q,setQ]=useState("");
-return <div className="min-h-screen flex bg-canvas">
-<aside className="w-60 shrink-0 text-white hidden md:flex flex-col" style={{background:"#102B3F"}}>
-<div className="p-4 border-b border-white/10"><div className="font-head font-bold text-white"><span className="text-emerald-400">●</span> {brand.short}</div><div className="text-xs text-slate-300">{t("sideTagline")}</div></div>
-<div className="p-3"><Link href="/dashboard/bid-room" className="block rounded-md px-3 py-2 text-sm font-semibold text-white" style={{background:"#087F65"}}>{t("newBid")}</Link></div>
-<nav aria-label="Workspace" className="px-2 space-y-1 text-sm">{nav.map(([i,l,h])=><Link key={h} href={h} className={`flex gap-3 px-3 py-2 rounded-md ${(pathname||"").replace(/\/$/,"")===h?"nav-active":""}`}><span>{i}</span>{t(l)}</Link>)}</nav>
-<div className="mt-auto p-4 text-xs text-slate-300 border-t border-white/10">TenderPulse Pakistan · Navy / emerald</div></aside>
-<div className="flex-1 min-w-0">
-<header className="bg-topbar border-b border-line px-4 py-3 flex items-center justify-between gap-3">
-<div><h1 className="font-bold text-lg">{title}</h1><p className="text-xs text-muted">{t("sampleNote")}</p></div>
-<div className="flex items-center gap-3"><LanguageToggle/><form className="hidden md:flex flex-1 max-w-xl gap-2" onSubmit={e=>{e.preventDefault();router.push("/dashboard?q="+encodeURIComponent(q));}}><input aria-label="Search tenders" value={q} onChange={e=>setQ(e.target.value)} placeholder={t("searchPlaceholder")}/><button className="btn shrink-0" style={{background:"#087F65"}} type="submit" aria-label="Search">⌕</button></form><AuthStatus/></div></header>
-<div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-sm"><b className="text-amber2">{t("trialBanner")}</b> — {t("trialBannerText")} <Link className="font-bold text-emerald2" href="/pricing">{t("upgrade")}</Link></div>
-<nav className="md:hidden flex gap-2 px-4 py-2 overflow-x-auto text-sm font-semibold">{nav.map(([i,l,h])=><Link key={h} href={h} className="badge bg-white">{t(l)}</Link>)}</nav>
-<main id="main" className="p-4"><AuthGate>{children}</AuthGate></main></div></div>}
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { brand } from "@/config/brand";
+import AuthGate from "@/components/AuthGate";
+import { useAuth } from "@/components/AuthProvider";
+import { LanguageToggle, useLanguage, type DictKey } from "@/lib/i18n";
+
+/* Phase 1 — premium SaaS layout shell only (sidebar / header / trial banner).
+   Hero, charts, stat cards and tender tables are untouched (later phases).
+   Palette: Deep Navy #102B3F · Emerald #087F65 · Cloud #F8FAFC ·
+   Slate #64748B · Amber #F59E0B · Violet #8B5CF6 · Border #E2E8F0 · Text #0F172A */
+
+const NAVY = "#102B3F";
+const EMERALD = "#087F65";
+
+/* Lucide-style stroke icons (inline, no new dependency), 24 viewBox, stroke 1.8 */
+const paths: Record<string, React.ReactNode> = {
+  command: <><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></>,
+  bidroom: <><path d="M4 4h16v16H4z" opacity="0" /><rect x="3" y="4" width="5.5" height="16" rx="1.5" /><rect x="10.5" y="4" width="5.5" height="10" rx="1.5" /><path d="M18.5 4v7" /></>,
+  tools: <path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z" />,
+  alerts: <><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" /><path d="M10.3 21a2 2 0 0 0 3.4 0" /></>,
+  onboarding: <><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>,
+  notifications: <><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" /><path d="M10.3 21a2 2 0 0 0 3.4 0" /><circle cx="18" cy="5" r="2.4" fill="currentColor" stroke="none" /></>,
+  subscription: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" /></>,
+  invoices: <><path d="M6 2h9l5 5v15H6z" /><path d="M14 2v6h6M9 13h6M9 17h6" /></>,
+  settings: <><circle cx="12" cy="12" r="3" /><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" /></>,
+  support: <><circle cx="12" cy="12" r="9" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4" /><path d="M12 17h.01" /></>,
+  admin: <><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z" /><path d="m9 11.5 2 2 4-4.5" /></>,
+  public: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" /></>,
+  search: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>,
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  close: <path d="M18 6 6 18M6 6l12 12" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  chevron: <path d="m6 9 6 6 6-6" />,
+  crown: <path d="m3 8 4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z" />,
+};
+function Icon({ name, size = 19 }: { name: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+      {paths[name]}
+    </svg>
+  );
+}
+
+type Item = { icon: string; label: DictKey; href: string };
+const groups: { heading: string; items: Item[] }[] = [
+  { heading: "Workspace", items: [
+    { icon: "command", label: "sideCommand", href: "/dashboard" },
+    { icon: "bidroom", label: "sideBidRoom", href: "/dashboard/bid-room" },
+    { icon: "tools", label: "sideTools", href: "/dashboard/tools" },
+    { icon: "alerts", label: "sideAlerts", href: "/dashboard/alerts" },
+  ]},
+  { heading: "Account", items: [
+    { icon: "onboarding", label: "sideOnboarding", href: "/dashboard/onboarding" },
+    { icon: "notifications", label: "sideNotifications", href: "/dashboard/notifications" },
+    { icon: "subscription", label: "sideSubscription", href: "/dashboard/subscription" },
+    { icon: "invoices", label: "sideInvoices", href: "/dashboard/invoices" },
+  ]},
+  { heading: "System", items: [
+    { icon: "settings", label: "sideSettings", href: "/dashboard/settings" },
+    { icon: "support", label: "sideSupport", href: "/dashboard/support" },
+    { icon: "admin", label: "sideAdmin", href: "/admin" },
+    { icon: "public", label: "sidePublic", href: "/" },
+  ]},
+];
+
+export default function AppShell({ title, children }: { title: string; children: React.ReactNode }) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const pathname = (usePathname() || "").replace(/\/$/, "") || "/";
+  const { user, demo, subscription, signOut, loading } = useAuth();
+  const [q, setQ] = useState("");
+  const [drawer, setDrawer] = useState(false);
+  const [profile, setProfile] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { setDrawer(false); setProfile(false); }, [pathname]);
+  useEffect(() => {
+    try {
+      const rows = JSON.parse(localStorage.getItem("tp-notifications") || "null");
+      setUnread(Array.isArray(rows) ? rows.filter((r: { read?: boolean }) => !r.read).length : 1);
+    } catch { setUnread(0); }
+  }, [pathname]);
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(false); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [drawer]);
+  useEffect(() => {
+    if (!profile) return;
+    const onDoc = (e: MouseEvent) => { if (!profileRef.current?.contains(e.target as Node)) setProfile(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setProfile(false); };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDoc); document.removeEventListener("keydown", onKey); };
+  }, [profile]);
+
+  const isActive = (href: string) =>
+    href === "/dashboard" || href === "/" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push("/dashboard?q=" + encodeURIComponent(q.trim()));
+  };
+  const displayName = user ? user.email.split("@")[0] : "Guest";
+  const planLabel = subscription ? `${subscription.plan} · ${subscription.status}` : user ? "Free Trial" : "7-Day Free Trial";
+
+  const sidebar = (compactable: boolean) => (
+    <div className="flex h-full flex-col" style={{ background: NAVY }}>
+      {/* Brand */}
+      <div className="flex items-center gap-3 px-5 pb-5 pt-6">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: EMERALD }} aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"><path d="M3 17c3-6 6-9 9-9s6 3 9 9" /><path d="M12 8V4M12 4l-2.5 2M12 4l2.5 2" /></svg>
+        </span>
+        <span className={compactable ? "hidden lg:block" : ""}>
+          <span className="font-head block text-[17px] font-bold leading-tight !text-white">{brand.short}</span>
+          <span className="block text-[11.5px] leading-tight text-slate-400">{t("sideTagline")}</span>
+        </span>
+      </div>
+
+      {/* New Bid */}
+      <div className="px-4 pb-2">
+        <Link href="/dashboard/bid-room" aria-label={t("newBid")}
+          className="flex items-center justify-center gap-2 rounded-[10px] px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[.99]"
+          style={{ background: EMERALD }}>
+          <Icon name="plus" size={17} />
+          <span className={compactable ? "hidden lg:inline" : ""}>{t("newBid").replace(/^＋\s*/, "")}</span>
+        </Link>
+      </div>
+
+      {/* Grouped nav */}
+      <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 pb-4">
+        {groups.map((g) => (
+          <div key={g.heading} className="mt-4 first:mt-2">
+            <p className={`px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[.14em] text-slate-500 ${compactable ? "hidden lg:block" : ""}`}>{g.heading}</p>
+            <ul className="space-y-0.5">
+              {g.items.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)}
+                      className={`flex items-center gap-3 rounded-[9px] px-3 py-2.5 text-[13.5px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "text-white shadow-sm" : "text-slate-300 hover:bg-white/[.07] hover:text-white"}`}
+                      style={active ? { background: EMERALD } : undefined}>
+                      <Icon name={item.icon} />
+                      <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
+                      {item.href === "/dashboard/notifications" && unread > 0 && (
+                        <span className={`ml-auto rounded-full bg-[#F59E0B] px-1.5 py-px text-[10px] font-bold text-[#102B3F] ${compactable ? "hidden lg:inline-block" : ""}`}>{unread}</span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      {/* Footer: upgrade card + account/region */}
+      <div className={`px-4 pb-5 ${compactable ? "hidden lg:block" : ""}`}>
+        <div className="rounded-[12px] border border-white/10 bg-white/[.06] p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-white"><span className="text-[#F59E0B]"><Icon name="crown" size={17} /></span>Upgrade to Pro</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-slate-400">Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
+          <Link href="/pricing" className="mt-3 block rounded-[9px] bg-white px-3 py-2 text-center text-[13px] font-semibold transition hover:bg-emerald-50" style={{ color: NAVY }}>
+            {t("upgrade")}
+          </Link>
+        </div>
+        <div className="mt-4 flex items-center gap-2.5 px-1">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white" style={{ background: EMERALD }} aria-hidden="true">
+            {displayName.charAt(0).toUpperCase()}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[12.5px] font-medium text-white">{user ? user.email : "Guest"}{demo && user ? " · DEMO" : ""}</span>
+            <span className="block text-[11px] text-slate-400">Pakistan · {planLabel}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+
+  const searchForm = (id: string, className: string) => (
+    <form className={className} role="search" onSubmit={submitSearch}>
+      <div className="relative min-w-0 flex-1">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><Icon name="search" size={17} /></span>
+        <input id={id} aria-label="Search tenders" value={q} onChange={(e) => setQ(e.target.value)}
+          placeholder="Search tenders across Pakistan…"
+          className="!rounded-[10px] !border-[#E2E8F0] !bg-[#F8FAFC] !py-2.5 !pl-9 !pr-3 !text-[13.5px] transition focus:!border-[#087F65] focus:!bg-white focus:!outline-none focus:ring-[3px] focus:ring-emerald-100" />
+      </div>
+      <button type="submit" className="shrink-0 rounded-[10px] px-4 py-2.5 text-[13.5px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
+        Search
+      </button>
+    </form>
+  );
+
+  return (
+    <div className="flex min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A]">
+      {/* Desktop full sidebar / tablet compact rail */}
+      <aside className="sticky top-0 hidden h-screen w-[76px] shrink-0 md:block lg:w-[250px]">{sidebar(true)}</aside>
+
+      {/* Mobile drawer + backdrop */}
+      <div className={`fixed inset-0 z-50 md:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
+        <button type="button" aria-label="Close navigation" tabIndex={drawer ? 0 : -1} onClick={() => setDrawer(false)}
+          className={`absolute inset-0 bg-[#102B3F]/60 backdrop-blur-[2px] transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
+        <aside className={`absolute inset-y-0 left-0 w-[272px] max-w-[85vw] shadow-2xl transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
+          role="dialog" aria-modal="true" aria-label="Navigation">
+          <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)}
+            className="absolute right-3 top-4 z-10 grid h-9 w-9 place-items-center rounded-[9px] text-slate-300 transition hover:bg-white/10 hover:text-white">
+            <Icon name="close" size={19} />
+          </button>
+          {sidebar(false)}
+        </aside>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        {/* Top header */}
+        <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
+          <div className="flex h-[64px] items-center gap-3 px-4 sm:px-6 lg:h-[72px]">
+            <button type="button" aria-label="Open navigation menu" aria-expanded={drawer} onClick={() => setDrawer(true)}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#0F172A] transition hover:bg-[#F8FAFC] md:hidden">
+              <Icon name="menu" size={20} />
+            </button>
+            <div className="min-w-0 shrink-0">
+              <p className="hidden text-[11px] font-medium text-[#64748B] sm:block">Dashboard <span aria-hidden="true">/</span> <span className="text-[#087F65]">{title}</span></p>
+              <h1 className="truncate text-[17px] font-bold leading-tight lg:text-[19px]" style={{ color: NAVY }}>{title}</h1>
+            </div>
+            {searchForm("tp-search-desktop", "mx-auto hidden min-w-0 flex-1 max-w-[560px] items-center gap-2 md:flex")}
+            <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+              <span className="hidden sm:block"><LanguageToggle /></span>
+              <Link href="/dashboard/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
+                className="relative grid h-10 w-10 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#102B3F]">
+                <Icon name="alerts" size={19} />
+                {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>}
+              </Link>
+              {/* Profile / account dropdown */}
+              <div className="relative" ref={profileRef}>
+                <button type="button" aria-haspopup="menu" aria-expanded={profile} onClick={() => setProfile((v) => !v)}
+                  className="flex items-center gap-2.5 rounded-[10px] border border-[#E2E8F0] py-1.5 pl-1.5 pr-2.5 transition hover:bg-[#F8FAFC]">
+                  <span className="grid h-8 w-8 place-items-center rounded-full text-[13px] font-bold text-white" style={{ background: EMERALD }} aria-hidden="true">
+                    {displayName.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="hidden text-left xl:block">
+                    <span className="block max-w-[140px] truncate text-[13px] font-semibold leading-tight">{loading ? "…" : displayName}</span>
+                    <span className="block text-[11px] leading-tight text-[#64748B]">{planLabel}{demo && user ? " · DEMO" : ""}</span>
+                  </span>
+                  <span className="hidden text-slate-400 sm:block"><Icon name="chevron" size={15} /></span>
+                </button>
+                {profile && (
+                  <div role="menu" className="absolute right-0 top-[calc(100%+8px)] w-60 rounded-[12px] border border-[#E2E8F0] bg-white p-2 shadow-[0_16px_40px_rgba(16,43,63,.14)]">
+                    <div className="border-b border-[#E2E8F0] px-3 py-2.5">
+                      <p className="truncate text-[13px] font-semibold">{user ? user.email : "Guest"}</p>
+                      <p className="text-[11.5px] text-[#64748B]">Pakistan · {planLabel}</p>
+                      <p className="mt-0.5 text-[11px] text-[#94A3B8]">{t("sampleNote")}</p>
+                    </div>
+                    <div className="py-1.5 sm:hidden"><LanguageToggle /></div>
+                    {user ? (
+                      <>
+                        <Link role="menuitem" href="/dashboard/settings" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sideSettings")}</Link>
+                        <Link role="menuitem" href="/dashboard/subscription" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sideSubscription")}</Link>
+                        <Link role="menuitem" href="/" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sidePublic")}</Link>
+                        <button role="menuitem" type="button" onClick={() => { setProfile(false); signOut(); }}
+                          className="block w-full rounded-[8px] px-3 py-2 text-left text-[13.5px] font-medium text-[#DC2626] hover:bg-red-50">Logout</button>
+                      </>
+                    ) : (
+                      <>
+                        <Link role="menuitem" href="/login" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">Login</Link>
+                        <Link role="menuitem" href="/signup" className="mt-1 block rounded-[9px] px-3 py-2.5 text-center text-[13.5px] font-semibold text-white" style={{ background: EMERALD }}>7-Day Free Trial</Link>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+          {/* Mobile search row */}
+          <div className="border-t border-[#E2E8F0] px-4 py-2.5 md:hidden">
+            {searchForm("tp-search-mobile", "flex items-center gap-2")}
+          </div>
+        </header>
+
+        {/* Trial banner */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-amber-200 bg-[#FFFBEB] px-4 py-2 text-[13px] text-[#92400E] sm:px-6">
+          <span className="text-[#F59E0B]"><Icon name="crown" size={15} /></span>
+          <b>{t("trialBanner")}</b>
+          <span className="text-[#B45309]">— {t("trialBannerText")}</span>
+          <Link className="ml-auto font-semibold underline-offset-2 hover:underline" style={{ color: EMERALD }} href="/pricing">{t("upgrade")} →</Link>
+        </div>
+
+        <main id="main" className="mx-auto w-full max-w-[1600px] p-4 sm:p-6">
+          <AuthGate>{children}</AuthGate>
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -5,6 +5,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Phase 1 premium SaaS shell tokens
+        deepnavy: "#102B3F",
+        emeraldbrand: "#087F65",
+        cloudwhite: "#F8FAFC",
+        slategrey: "#64748B",
+        amberbrand: "#F59E0B",
+        violetbrand: "#8B5CF6",
         // Government Procurement SaaS design tokens (exact palette)
         govnavy: "#163A63",
         procblue: "#2563A6",
