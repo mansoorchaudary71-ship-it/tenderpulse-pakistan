@@ -24,7 +24,7 @@ export default {
         sans: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
         body: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "ui-monospace", "monospace"],
-        urdu: ["Jameel Noori Nastaleeq", "var(--font-urdu-loaded)", "Noto Nastaliq Urdu", "serif"],
+        urdu: ["Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "serif"],
       },
       borderRadius: { card: "8px" },
     },

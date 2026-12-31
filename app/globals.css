@@ -6,11 +6,14 @@
   TenderPulse typography system
   Headings: Plus Jakarta Sans · Body/UI: Inter
   Numerical/technical: JetBrains Mono tabular · Urdu: Nastaleeq
-  Font files are loaded in app/layout.tsx via next/font/google
+  Fonts are loaded in app/layout.tsx via Google Fonts preconnect
   (weights 400/500/600/700 only) and exposed as CSS variables.
 */
 :root {
-  --font-urdu: "Jameel Noori Nastaleeq", var(--font-urdu-loaded), "Noto Nastaliq Urdu", serif;
+  --font-heading: "Plus Jakarta Sans";
+  --font-sans: "Inter";
+  --font-mono: "JetBrains Mono";
+  --font-urdu: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif;
 }
 
 body {
