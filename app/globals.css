@@ -328,3 +328,23 @@ tbody tr:nth-child(2){animation-delay:.06s}tbody tr:nth-child(3){animation-delay
 .tools-dropdown a{display:flex;padding:10px 12px;border-radius:8px;color:#163a63}
 .tools-dropdown a:hover{background:#eaf2fa;color:#2563a6}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Phase 2 premium dashboard: hero / stats / analytics / tender table */
+.tp-hero{position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(120deg,#102B3F 55%,#0d3b34);box-shadow:0 12px 32px rgba(16,43,63,.18)}
+.tp-hero:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 88% 10%,rgba(8,127,101,.45),transparent 65%),radial-gradient(300px 200px at 8% 110%,rgba(37,99,166,.35),transparent 65%);pointer-events:none}
+.tp-hero>*{position:relative}
+.tp-chip{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#D7E8E1;border-radius:999px;padding:.3rem .7rem;font-size:.75rem;font-weight:600}
+.tp-stat{position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s}
+.tp-stat:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(16,43,63,.12)}
+.tp-stat:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent,#087F65)}
+.tp-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--accentbg,#ECFDF5);color:var(--accent,#087F65)}
+.tp-panel{transition:box-shadow .3s}.tp-panel:hover{box-shadow:0 10px 24px rgba(16,43,63,.08)}
+.tp-seg{display:inline-flex;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:999px;padding:3px;gap:2px}
+.tp-seg button{border-radius:999px;padding:.25rem .65rem;font-size:.75rem;font-weight:700;color:#64748B}
+.tp-seg button[aria-pressed="true"]{background:#087F65;color:#fff}
+.tp-table thead th{position:sticky;top:0;z-index:2;background:#F1F5F9}
+.tp-table tbody tr{transition:background .2s}
+.tp-table tbody tr:hover{background:#F0FAF6;box-shadow:inset 3px 0 0 #087F65}
+.tp-matchbar{height:6px;border-radius:999px;background:#E2E8F0;overflow:hidden;margin-top:4px}
+.tp-matchbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#087F65,#0FA47E)}
+@media (prefers-reduced-motion:reduce){.tp-stat:hover{transform:none}}

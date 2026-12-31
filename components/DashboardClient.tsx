@@ -38,15 +38,25 @@ function PakistanMap() {
 }
 
 function LineChart() {
-  const pts = [3, 5, 4, 7, 6, 9, 8]; // SAMPLE demo series, labelled in UI
-  const max = 10, w = 300, h = 110;
-  const xy = pts.map((v, i) => [20 + i * ((w - 40) / 6), h - 14 - (v / max) * (h - 34)] as const);
+  const [range, setRange] = useState<7 | 30 | 90>(30);
+  const series: Record<number, number[]> = { 7: [3, 5, 4, 7, 6, 9, 8], 30: [2, 4, 3, 6, 5, 8, 7, 9, 8, 10], 90: [1, 3, 2, 4, 5, 4, 6, 7, 6, 8, 9, 10] }; // SAMPLE demo series, labelled in UI
+  const pts = series[range];
+  const max = 10, w = 320, h = 120;
+  const xy = pts.map((v, i) => [20 + i * ((w - 40) / (pts.length - 1)), h - 16 - (v / max) * (h - 38)] as const);
+  const line = xy.map(([x, y]) => `${x},${y}`).join(" ");
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label="Sample tender trend line chart">
-      {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
-      <polyline points={xy.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#087F65" strokeWidth="3" strokeLinejoin="round" />
-      {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4" fill="#102B3F" stroke="#fff" strokeWidth="1.5" />)}
-    </svg>
+    <div>
+      <div className="flex justify-end mb-1"><div className="tp-seg" role="group" aria-label="Chart range">
+        {([7, 30, 90] as const).map((r) => <button key={r} aria-pressed={range === r} onClick={() => setRange(r)}>{r}d</button>)}
+      </div></div>
+      <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Sample tender trend, last ${range} days`}>
+        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#087F65" stopOpacity=".28" /><stop offset="100%" stopColor="#087F65" stopOpacity="0" /></linearGradient></defs>
+        {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
+        <polygon points={`20,${h - 16} ${line} ${w - 20},${h - 16}`} fill="url(#tpArea)" />
+        <polyline points={line} fill="none" stroke="#087F65" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4" fill="#102B3F" stroke="#fff" strokeWidth="1.5"><title>Sample point {i + 1}: {pts[i]} tenders</title></circle>)}
+      </svg>
+    </div>
   );
 }
 
@@ -66,12 +76,12 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
   return (
     <div className="flex items-center gap-4">
       <svg viewBox="0 0 140 140" className="w-32 shrink-0" role="img" aria-label="Sample tenders by province doughnut chart">
-        {segs.map((sg) => <path key={sg.name} d={arc(sg.start, sg.end)} fill="none" stroke={sg.color} strokeWidth="22" />)}
+        {segs.map((sg) => <path key={sg.name} d={arc(sg.start, sg.end)} fill="none" stroke={sg.color} strokeWidth="22"><title>{sg.name}: {sg.v} sample ({Math.round(sg.v / total * 100)}%)</title></path>)}
         <text x="70" y="66" textAnchor="middle" fontSize="20" fontWeight="700" fill="#102B3F">{total}</text>
         <text x="70" y="84" textAnchor="middle" fontSize="10" fill="#64748B">sample</text>
       </svg>
       <ul className="text-sm space-y-1.5">
-        {segs.map((sg) => <li key={sg.name}><span className="inline-block w-3 h-3 rounded-sm mr-2" style={{ background: sg.color }} />{sg.name} <b className="mono">{sg.v}</b></li>)}
+        {segs.map((sg) => <li key={sg.name}><span className="inline-block w-3 h-3 rounded-sm mr-2" style={{ background: sg.color }} />{sg.name} <b className="mono">{sg.v} · {Math.round(sg.v / total * 100)}%</b></li>)}
       </ul>
     </div>
   );
@@ -137,11 +147,11 @@ export default function DashboardClient() {
     return true;
   });
 
-  const kpis: [string, number, string, string][] = [
-    [tr("kpiActive"), tenders.length, "#087F65", "▦"],
-    [tr("kpiClosing"), tenders.filter((t) => closingWithin(t.closing, 48, now) || t.status === "Closing Soon").length, "#DC2626", "⏰"],
-    [tr("kpiMatch"), scored.filter((x) => x.score >= 80).length, "#102B3F", "◎"],
-    [tr("kpiBidRoom"), bidCount, "#D97706", "▤"],
+  const kpis: [string, number, string, string, string, number[]][] = [
+    [tr("kpiActive"), tenders.length, "#087F65", "#ECFDF5", "▦", [3, 5, 4, 7, 9]],
+    [tr("kpiClosing"), tenders.filter((t) => closingWithin(t.closing, 48, now) || t.status === "Closing Soon").length, "#DC2626", "#FEE2E2", "⏰", [2, 3, 5, 4, 6]],
+    [tr("kpiMatch"), scored.filter((x) => x.score >= 80).length, "#8B5CF6", "#F5F3FF", "◎", [2, 4, 4, 6, 8]],
+    [tr("kpiBidRoom"), bidCount, "#D97706", "#FFFBEB", "▤", [1, 2, 2, 3, 4]],
   ];
   const provinceRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.province)))
     .map((pr) => [pr, tenders.filter((t) => t.province === pr).length] as [string, number]);
@@ -188,34 +198,47 @@ export default function DashboardClient() {
   return (
     <div className="grid xl:grid-cols-[1fr_320px] gap-4">
       <div className="min-w-0">
-        <section className="rounded-card p-5 md:p-6 text-white grid md:grid-cols-[1.4fr_1fr] gap-4 items-center" style={{ background: "#102B3F" }}>
-          <div>
+        <section className="tp-hero p-5 md:p-7 text-white grid md:grid-cols-[1.45fr_1fr] gap-5 items-center">
+          <div className="hero-rise">
             <span className="badge" style={{ background: "#087F65", color: "#fff", borderColor: "#087F65" }}>TenderPulse Intelligence · SAMPLE</span>
-            <h2 className="text-2xl md:text-3xl font-bold mt-3" style={{ color: "#fff" }}>Pakistan tender intelligence, ek hi command center mein</h2>
-            <p className="text-sm mt-2" style={{ color: "#C7D6DE" }}>PPRA, EPADS aur newspaper tenders PEC contractors ke liye — CDR, corrigendum guard aur Bid Room ke sath. Preview figures SAMPLE-labelled hain; live ingestion ke baad asal data ayega.</p>
+            <h2 className="text-2xl md:text-[32px] leading-tight font-bold mt-3" style={{ color: "#fff" }}>Good afternoon — Pakistan tender intelligence, ek hi command center mein</h2>
+            <p className="text-sm mt-2 max-w-xl" style={{ color: "#C7D6DE" }}>Discover latest tenders, monitor deadlines aur AI-powered recommendations lein. PPRA, EPADS aur newspaper tenders PEC contractors ke liye — CDR, corrigendum guard aur Bid Room ke sath. Preview figures SAMPLE-labelled hain.</p>
             <div className="flex flex-wrap gap-2 mt-4">
-              <Link className="btn" style={{ background: "#087F65" }} href="/dashboard/bid-room">Open Bid Room</Link>
+              <Link className="btn" style={{ background: "#087F65" }} href="/dashboard/bid-room">Explore Tenders</Link>
+              <Link className="btn-ghost" href="/dashboard/alerts">Create Alert</Link>
               <Link className="btn-ghost" href="/dashboard/tools">CDR / PEC Tools</Link>
-              <Link className="btn-ghost" href="/dashboard/alerts">Set Alerts</Link>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-4" aria-label="Coverage">
+              <span className="tp-chip">Federal + Provincial PPRA</span><span className="tp-chip">EPADS</span>
+              <span className="tp-chip">Dawn · Jang · Express</span><span className="tp-chip">PEC C-A → C-6</span>
             </div>
           </div>
-          <PakistanMap />
+          <div className="hero-slide rounded-2xl p-3" style={{ background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.14)" }}>
+            <PakistanMap />
+            <p className="text-center text-[11px] mt-1" style={{ color: "#9FB6C4" }}>Schematic Pakistan map · sample province markers</p>
+          </div>
         </section>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
-          {kpis.map(([l, v, c, icon], i) => (
-            <div key={l} className="card p-4 pop-in" style={{ animationDelay: `${i * 0.1}s` }}>
-              <div className="flex items-center justify-between"><span className="text-lg" style={{ color: c }} aria-hidden>{icon}</span><span className="h-1.5 w-14 rounded" style={{ background: c }} /></div>
-              <div className="text-3xl font-bold mt-2" style={{ color: "#102B3F" }}><CountUp value={v} /></div>
-              <div className="text-sm text-muted">{l}</div>
+          {kpis.map(([l, v, c, bg, icon, spark], i) => (
+            <div key={l} className="card tp-stat p-4 pop-in" style={{ animationDelay: `${i * 0.1}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
+              <div className="flex items-start justify-between gap-2">
+                <span className="tp-icon" aria-hidden>{icon}</span>
+                <svg viewBox="0 0 72 26" className="w-[72px]" role="img" aria-label="Sample trend">
+                  <polyline points={spark.map((n, j) => `${4 + j * 16},${22 - n * 2}`).join(" ")} fill="none" stroke={c} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+                </svg>
+              </div>
+              <div className="text-[32px] leading-none font-bold mt-3" style={{ color: "#102B3F" }}><CountUp value={v} /></div>
+              <div className="text-sm font-semibold mt-1" style={{ color: "#475569" }}>{l}</div>
+              <div className="text-[11px] text-muted">SAMPLE preview count</div>
             </div>
           ))}
         </div>
 
         <div className="grid lg:grid-cols-2 gap-4 mt-4">
-          <section className="card p-4"><div className="flex justify-between items-center"><h2 className="font-bold">Tender trend</h2><span className="badge status-closing">SAMPLE DEMO</span></div>
+          <section className="card tp-panel p-4"><div className="flex justify-between items-center"><div><h2 className="font-bold">Tender Analytics</h2><p className="text-xs text-muted">Total vs active — sample series</p></div><span className="badge status-closing">SAMPLE DEMO</span></div>
             <LineChart /><p className="text-xs text-muted">Demo series — live weekly counts ingestion ke baad ayenge.</p></section>
-          <section className="card p-4"><div className="flex justify-between items-center"><h2 className="font-bold">Tenders by province</h2><span className="badge status-closing">SAMPLE</span></div>
+          <section className="card tp-panel p-4"><div className="flex justify-between items-center"><div><h2 className="font-bold">Tender Distribution</h2><p className="text-xs text-muted">Province share of sample tenders</p></div><span className="badge status-closing">SAMPLE</span></div>
             <div className="mt-2"><Doughnut rows={provinceRows} /></div></section>
         </div>
 
@@ -235,9 +258,9 @@ export default function DashboardClient() {
         <p className="text-xs text-muted mt-2">AI match aap ke saved PEC codes, districts aur budget band se live calculate hota hai{profile.pecCodes?.length ? "" : " — Alerts page par profile set karein, warna baseline score hai"}. SAMPLE data.</p>
         {added && <p className="text-sm font-semibold mt-2" style={{ color: "#087F65" }}>{added} <Link className="underline" href="/dashboard/bid-room">Bid Room kholein</Link></p>}
 
-        <section className="card mt-4 overflow-hidden">
-          <div className="flex flex-wrap justify-between items-center gap-2 p-4 pb-2"><h2 className="font-bold text-lg">Latest tenders</h2><span className="badge status-closing">SAMPLE DATA</span></div>
-          <div className="overflow-x-auto"><table>
+        <section className="card tp-panel mt-4 overflow-hidden">
+          <div className="flex flex-wrap justify-between items-center gap-2 p-4 pb-2"><div><h2 className="font-bold text-lg">Latest Tenders</h2><p className="text-xs text-muted">{list.length} of {tenders.length} sample tenders · filters upar se apply hote hain</p></div><span className="flex gap-2 items-center"><span className="badge status-closing">SAMPLE DATA</span><Link className="text-sm font-bold underline" style={{ color: "#087F65" }} href="/tenders">View All</Link></span></div>
+          <div className="overflow-x-auto"><table className="tp-table">
             <thead><tr><th>Tender</th><th>Department / District</th><th>Estimated / CDR</th><th>Closing</th><th>Status / Match</th><th>Action</th></tr></thead>
             <tbody>
               {list.map(({ t, score, reasons }) => (
@@ -248,7 +271,7 @@ export default function DashboardClient() {
                   <td><button className="font-semibold underline" style={{ color: "#087F65" }} onClick={() => setBuyer(t.department)}>{t.department}</button><div className="text-muted text-sm">{t.district}, {t.province}</div></td>
                   <td className="mono whitespace-nowrap">{fmtPKR(t.estimatedCost)}<div className="text-muted">CDR {t.cdrPercent}% = {fmtPKR(Math.round(t.estimatedCost * t.cdrPercent / 100))}</div></td>
                   <td className="mono whitespace-nowrap"><span className="text-crimson font-bold">{new Date(t.closing).toLocaleDateString("en-PK")}</span><div className="text-muted">{countdown(t.closing, now)}</div></td>
-                  <td><StatusBadge status={t.status} /> <MatchBadge tender={t} score={score} reasons={reasons} /> <CorrigendumBadge tender={t} /></td>
+                  <td className="min-w-[150px]"><StatusBadge status={t.status} /> <MatchBadge tender={t} score={score} reasons={reasons} /> <CorrigendumBadge tender={t} /><div className="tp-matchbar" aria-hidden><i style={{ width: `${score}%` }} /></div></td>
                   <td className="whitespace-nowrap"><button className="btn !py-1.5" style={{ background: "#087F65" }} onClick={() => addToBidRoom(t)}>{tr("addBidRoom")}</button>{" "}
                     <button className="btn-ghost !py-1.5" onClick={() => { setSel(t); setZoom(1); }}>Details</button></td>
                 </tr>
