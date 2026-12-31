@@ -42,8 +42,6 @@ export default function PublicShell({ children }: { children: React.ReactNode })
           <nav className="hidden md:flex gap-5 text-sm font-semibold text-muted" aria-label="Main">
             <Link href="/tenders/punjab">{t("navTenders")}</Link>
             <Link href="/pricing">{t("navPricing")}</Link>
-            <Link href="/faq">{t("navFaq")}</Link>
-            <Link href="/about">{t("navAbout")}</Link>
             <Link href="/contact">{t("navContact")}</Link>
           </nav>
           <div className="flex gap-2 items-center"><LanguageToggle />
