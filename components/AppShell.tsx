@@ -118,7 +118,7 @@ export default function AppShell({ title, children }: { title: string; children:
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"><path d="M3 17c3-6 6-9 9-9s6 3 9 9" /><path d="M12 8V4M12 4l-2.5 2M12 4l2.5 2" /></svg>
         </span>
         <span className={compactable ? "hidden lg:block" : ""}>
-          <span className="font-head block text-[17px] font-bold leading-tight !text-white">{brand.short}</span>
+          <span className="font-head block whitespace-nowrap text-[15.5px] font-bold leading-tight !text-white">{brand.name}</span>
           <span className="block text-[11.5px] leading-tight text-slate-400">{t("sideTagline")}</span>
         </span>
       </div>
@@ -144,9 +144,9 @@ export default function AppShell({ title, children }: { title: string; children:
                 return (
                   <li key={item.href}>
                     <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)}
-                      className={`flex items-center gap-3 rounded-[9px] px-3 py-2.5 text-[13.5px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "text-white shadow-sm" : "text-slate-300 hover:bg-white/[.07] hover:text-white"}`}
+                      className={`flex items-center gap-3 rounded-[8px] px-3 py-2.5 text-[13.5px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "text-white shadow-sm" : "text-[#CBD5E1] hover:bg-[#1B3A52] hover:text-white"}`}
                       style={active ? { background: EMERALD } : undefined}>
-                      <Icon name={item.icon} />
+                      <span className={active ? "text-white" : "text-[#94A3B8]"}><Icon name={item.icon} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
                       {item.href === "/dashboard/notifications" && unread > 0 && (
                         <span className={`ml-auto rounded-full bg-[#F59E0B] px-1.5 py-px text-[10px] font-bold text-[#102B3F] ${compactable ? "hidden lg:inline-block" : ""}`}>{unread}</span>
@@ -165,7 +165,7 @@ export default function AppShell({ title, children }: { title: string; children:
         <div className="rounded-[12px] border border-white/10 bg-white/[.06] p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-white"><span className="text-[#F59E0B]"><Icon name="crown" size={17} /></span>Upgrade to Pro</p>
           <p className="mt-1 text-[12px] leading-relaxed text-slate-400">Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
-          <Link href="/pricing" className="mt-3 block rounded-[9px] bg-white px-3 py-2 text-center text-[13px] font-semibold transition hover:bg-emerald-50" style={{ color: NAVY }}>
+          <Link href="/pricing" className="mt-3 block rounded-[8px] px-3 py-2 text-center text-[13px] font-semibold text-white transition hover:brightness-110" style={{ background: EMERALD }}>
             {t("upgrade")}
           </Link>
         </div>
@@ -175,7 +175,7 @@ export default function AppShell({ title, children }: { title: string; children:
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[12.5px] font-medium text-white">{user ? user.email : "Guest"}{demo && user ? " · DEMO" : ""}</span>
-            <span className="block text-[11px] text-slate-400">Pakistan · {planLabel}</span>
+            <span className="block text-[11px] text-slate-400">Pakistan · PEC Tenders</span>
           </span>
         </div>
       </div>
@@ -205,7 +205,7 @@ export default function AppShell({ title, children }: { title: string; children:
       <div className={`fixed inset-0 z-50 md:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
         <button type="button" aria-label="Close navigation" tabIndex={drawer ? 0 : -1} onClick={() => setDrawer(false)}
           className={`absolute inset-0 bg-[#102B3F]/60 backdrop-blur-[2px] transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
-        <aside className={`absolute inset-y-0 left-0 w-[272px] max-w-[85vw] shadow-2xl transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
+        <aside className={`absolute inset-y-0 left-0 w-[250px] max-w-[85vw] shadow-2xl transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
           role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)}
             className="absolute right-3 top-4 z-10 grid h-9 w-9 place-items-center rounded-[9px] text-slate-300 transition hover:bg-white/10 hover:text-white">
@@ -267,7 +267,7 @@ export default function AppShell({ title, children }: { title: string; children:
                     ) : (
                       <>
                         <Link role="menuitem" href="/login" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">Login</Link>
-                        <Link role="menuitem" href="/signup" className="mt-1 block rounded-[9px] px-3 py-2.5 text-center text-[13.5px] font-semibold text-white" style={{ background: EMERALD }}>7-Day Free Trial</Link>
+                        <Link role="menuitem" href="/signup" className="mt-1 block rounded-[8px] px-3 py-2.5 text-center text-[13.5px] font-semibold text-white" style={{ background: EMERALD }}>7-Day Free Trial</Link>
                       </>
                     )}
                   </div>
