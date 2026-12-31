@@ -472,3 +472,33 @@ aside nav a.nav-active{background:linear-gradient(90deg,#087F65,#0A9B78);box-sha
 }
 @media(prefers-reduced-motion:reduce){.tp-panel:hover,.tp-kpi:hover,.tp-quick:hover{transform:none}}
 .tp-table td{overflow-wrap:anywhere}
+
+/* Transition system — 9 visible patterns (10th not visible in reference list) */
+/* 1. Search Expand */
+.tp-search-expand{transition:flex .55s cubic-bezier(.16,1.2,.3,1),max-width .55s cubic-bezier(.16,1.2,.3,1),box-shadow .4s,border-color .3s}
+.tp-search-expand:focus-within{max-width:880px;box-shadow:0 16px 36px -20px rgba(8,127,101,.55)}
+.tp-search-expand:focus-within input::placeholder{color:#94A3B8}
+.tp-search-icon-expand{transition:all .45s cubic-bezier(.16,1.2,.3,1);overflow:hidden;white-space:nowrap}
+.tp-search-icon-expand:hover,.tp-search-icon-expand:focus-visible{padding-left:1rem;padding-right:1rem;background:#ECFDF5}
+.tp-search-icon-expand .tp-search-word{display:inline-block;max-width:0;opacity:0;transition:all .45s cubic-bezier(.16,1.2,.3,1)}
+.tp-search-icon-expand:hover .tp-search-word,.tp-search-icon-expand:focus-visible .tp-search-word{max-width:64px;opacity:1;margin-left:.4rem}
+/* 2. Skeleton Handoff shimmer */
+.tp-shimmer{background:linear-gradient(100deg,#E8EEF2 40%,#F7FAFC 50%,#E8EEF2 60%);background-size:220% 100%;animation:tpShimmer 1.15s linear infinite}
+@keyframes tpShimmer{from{background-position:180% 0}to{background-position:-40% 0}}
+.tp-skeleton-handoff{animation:tpSkeletonIn .3s ease-out both}
+@keyframes tpSkeletonIn{from{opacity:0}to{opacity:1}}
+/* 4. Toggle Squash */
+.tp-toggle-squash{transition:transform .35s cubic-bezier(.16,1.8,.3,1),background-color .25s,color .25s,border-color .25s,box-shadow .3s}
+.tp-toggle-squash:active{transform:scaleX(.92) scaleY(1.07)}
+.tp-toggle-squash[aria-pressed="true"],.tp-toggle-squash[aria-selected="true"]{animation:tpSquash .45s cubic-bezier(.16,1.8,.3,1)}
+@keyframes tpSquash{0%{transform:scaleX(1.06) scaleY(.93)}55%{transform:scaleX(.97) scaleY(1.03)}100%{transform:scale(1)}}
+/* 5. Origin-Aware Menu */
+.tp-origin-menu{transform-origin:top right;animation:tpOriginMenu .38s cubic-bezier(.16,1.35,.3,1) both}
+.tp-origin-menu-left{transform-origin:top left}
+@keyframes tpOriginMenu{from{opacity:0;transform:scale(.9) translateY(-8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.tools-dropdown{transform-origin:top left;transform:translateY(-6px) scale(.92)} .tools-menu:hover .tools-dropdown,.tools-menu:focus-within .tools-dropdown{transform:translateY(0) scale(1)}
+@media(prefers-reduced-motion:reduce){
+  .tp-search-expand,.tp-search-icon-expand,.tp-search-icon-expand .tp-search-word,.tp-toggle-squash{transition:none!important;animation:none!important}
+  .tp-shimmer,.tp-skeleton-handoff,.tp-origin-menu{animation:none!important}
+  .tp-toggle-squash:active{transform:none}
+}

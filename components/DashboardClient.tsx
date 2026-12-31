@@ -7,6 +7,7 @@ import { AwardTracking, CorrigendumBadge, DepartmentAnalytics, MatchBadge, Regio
 import heroImg from "@/public/hero-pakistan.svg";
 import robotImg from "@/public/ai-robot.svg";
 import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
+import { GlideTabs, VelocityTilt } from "@/components/Transitions";
 
 const SOURCES = ["All", "Federal PPRA", "Punjab PPRA", "Sindh PPRA", "KP PPRA", "Balochistan PPRA", "EPADS", "Jang", "Dawn", "Nawaiwaqt", "Express"];
 const STATUSES = ["All", "New Today", "Corrigendum / Extended", "Closing Within 48h"] as const;
@@ -57,9 +58,10 @@ function LineChart() {
   const line = xy.map(([x, y]) => `${x},${y}`).join(" ");
   return (
     <div>
-      <div className="flex justify-end mb-1"><div className="tp-seg" role="group" aria-label="Chart range">
-        {([7, 30, 90] as const).map((r) => <button key={r} aria-pressed={range === r} onClick={() => setRange(r)}>{r}d</button>)}
-      </div></div>
+      <div className="flex justify-end mb-1">
+        <GlideTabs label="Chart range" value={String(range)} onChange={(v) => setRange(Number(v) as 7 | 30 | 90)}
+          options={([7, 30, 90] as const).map((r) => ({ value: String(r), label: `${r}d` }))} />
+      </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Sample tender trend, last ${range} days`}>
         <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#087F65" stopOpacity=".28" /><stop offset="100%" stopColor="#087F65" stopOpacity="0" /></linearGradient></defs>
         {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
@@ -303,7 +305,7 @@ export default function DashboardClient() {
 
         <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {kpis.map(([l, v, c, bg, icon, spark, desc], i) => (
-            <div key={l} className={`card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4 ${i===2?"tp-warm":""}`} style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
+            <VelocityTilt key={l} className={`card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4 ${i===2?"tp-warm":""}`} style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
               <div className="flex items-center gap-3.5">
                 <span className="tp-kpi-icon grid h-[54px] w-[54px] sm:h-[62px] sm:w-[62px] shrink-0 place-items-center rounded-[15px] text-white" style={{ background: `linear-gradient(145deg, ${["#3B82F6","#10B981","#F59E0B","#8B5CF6"][i]}, ${c})` }} aria-hidden><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
                 <span className="min-w-0">
@@ -318,7 +320,7 @@ export default function DashboardClient() {
                 </svg>
               </div>
               <p className="mt-2.5 border-t border-slate-100 pt-2 text-[11px] leading-snug text-slate-500">{desc} <span className="font-bold text-slate-400">· SAMPLE</span></p>
-            </div>
+            </VelocityTilt>
           ))}
         </div>
 

@@ -112,7 +112,7 @@ export function useLanguage() { return useContext(Ctx); }
 
 export function LanguageToggle() {
   const { lang, setLang } = useLanguage();
-  const base = "px-2.5 py-1 text-xs font-bold rounded-full transition-colors";
+  const base = "tp-toggle-squash px-2.5 py-1 text-xs font-bold rounded-full";
   return (
     <div className="inline-flex items-center border border-line rounded-full bg-white p-0.5" role="group" aria-label="Language / زبان" dir="ltr">
       <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}

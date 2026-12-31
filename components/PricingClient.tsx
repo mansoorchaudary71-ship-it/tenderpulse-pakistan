@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { track } from "@/lib/analytics";
+import { GlideTabs, Magnetic, ProgressButton, VelocityTilt } from "@/components/Transitions";
 
 /*
   Win-Win pricing calculator (reference-card layout, TenderPulse identity).
@@ -37,6 +38,8 @@ export default function PricingClient() {
   const [method, setMethod] = useState("raast");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [trialBusy, setTrialBusy] = useState(false);
+  const [trialDone, setTrialDone] = useState(false);
 
   const perUser = cycle === "monthly" ? plan.monthly : plan.annual;
   const total = useMemo(
@@ -48,18 +51,20 @@ export default function PricingClient() {
 
   async function startTrial() {
     track("trial_start");
+    setTrialBusy(true);
+    try { await new Promise((r) => setTimeout(r, 650)); } finally { setTrialBusy(false); }
     if (!user) { router.push("/signup?next=/dashboard"); return; }
     if (demo) {
       const trial = { plan: plan.id, status: "trialing", trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString() };
       localStorage.setItem("tp-demo-subscription", JSON.stringify(trial));
       await refreshSubscription();
-      setMsg("DEMO trial activate ho gaya (sirf is browser mein). Dashboard kholein.");
+      setTrialDone(true); setMsg("DEMO trial activate ho gaya (sirf is browser mein). Dashboard kholein.");
       return;
     }
     const token = await accessToken();
     const r = await fetch(apiPath("/api/trial"), { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     const j = await r.json().catch(() => ({}));
-    setMsg(r.ok ? "7-day free trial activate ho gaya hai." : (j.error || "Trial activate nahi hua."));
+    if (r.ok) setTrialDone(true); setMsg(r.ok ? "7-day free trial activate ho gaya hai." : (j.error || "Trial activate nahi hua."));
     await refreshSubscription();
   }
 
@@ -104,7 +109,7 @@ export default function PricingClient() {
       type="button"
       aria-pressed={cycle === c}
       onClick={() => setCycle(c)}
-      className={`h-fit rounded-2xl border-2 bg-white px-4 py-4 text-left transition hover:-translate-y-0.5 ${
+      className={`tp-toggle-squash h-fit rounded-2xl border-2 bg-white px-4 py-4 text-left transition hover:-translate-y-0.5 ${
         cycle === c
           ? "border-[#087F65] shadow-[0_14px_30px_-18px_rgba(8,127,101,.65)]"
           : "border-[#E2E8F0] hover:border-[#CBD5E1]"
@@ -155,28 +160,22 @@ export default function PricingClient() {
             </span>
           </div>
 
-          {/* Plan selector */}
-          <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Choose plan">
-            {plans.map((p) => (
-              <button
-                key={p.id}
-                role="tab"
-                aria-selected={plan.id === p.id}
-                onClick={() => setPlan(p)}
-                className={`rounded-full px-4 py-2 text-sm font-bold transition ${
-                  plan.id === p.id
-                    ? "bg-[#102B3F] text-white shadow-[0_12px_24px_-14px_rgba(16,43,63,.8)]"
-                    : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]"
-                }`}
-              >
-                {p.name}
-                {p.pop && <span className="ml-2 rounded-full bg-[#087F65] px-2 py-0.5 text-[10px] font-bold text-white">Most Popular</span>}
-              </button>
-            ))}
+          {/* Plan selector — Tab Pill Glide */}
+          <div className="mt-6">
+            <GlideTabs
+              label="Choose plan"
+              dark
+              value={plan.id}
+              onChange={(id) => setPlan(plans.find((x) => x.id === id) || plans[1])}
+              options={plans.map((p) => ({
+                value: p.id,
+                label: <>{p.name}{p.pop && <span className="ml-2 rounded-full bg-[#087F65] px-2 py-0.5 text-[10px] font-bold text-white">Most Popular</span>}</>,
+              }))}
+            />
           </div>
 
           {/* Calculator */}
-          <div className="mt-5 rounded-[18px] border border-[#E7ECEF] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(15,23,42,.45)] sm:p-6">
+          <VelocityTilt className="mt-5 rounded-[18px] border border-[#E7ECEF] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(15,23,42,.45)] sm:p-6">
             <div className="grid items-start gap-7 md:grid-cols-[1.1fr_1fr]">
               <div>
                 <label htmlFor="tp-seats" className="text-[15px] font-semibold text-[#0F172A]">
@@ -236,17 +235,22 @@ export default function PricingClient() {
                 >
                   Pay &amp; submit receipt
                 </button>
-                <button
-                  type="button"
-                  onClick={startTrial}
-                  className="min-h-11 rounded-xl bg-[linear-gradient(90deg,#087F65,#0A9B78)] px-6 font-bold text-white shadow-[0_16px_30px_-16px_rgba(8,127,101,.85)] transition hover:-translate-y-0.5"
-                >
-                  Start 7-Day Free Trial
-                </button>
+                <Magnetic>
+                  <ProgressButton
+                    type="button"
+                    busy={trialBusy}
+                    done={trialDone}
+                    busyLabel="Starting trial…"
+                    doneLabel="Trial active ✓"
+                    onClick={startTrial}
+                    className="min-h-11 rounded-xl bg-[linear-gradient(90deg,#087F65,#0A9B78)] px-6 font-bold text-white shadow-[0_16px_30px_-16px_rgba(8,127,101,.85)]"
+                  >
+                    Start 7-Day Free Trial
+                  </ProgressButton>
+                </Magnetic>
               </div>
             </div>
-          </div>
-
+          </VelocityTilt>
           {msg && !payOpen && <p className="mt-4 text-sm font-semibold text-[#087F65]">{msg}</p>}
           <p className="mt-4 text-[12px] leading-relaxed text-[#64748B]">
             Prices are launch placeholders — final pricing owner confirm karega before charging. Payment Raast / JazzCash / EasyPaisa / bank se manual hai; receipt admin verify karta hai.
@@ -298,7 +302,7 @@ export default function PricingClient() {
             </div>
             {msg && <p className="mt-3 text-sm font-semibold text-emerald2">{msg}</p>}
             <div className="mt-5 flex gap-2">
-              <button className="btn flex-1" disabled={busy}>{busy ? "Submitting…" : "Submit for verification"}</button>
+              <ProgressButton className="btn flex-1" busy={busy} busyLabel="Submitting…">Submit for verification</ProgressButton>
               <button type="button" className="btn-ghost" onClick={() => setPayOpen(false)}>Close</button>
             </div>
           </form>

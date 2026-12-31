@@ -3,6 +3,7 @@ import Link from "next/link";
 import { brand } from "@/config/brand";
 import AuthStatus from "@/components/AuthStatus";
 import { LanguageToggle, useLanguage } from "@/lib/i18n";
+import { SkeletonHandoff } from "@/components/Transitions";
 
 const provinces = ["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"];
 const categories: [string, string][] = [
@@ -41,18 +42,18 @@ export default function PublicShell({ children }: { children: React.ReactNode })
           <Link href="/" aria-label={`${brand.name} — homepage`} className="font-head rounded-[8px] font-bold text-lg outline-none transition hover:opacity-80 focus-visible:ring-2 focus-visible:ring-emerald-600/60"><span className="text-emerald2" aria-hidden="true">●</span> {brand.name}</Link>
           <nav className="hidden md:flex gap-5 text-sm font-semibold text-muted" aria-label="Main">
             <Link href="/tenders/punjab">{t("navTenders")}</Link>
-            <span className="tools-menu"><Link href="/dashboard/tools">Tools ▾</Link><span className="tools-dropdown"><Link href="/dashboard/tools#cdr">CDR Calculator</Link><Link href="/dashboard/tools#pec">PEC Lookup</Link><Link href="/dashboard/tools#boq">BOQ Estimator</Link><Link href="/dashboard/bid-room">Bid Room</Link></span></span>
+            <span className="tools-menu"><Link href="/dashboard/tools">Tools ▾</Link><span className="tools-dropdown tp-origin-menu-left"><Link href="/dashboard/tools#cdr">CDR Calculator</Link><Link href="/dashboard/tools#pec">PEC Lookup</Link><Link href="/dashboard/tools#boq">BOQ Estimator</Link><Link href="/dashboard/bid-room">Bid Room</Link></span></span>
             <Link href="/pricing">{t("navPricing")}</Link>
             <Link href="/contact">{t("navContact")}</Link>
           </nav>
-          <div className="flex gap-2 items-center"><Link className="btn-ghost" href="/dashboard" aria-label="Search tenders">⌕</Link><LanguageToggle />
+          <div className="flex gap-2 items-center"><Link className="btn-ghost tp-search-icon-expand" href="/dashboard" aria-label="Search tenders">⌕<span className="tp-search-word" aria-hidden="true">Search</span></Link><LanguageToggle />
             <Link className="btn-ghost hidden sm:inline-block" href="/dashboard">{t("navDashboard")}</Link>
             <AuthStatus />
           </div>
         </div>
         <div className="h-1" style={{background:"linear-gradient(90deg,#102B3F,#087F65)"}} />
       </header>
-      <main id="main">{children}</main>
+      <main id="main"><SkeletonHandoff>{children}</SkeletonHandoff></main>
       <footer className="bg-navy text-slate-200 mt-16">
         <div className="max-w-7xl mx-auto px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
           <div>

@@ -8,6 +8,7 @@ import { demoGet, demoSet } from "@/lib/demo-store";
 import { DemoBanner, EmptyState, LoadingState } from "@/components/States";
 import { track } from "@/lib/analytics";
 import { brand } from "@/config/brand";
+import { HoldToConfirm } from "@/components/Transitions";
 
 const PEC = ["C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"];
 const CODES = ["CE01", "CE02", "CE09", "CE10", "EE04", "ME06"];
@@ -148,7 +149,7 @@ export function SubscriptionClient() {
       <div className="flex flex-wrap gap-2 mt-5">
         <Link className="btn" href="/pricing">Upgrade / renew</Link>
         <Link className="btn-ghost" href="/dashboard/invoices">Invoices &amp; receipts</Link>
-        {subscription.status !== "cancelled" && <button className="btn-ghost !text-crimson" onClick={cancel}>Cancel subscription</button>}
+        {subscription.status !== "cancelled" && <HoldToConfirm label="Hold to cancel subscription" holdLabel="Keep holding to cancel…" className="btn-ghost !text-crimson" onConfirm={cancel} />}
       </div>
       {msg && <p className="text-sm font-semibold text-emerald2 mt-3" role="status">{msg}</p>}
     </div>

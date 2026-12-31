@@ -9,8 +9,8 @@ export function EmptyState({ title, text, href, cta }: { title: string; text: st
 }
 export function LoadingState({ label = "Load ho raha hai…" }: { label?: string }) {
   return <div className="card p-8 text-center" role="status" aria-live="polite">
-    <div className="animate-pulse space-y-3" aria-hidden="true">
-      <div className="h-4 bg-slate-200 rounded w-1/3 mx-auto" /><div className="h-4 bg-slate-200 rounded w-2/3 mx-auto" /><div className="h-4 bg-slate-200 rounded w-1/2 mx-auto" />
+    <div className="space-y-3" aria-hidden="true">
+      <div className="tp-shimmer h-4 rounded w-1/3 mx-auto" /><div className="tp-shimmer h-4 rounded w-2/3 mx-auto" /><div className="tp-shimmer h-4 rounded w-1/2 mx-auto" />
     </div><p className="text-sm text-muted mt-4">{label}</p></div>;
 }
 export function ErrorState({ text, retry }: { text: string; retry?: () => void }) {

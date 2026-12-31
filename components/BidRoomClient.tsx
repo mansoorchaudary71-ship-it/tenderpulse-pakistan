@@ -3,6 +3,7 @@ import {useAuth} from "@/components/AuthProvider";
 import {getSupabase} from "@/lib/supabase/client";
 import {loadProfile,matchScore} from "@/lib/match";import {fmtPKR,tenders} from "@/lib/data";import {useLanguage,type DictKey} from "@/lib/i18n";
 import {CorrigendumBadge,MatchBadge,statusClass} from "@/components/Intelligence";
+import {GlideTabs,HoldToConfirm} from "@/components/Transitions";
 
 // BuildingConnected / PlanHub pattern: kanban + list bid pipeline with document
 // readiness checklists, team task assignments and vendor/subcontractor quote tracking.
@@ -64,7 +65,7 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,u
         <button className="btn-ghost mt-2 text-xs" onClick={()=>patch(i.id,x=>({...x,quotes:[...x.quotes,{vendor:"New vendor quote request",amount:"",status:"Requested"}]}))}>{tr("requestQuote")}</button>
       </div>
       <textarea placeholder={tr("internalNote")} value={i.note} onChange={e=>patch(i.id,x=>({...x,note:e.target.value}))}/>
-      <button className="btn-ghost text-xs text-crimson" onClick={()=>setItems(items.filter(x=>x.id!==i.id))}>Remove from Bid Room</button>
+      <HoldToConfirm label="Hold to remove from Bid Room" holdLabel="Keep holding to remove…" className="btn-ghost text-xs !text-crimson" onConfirm={()=>setItems(items.filter(x=>x.id!==i.id))} />
       <label>{tr("stage")}<select className="mt-1" value={i.stage}
         onChange={e=>patch(i.id,x=>({...x,stage:e.target.value}))}>{stages.map(x=><option key={x} value={x}>{stageLabel(x)}</option>)}</select></label>
     </div>;
@@ -79,10 +80,7 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,u
   return <div>
     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
       <p className="text-sm text-muted">{tr("bidIntro")}</p>
-      <div className="flex gap-2" role="tablist" aria-label="Bid Room view">
-        {(["kanban","list"] as const).map(v=><button key={v} role="tab" aria-selected={view===v}
-          className={view===v?"btn":"btn-ghost"} onClick={()=>setView(v)}>{v==="kanban"?tr("kanban"):tr("list")}</button>)}
-      </div>
+      <GlideTabs label="Bid Room view" value={view} onChange={setView} options={[{value:"kanban",label:tr("kanban")},{value:"list",label:tr("list")}]} />
     </div>
     {view==="kanban"
       ? <div className="grid md:grid-cols-5 gap-3">{stages.map(s=><section key={s} className="bg-slate-100 border border-line rounded-card p-2 min-h-40">

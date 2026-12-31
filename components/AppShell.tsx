@@ -7,6 +7,7 @@ import AuthGate from "@/components/AuthGate";
 import { useAuth } from "@/components/AuthProvider";
 import { LanguageToggle, useLanguage, type DictKey } from "@/lib/i18n";
 import { tenders } from "@/lib/data";
+import { Magnetic, SkeletonHandoff } from "@/components/Transitions";
 
 /* Phase 1 — premium SaaS layout shell only (sidebar / header / trial banner).
    Hero, charts, stat cards and tender tables are untouched (later phases).
@@ -141,12 +142,12 @@ export default function AppShell({ title, children }: { title: string; children:
 
       {/* New Bid */}
       <div className="shrink-0 px-3 pb-1.5">
-        <Link href="/dashboard/bid-room" aria-label={t("newBid")}
+        <Magnetic className="block"><Link href="/dashboard/bid-room" aria-label={t("newBid")}
           className="flex items-center justify-center gap-2 rounded-[7px] px-3 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[.99]"
           style={{ background: EMERALD }}>
           <Icon name="plus" size={17} />
           <span className={compactable ? "hidden lg:inline" : ""}>{t("newBid").replace(/^＋\s*/, "")}</span>
-        </Link>
+        </Link></Magnetic>
       </div>
 
       {/* Grouped nav */}
@@ -228,9 +229,9 @@ export default function AppShell({ title, children }: { title: string; children:
           <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 lg:block">/</kbd>
         )}
       </div>
-      <button type="submit" className="min-h-[38px] m-[3px] shrink-0 rounded-full px-7 py-2 text-[14px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
+      <Magnetic className="m-[3px] shrink-0"><button type="submit" className="min-h-[38px] shrink-0 rounded-full px-7 py-2 text-[14px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
         Search
-      </button>
+      </button></Magnetic>
     </form>
   );
 
@@ -265,7 +266,7 @@ export default function AppShell({ title, children }: { title: string; children:
               <p className="text-[12px] font-medium leading-tight text-[#64748B]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#087F65]">{title}</span></p>
               <h1 className="truncate text-[18px] font-bold leading-tight lg:text-[19px]" style={{ color: NAVY }}>{title}</h1>
             </div>
-            {searchForm("tp-search-desktop", "mx-auto hidden min-w-0 flex-1 max-w-[760px] items-center gap-0 overflow-hidden rounded-full border border-[#DCE5EC] bg-white shadow-[0_2px_10px_rgba(16,43,63,.06)] focus-within:border-[#087F65] focus-within:ring-[3px] focus-within:ring-emerald-100 lg:flex")}
+            {searchForm("tp-search-desktop", "tp-search-expand mx-auto hidden min-w-0 flex-1 max-w-[760px] items-center gap-0 overflow-hidden rounded-full border border-[#DCE5EC] bg-white shadow-[0_2px_10px_rgba(16,43,63,.06)] focus-within:border-[#087F65] focus-within:ring-[3px] focus-within:ring-emerald-100 lg:flex")}
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
               <span className="hidden md:block"><LanguageToggle /></span>
               <label className="relative hidden xl:block">
@@ -295,7 +296,7 @@ export default function AppShell({ title, children }: { title: string; children:
                   <span className="hidden text-slate-400 sm:block"><Icon name="chevron" size={15} /></span>
                 </button>
                 {profile && (
-                  <div role="menu" className="absolute right-0 top-[calc(100%+8px)] w-60 rounded-[12px] border border-[#E2E8F0] bg-white p-2 shadow-[0_16px_40px_rgba(16,43,63,.14)]">
+                  <div role="menu" className="tp-origin-menu absolute right-0 top-[calc(100%+8px)] w-60 rounded-[12px] border border-[#E2E8F0] bg-white p-2 shadow-[0_16px_40px_rgba(16,43,63,.14)]">
                     <div className="border-b border-[#E2E8F0] px-3 py-2.5">
                       <p className="truncate text-[13px] font-semibold">{user ? user.email : "Guest"}</p>
                       <p className="text-[11.5px] text-[#64748B]">Pakistan · {planLabel}</p>
@@ -323,7 +324,7 @@ export default function AppShell({ title, children }: { title: string; children:
           </div>
           {/* Mobile search row */}
           <div className="border-t border-[#E2E8F0] px-3.5 py-3 sm:px-6 lg:hidden">
-            {searchForm("tp-search-mobile", "flex items-center gap-2")}
+            {searchForm("tp-search-mobile", "tp-search-expand flex items-center gap-2")}
           </div>
         </header>
 
@@ -336,7 +337,7 @@ export default function AppShell({ title, children }: { title: string; children:
         </div>}
 
         <main id="main" className="mx-auto w-full max-w-[1600px] px-3.5 py-3.5 sm:px-5 sm:py-4">
-          <AuthGate>{children}</AuthGate>
+          <AuthGate><SkeletonHandoff>{children}</SkeletonHandoff></AuthGate>
         </main>
       </div>
     </div>
