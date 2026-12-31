@@ -32,7 +32,7 @@ export default function CompanyPage({ title, intro, path, sections, faqs }: {
         <nav aria-label="Breadcrumb" className="text-sm text-muted mb-4">
           <Link href="/" className="hover:underline">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">{title}</span>
         </nav>
-        <h1 className="text-4xl font-extrabold">{title}</h1>
+        <h1 className="text-4xl font-bold">{title}</h1>
         <p className="text-sm text-muted mt-2">Last updated: 31 December 2026</p>
         <p className="text-muted mt-5 leading-7">{intro}</p>
         {sections.map(s => (

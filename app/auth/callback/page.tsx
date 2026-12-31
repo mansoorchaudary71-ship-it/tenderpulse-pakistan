@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabase, isDemoMode } from "@/lib/supabase/client";
+import { LanguageToggle } from "@/lib/i18n";
 
 export default function Page() {
   const router = useRouter();
@@ -18,5 +19,5 @@ export default function Page() {
       router.replace("/dashboard");
     })();
   }, [router]);
-  return <main className="max-w-md mx-auto px-4 py-20 text-center"><div className="card p-6"><h1 className="text-xl font-extrabold">TenderPulse Pakistan</h1><p className="text-sm text-muted mt-2">{msg}</p></div></main>;
+  return <main className="max-w-md mx-auto px-4 py-20 text-center"><div className="card p-6"><div className="flex justify-end mb-3"><LanguageToggle /></div><h1 className="text-xl font-bold">TenderPulse Pakistan</h1><p className="text-sm text-muted mt-2">{msg}</p></div></main>;
 }

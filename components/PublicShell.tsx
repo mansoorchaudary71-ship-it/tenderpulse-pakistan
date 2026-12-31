@@ -1,6 +1,8 @@
+"use client";
 import Link from "next/link";
 import { brand } from "@/config/brand";
 import AuthStatus from "@/components/AuthStatus";
+import { LanguageToggle, useLanguage } from "@/lib/i18n";
 
 const provinces = ["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"];
 const categories: [string, string][] = [
@@ -31,20 +33,21 @@ function Col({ title, links }: { title: string; links: [string, string][] }) {
 }
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
   return (
     <div>
       <header className="bg-white border-b border-line sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-          <Link href="/" className="font-head font-extrabold text-lg"><span className="text-emerald2">●</span> {brand.name}</Link>
+          <Link href="/" className="font-head font-bold text-lg"><span className="text-emerald2">●</span> {brand.name}</Link>
           <nav className="hidden md:flex gap-5 text-sm font-semibold text-muted" aria-label="Main">
-            <Link href="/tenders/punjab">Tenders</Link>
-            <Link href="/pricing">Pricing</Link>
-            <Link href="/faq">FAQ</Link>
-            <Link href="/about">About</Link>
-            <Link href="/contact">Contact</Link>
+            <Link href="/tenders/punjab">{t("navTenders")}</Link>
+            <Link href="/pricing">{t("navPricing")}</Link>
+            <Link href="/faq">{t("navFaq")}</Link>
+            <Link href="/about">{t("navAbout")}</Link>
+            <Link href="/contact">{t("navContact")}</Link>
           </nav>
-          <div className="flex gap-2 items-center">
-            <Link className="btn-ghost hidden sm:inline-block" href="/dashboard">Dashboard</Link>
+          <div className="flex gap-2 items-center"><LanguageToggle />
+            <Link className="btn-ghost hidden sm:inline-block" href="/dashboard">{t("navDashboard")}</Link>
             <AuthStatus />
           </div>
         </div>

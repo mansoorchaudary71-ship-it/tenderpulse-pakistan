@@ -89,7 +89,7 @@ export default function PricingClient() {
       {plan && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <form onSubmit={submit} className="card p-6 max-w-md w-full">
-            <h3 className="font-bold text-lg">Pay for {plan.name} — PKR {plan.price.toLocaleString("en-PK")}</h3>
+            <h3 className="font-bold text-lg">Pay for {plan.name} — <span className="tabular-data">PKR {plan.price.toLocaleString("en-PK")}</span></h3>
             <div className="space-y-3 mt-4">
               <div><label>Method</label>
                 <select name="method" value={method} onChange={e => setMethod(e.target.value)}>

@@ -142,8 +142,8 @@ export function SubscriptionClient() {
     {demo && <DemoBanner text="subscription record is browser ka demo hai." />}
     <div className="card p-6">
       <p className="text-sm text-muted">Current plan</p>
-      <h2 className="text-2xl font-extrabold capitalize">{subscription.plan} <span className="badge bg-emerald-50 text-emerald2">{subscription.status}</span></h2>
-      {end && <p className="text-sm mt-2">{subscription.status === "trialing" ? "Trial ends" : "Period ends"}: <b className="mono">{new Date(end).toLocaleDateString("en-PK")}</b> ({days} din baqi)</p>}
+      <h2 className="text-2xl font-bold capitalize">{subscription.plan} <span className="badge bg-emerald-50 text-emerald2">{subscription.status}</span></h2>
+      {end && <p className="text-sm mt-2">{subscription.status === "trialing" ? "Trial ends" : "Period ends"}: <b className="mono">{new Date(end).toLocaleDateString("en-PK")}</b> (<span className="tabular-data">{days}</span> din baqi)</p>}
       <div className="flex flex-wrap gap-2 mt-5">
         <Link className="btn" href="/pricing">Upgrade / renew</Link>
         <Link className="btn-ghost" href="/dashboard/invoices">Invoices &amp; receipts</Link>

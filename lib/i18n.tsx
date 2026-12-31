@@ -1,0 +1,122 @@
+"use client";
+import { createContext, useContext, useEffect, useState } from "react";
+
+export type Lang = "en" | "ur";
+
+export const dict = {
+  en: {
+    navTenders: "Tenders", navPricing: "Pricing", navFaq: "FAQ", navAbout: "About", navContact: "Contact", navDashboard: "Dashboard",
+    heroBadge: "🇵🇰 For PEC contractors C-A to C-6",
+    heroTitle: "Never miss a Pakistan construction tender again.",
+    heroSub: "PPRA, EPADS and newspaper tenders — Dawn, Jang, Nawaiwaqt, Express — structured with estimated cost, CDR, PEC codes and closing countdowns, matched to your firm.",
+    heroTrial: "Start 7-Day Free Trial", heroViewDashboard: "View Dashboard",
+    heroLegend: "Emerald = matched & active · Amber = closing soon · Crimson = deadline risk",
+    heroCdr: "Auto 2% / 5% CDR calculation in JetBrains Mono tabular figures",
+    heroUrdu: "Urdu newspaper headline + original cutout proof",
+    feat1t: "Portal Scout", feat1d: "Federal/provincial PPRA + EPADS listings, deduplicated by tender ID.",
+    feat2t: "E-Paper Vision", feat2d: "Newspaper tender ads detected, cropped and stored as proof.",
+    feat3t: "Bid Room", feat3d: "Kanban from Interested to Submitted, with CDR-ready tracking.",
+    sideCommand: "Command Center", sideBidRoom: "Bid Room", sideTools: "Estimation Tools", sideAlerts: "Alerts",
+    sideOnboarding: "Onboarding", sideNotifications: "Notifications", sideSubscription: "Subscription",
+    sideInvoices: "Invoices", sideSettings: "Settings", sideSupport: "Support", sideAdmin: "Admin", sidePublic: "Public Site",
+    sideTagline: "Pakistan · PEC Tenders", newBid: "＋ New Bid", searchPlaceholder: "Search tenders, districts, PEC codes…",
+    sampleNote: "Sample preview data — live ingestion pending",
+    trialBanner: "7-Day Free Trial", trialBannerText: "unlock estimated cost, exact CDR, contacts and newspaper cutouts.", upgrade: "Upgrade",
+    kpiActive: "Active Tenders Today", kpiClosing: "Closing Within 48 Hours", kpiMatch: "Matching My PEC Profile (80%+)", kpiBidRoom: "Shortlisted in Bid Room",
+    all: "All", aiAny: "AI match: any", ai65: "AI match 65%+", ai80: "AI match 80%+ (high)",
+    closing: "Closing", estimated: "Est.", noMatch: "No sample tenders match these filters.",
+    activity: "Activity", deadlineRisk: "Deadline risk", sources: "Sources", close: "Close",
+    structured: "Structured data (sample)", department: "Department", district: "District",
+    estimatedFull: "Estimated", tenderFee: "Tender fee", corrigendumHistory: "Corrigendum history",
+    originalProof: "Original proof", addBidRoom: "Add to Bid Room", shareWhatsApp: "Share via WhatsApp",
+    toolsCdr: "CDR / Earnest Money Calculator", toolsCost: "Estimated cost (PKR)",
+    toolsVerify: "Verify CDR % and PEC eligibility from official notice / current PEC rules.",
+    toolsBoq: "Quick BOQ Estimator — PCC/RCC slab", length: "Length m", width: "Width m", thickness: "Thickness m",
+    wetConcrete: "Wet concrete", dryVolume: "Dry volume ×1.54", steel: "Steel @80 kg/m³ (assumption)", brickwork: "Brickwork guide: 500 bricks/m³ (verify)",
+    toolsPrelim: "Preliminary only — not a substitute for detailed BOQ / MRS rates.",
+    toolsPec: "PEC Category & Specialization Lookup", toolsSearch: "Search CE01, EE04…",
+    category: "Category", financialLimit: "Financial limit", code: "Code", work: "Work",
+    bidIntro: "Sample pipeline with document checklists, team tasks and vendor quotes. Persists to Supabase bid_pipeline after setup.",
+    kanban: "Kanban", list: "List", docReadiness: "Document readiness", teamTasks: "Team tasks", addTask: "+ Add task",
+    vendorQuotes: "Vendor / subcontractor quotes", noQuotes: "No quotes requested yet.", requestQuote: "+ Request quote",
+    internalNote: "Internal note", stage: "Stage", docs: "docs",
+    stageInterested: "Interested", stagePreparing: "Preparing Docs", stageCdrReady: "CDR Ready", stageSubmitted: "Submitted", stageAwarded: "Awarded/Closed",
+  },
+  ur: {
+    navTenders: "ٹینڈرز", navPricing: "قیمتیں", navFaq: "سوالات", navAbout: "تعارف", navContact: "رابطہ", navDashboard: "ڈیش بورڈ",
+    heroBadge: "🇵🇰 PEC ٹھیکیداروں C-A تا C-6 کے لیے",
+    heroTitle: "پاکستان کا کوئی تعمیراتی ٹینڈر دوبارہ نہ چھوٹے۔",
+    heroSub: "PPRA، EPADS اور اخبارات کے ٹینڈرز — ڈان، جنگ، نوائے وقت، ایکسپریس — تخمینی لاگت، CDR، PEC کوڈز اور آخری تاریخ کے ساتھ، آپ کی فرم کے مطابق ترتیب دیے گئے۔",
+    heroTrial: "7 دن کا مفت ٹرائل شروع کریں", heroViewDashboard: "ڈیش بورڈ دیکھیں",
+    heroLegend: "سبز = مطابق اور فعال · عنبری = جلد بند ہونے والا · سرخ = آخری تاریخ کا خطرہ",
+    heroCdr: "2% / 5% CDR کی خودکار گنتی واضح اعداد میں",
+    heroUrdu: "اردو اخبار کی سرخی + اصل تراشے کا ثبوت",
+    feat1t: "پورٹل اسکاؤٹ", feat1d: "وفاقی و صوبائی PPRA اور EPADS کی فہرستیں، ٹینڈر نمبر کے مطابق نقل ختم کر کے۔",
+    feat2t: "ای پیپر وژن", feat2d: "اخباری ٹینڈر اشتہارات تلاش، تراش اور ثبوت کے طور پر محفوظ۔",
+    feat3t: "بڈ روم", feat3d: "دلچسپی سے جمع کرانے تک کانبان، CDR تیاری کی نگرانی کے ساتھ۔",
+    sideCommand: "کمانڈ سینٹر", sideBidRoom: "بڈ روم", sideTools: "تخمینہ اوزار", sideAlerts: "الرٹس",
+    sideOnboarding: "آغاز", sideNotifications: "اطلاعات", sideSubscription: "رکنیت",
+    sideInvoices: "رسیدیں", sideSettings: "ترتیبات", sideSupport: "معاونت", sideAdmin: "ایڈمن", sidePublic: "عوامی سائٹ",
+    sideTagline: "پاکستان · PEC ٹینڈرز", newBid: "＋ نئی بولی", searchPlaceholder: "ٹینڈر، ضلع یا PEC کوڈ تلاش کریں…",
+    sampleNote: "نمونہ ڈیٹا — اصل معلومات جلد شامل ہوں گی",
+    trialBanner: "7 دن کا مفت ٹرائل", trialBannerText: "تخمینی لاگت، درست CDR، رابطے اور اخباری تراشے دیکھیں۔", upgrade: "اپ گریڈ کریں",
+    kpiActive: "آج کے فعال ٹینڈرز", kpiClosing: "48 گھنٹوں میں بند ہونے والے", kpiMatch: "میری PEC پروفائل سے مطابق (80%+)", kpiBidRoom: "بڈ روم میں منتخب",
+    all: "تمام", aiAny: "AI مطابقت: کوئی بھی", ai65: "AI مطابقت 65%+", ai80: "AI مطابقت 80%+ (زیادہ)",
+    closing: "آخری تاریخ", estimated: "تخمینی", noMatch: "ان فلٹرز سے کوئی نمونہ ٹینڈر مطابق نہیں۔",
+    activity: "سرگرمی", deadlineRisk: "آخری تاریخ کا خطرہ", sources: "ذرائع", close: "بند کریں",
+    structured: "ترتیب شدہ معلومات (نمونہ)", department: "محکمہ", district: "ضلع",
+    estimatedFull: "تخمینی لاگت", tenderFee: "ٹینڈر فیس", corrigendumHistory: "تصحیح ناموں کی تاریخ",
+    originalProof: "اصل ثبوت", addBidRoom: "بڈ روم میں شامل کریں", shareWhatsApp: "واٹس ایپ پر بھیجیں",
+    toolsCdr: "CDR / زرِ ضمانت کیلکولیٹر", toolsCost: "تخمینی لاگت (PKR)",
+    toolsVerify: "CDR فیصد اور PEC اہلیت سرکاری نوٹس / موجودہ PEC قواعد سے تصدیق کریں۔",
+    toolsBoq: "فوری BOQ تخمینہ — PCC/RCC سلیب", length: "لمبائی میٹر", width: "چوڑائی میٹر", thickness: "موٹائی میٹر",
+    wetConcrete: "گیلی کنکریٹ", dryVolume: "خشک حجم ×1.54", steel: "اسٹیل @80 کلوگرام/مکعب میٹر (فرضی)", brickwork: "اینٹوں کا کام: 500 اینٹیں/مکعب میٹر (تصدیق کریں)",
+    toolsPrelim: "صرف ابتدائی تخمینہ — تفصیلی BOQ / MRS نرخوں کا متبادل نہیں۔",
+    toolsPec: "PEC زمرہ اور تخصص تلاش", toolsSearch: "CE01، EE04 تلاش کریں…",
+    category: "زمرہ", financialLimit: "مالی حد", code: "کوڈ", work: "کام",
+    bidIntro: "دستاویزات کی فہرست، ٹیم کے کام اور وینڈر نرخوں کے ساتھ نمونہ پائپ لائن۔ ترتیب کے بعد Supabase میں محفوظ ہوگی۔",
+    kanban: "کانبان", list: "فہرست", docReadiness: "دستاویزات کی تیاری", teamTasks: "ٹیم کے کام", addTask: "+ کام شامل کریں",
+    vendorQuotes: "وینڈر / ذیلی ٹھیکیدار کے نرخ", noQuotes: "ابھی کوئی نرخ نہیں مانگا گیا۔", requestQuote: "+ نرخ مانگیں",
+    internalNote: "اندرونی نوٹ", stage: "مرحلہ", docs: "دستاویزات",
+    stageInterested: "دلچسپی", stagePreparing: "دستاویزات کی تیاری", stageCdrReady: "CDR تیار", stageSubmitted: "جمع کرا دیا", stageAwarded: "مل گیا / بند",
+  },
+} as const;
+
+export type DictKey = keyof typeof dict.en;
+
+const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: DictKey) => string }>({
+  lang: "en", setLang: () => {}, t: (k) => dict.en[k],
+});
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLangState] = useState<Lang>("en");
+  useEffect(() => {
+    const saved = window.localStorage.getItem("tenderpulse-lang");
+    if (saved === "ur" || saved === "en") setLangState(saved);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang === "ur" ? "ur" : "en";
+    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+    window.localStorage.setItem("tenderpulse-lang", lang);
+  }, [lang]);
+  return (
+    <Ctx.Provider value={{ lang, setLang: setLangState, t: (k) => dict[lang][k] ?? dict.en[k] }}>
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+export function useLanguage() { return useContext(Ctx); }
+
+export function LanguageToggle() {
+  const { lang, setLang } = useLanguage();
+  const base = "px-2.5 py-1 text-xs font-bold rounded-full transition-colors";
+  return (
+    <div className="inline-flex items-center border border-line rounded-full bg-white p-0.5" role="group" aria-label="Language / زبان" dir="ltr">
+      <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}
+        className={`${base} ${lang === "en" ? "bg-emerald2 text-white" : "text-muted hover:text-ink"}`}>EN</button>
+      <button type="button" aria-pressed={lang === "ur"} onClick={() => setLang("ur")} lang="ur"
+        className={`${base} font-urdu ${lang === "ur" ? "bg-emerald2 text-white" : "text-muted hover:text-ink"}`}>اردو</button>
+    </div>
+  );
+}

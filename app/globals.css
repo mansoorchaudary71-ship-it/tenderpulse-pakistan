@@ -1,15 +1,207 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
-@tailwind base;@tailwind components;@tailwind utilities;
-body{background:#F8FAFC;color:#0F172A;font-family:Inter,sans-serif}
-h1,h2,h3{font-family:"Plus Jakarta Sans",sans-serif}
-.card{background:#fff;border:1px solid #E2E8F0;border-radius:8px}
-.btn{background:#059669;color:#fff;padding:.6rem 1rem;border-radius:6px;font-weight:600;display:inline-block}
-.btn:hover{background:#047857}.btn-ghost{border:1px solid #E2E8F0;background:#fff;padding:.6rem 1rem;border-radius:6px;font-weight:600;display:inline-block}
-.badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;font-size:.72rem;font-weight:700;border:1px solid #E2E8F0}
-.mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
-input,select,textarea{border:1px solid #E2E8F0;border-radius:6px;padding:.55rem .7rem;background:#fff;width:100%}
-label{font-size:.82rem;font-weight:600;color:#475569;display:block;margin-bottom:.25rem}
-table{width:100%;border-collapse:collapse}th,td{padding:.65rem .75rem;border-bottom:1px solid #E2E8F0;text-align:left;font-size:.9rem}th{color:#475569;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:focus-visible{outline:3px solid #059669;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/*
+  TenderPulse typography system
+  Headings: Plus Jakarta Sans · Body/UI: Inter
+  Numerical/technical: JetBrains Mono tabular · Urdu: Nastaleeq
+  Font files are loaded in app/layout.tsx via next/font/google
+  (weights 400/500/600/700 only) and exposed as CSS variables.
+*/
+:root {
+  --font-urdu: "Jameel Noori Nastaleeq", var(--font-urdu-loaded), "Noto Nastaliq Urdu", serif;
+}
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-sans), Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings and card titles */
+h1,
+h2,
+h3,
+.font-heading,
+.font-head {
+  font-family: var(--font-heading), "Plus Jakarta Sans", Inter, sans-serif;
+  color: #0f172a;
+}
+h1,
+h2 {
+  letter-spacing: -0.025em;
+}
+h3,
+.card h2,
+.card h3 {
+  letter-spacing: -0.015em;
+}
+/* Sidebar brand sits on navy, so it keeps its light colour. */
+aside .font-head,
+footer .font-head {
+  color: inherit;
+}
+
+/* Body, navigation, filters, sidebars and controls */
+p,
+label,
+button,
+select,
+input,
+textarea,
+nav,
+aside,
+table {
+  font-family: var(--font-sans), Inter, system-ui, sans-serif;
+}
+button,
+select,
+input,
+textarea {
+  font-size: 14px;
+}
+
+/* Dense dashboard/admin tables and filters: 13–14px.
+   Landing/public copy keeps the 15–16px body size above. */
+main table th,
+main table td {
+  font-size: 14px;
+}
+aside nav,
+aside label {
+  font-size: 14px;
+}
+
+/*
+  Tabular numerals and technical codes.
+  Apply .mono / .font-mono / .tabular-data to PKR amounts, CDR figures,
+  PEC categories and codes, tender IDs, due dates, countdowns,
+  KPI counters and engineering calculator outputs.
+*/
+.mono,
+.font-mono,
+.tabular-data {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.01em;
+}
+
+/* Urdu newspaper headlines and scanned text: never clip Nastaleeq. */
+.font-urdu,
+[lang="ur"] {
+  font-family: var(--font-urdu);
+  direction: rtl;
+  line-height: 2.05;
+  padding-block: 0.35em;
+  text-align: right;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.btn {
+  background: #059669;
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  display: inline-block;
+}
+.btn:hover {
+  background: #047857;
+}
+.btn-ghost {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  display: inline-block;
+}
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid #e2e8f0;
+}
+input,
+select,
+textarea {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.55rem 0.7rem;
+  background: #fff;
+  width: 100%;
+}
+label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  font-size: 0.9rem;
+}
+th {
+  color: #475569;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+:focus-visible {
+  outline: 3px solid #059669;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Urdu mode: Nastaleeq + RTL; numbers/codes stay LTR mono tabular. */
+html[dir="rtl"] body,
+html[dir="rtl"] p,
+html[dir="rtl"] label,
+html[dir="rtl"] button,
+html[dir="rtl"] select,
+html[dir="rtl"] input,
+html[dir="rtl"] textarea,
+html[dir="rtl"] nav,
+html[dir="rtl"] aside,
+html[dir="rtl"] table,
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3 {
+  font-family: var(--font-urdu);
+  line-height: 2.1;
+  letter-spacing: 0;
+}
+html[dir="rtl"] .mono,
+html[dir="rtl"] .font-mono,
+html[dir="rtl"] .tabular-data {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  direction: ltr;
+  unicode-bidi: isolate;
+  line-height: 1.5;
+}
