@@ -44,6 +44,7 @@ function PakistanMap() {
 
 function LineChart() {
   const [range, setRange] = useState<7 | 30 | 90>(30);
+  const [active, setActive] = useState(7);
   const series: Record<number, number[]> = { 7: [3, 5, 4, 7, 6, 9, 8], 30: [2, 4, 3, 6, 5, 8, 7, 9, 8, 10], 90: [1, 3, 2, 4, 5, 4, 6, 7, 6, 8, 9, 10] }; // SAMPLE demo series, labelled in UI
   const pts = series[range];
   const max = 10, w = 360, h = 150;
@@ -67,8 +68,8 @@ function LineChart() {
         <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#16A34A" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
         {["4K","3K","2K","1K","0"].map((v,i)=><text key={v} x="2" y={24+i*28} fontSize="9" fill="#64748B">{v}</text>)}
         {["Dec 1","Dec 7","Dec 14","Dec 21","Dec 31"].map((v,i)=><text key={v} x={28+i*76} y={h-2} fontSize="9" fill="#64748B">{v}</text>)}
-        <g><rect x={w-92} y="18" width="58" height="34" rx="6" fill="#102B3F"/><text x={w-63} y="33" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">SAMPLE</text><text x={w-63} y="46" textAnchor="middle" fontSize="8" fill="#CBD5E1">Dec 21</text></g>
-        {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4" fill="#102B3F" stroke="#fff" strokeWidth="1.5"><title>Sample point {i + 1}: {pts[i]} tenders</title></circle>)}
+        {xy[active] && <g pointerEvents="none"><line x1={xy[active][0]} x2={xy[active][0]} y1="14" y2={h-16} stroke="#CBD5E1" strokeDasharray="3 3"/><rect x={Math.min(w-86,Math.max(24,xy[active][0]-34))} y="12" width="68" height="36" rx="8" fill="#102B3F"/><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{pts[active]} sample</text><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="41" textAnchor="middle" fontSize="8" fill="#CBD5E1">point {active+1} · {range}d</text></g>}
+        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#087F65":"#102B3F"} stroke="#fff" strokeWidth="1.8"><title>Sample point {i + 1}: {pts[i]} tenders</title></circle></g>)}
       </svg>
     </div>
   );
@@ -120,7 +121,7 @@ export default function DashboardClient() {
   const [added, setAdded] = useState("");
   const [now, setNow] = useState(Date.now());
   const [ask, setAsk] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [messages, setMessages] = useState<{role:"user"|"assistant";text:string}[]>([]);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -171,14 +172,15 @@ export default function DashboardClient() {
   const provinceRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.province)))
     .map((pr) => [pr, tenders.filter((t) => t.province === pr).length] as [string, number]);
   function askAssistant(q: string) {
+    const reply = (text: string) => setMessages((m) => [...m.slice(-5), { role: "user", text: q }, { role: "assistant", text }]);
     const s = q.toLowerCase();
     const closing = tenders.filter((t) => t.status === "Closing Soon");
     const best = [...scored].sort((a, b) => b.score - a.score)[0];
-    if (s.includes("closing") || s.includes("band")) setAnswer(closing.length ? `${closing.length} sample tender closing soon hai: ${closing.map((t) => `${t.title} (${t.district})`).join("; ")}` : "Sample data mein koi closing-soon tender nahi hai.");
-    else if (s.includes("match") || s.includes("best")) setAnswer(best ? `Sab se zyada match ${best.score}% hai: ${best.t.title} — ${best.reasons.join(", ")}.` : "Match data available nahi hai.");
-    else if (s.includes("corrigendum")) setAnswer(`${tenders.filter((t) => t.corrigendums.length).length} sample tender par corrigendum linked hai. Details card mein dekhein.`);
-    else if (s.includes("cdr")) setAnswer("CDR aam tor par estimated cost ka 2% ya 5% hota hai — exact % official notice se verify karein. Tools page par calculator hai.");
-    else setAnswer(`Sample data mein ${tenders.length} tenders hain (${provinceRows.map(([p, v]) => `${p} ${v}`).join(", ")}). Closing, match ya corrigendum poochein.`);
+    if (s.includes("closing") || s.includes("band")) reply(closing.length ? `${closing.length} sample tender closing soon hai: ${closing.map((t) => `${t.title} (${t.district})`).join("; ")}` : "Sample data mein koi closing-soon tender nahi hai.");
+    else if (s.includes("match") || s.includes("best")) reply(best ? `Sab se zyada match ${best.score}% hai: ${best.t.title} — ${best.reasons.join(", ")}.` : "Match data available nahi hai.");
+    else if (s.includes("corrigendum")) reply(`${tenders.filter((t) => t.corrigendums.length).length} sample tender par corrigendum linked hai. Details card mein dekhein.`);
+    else if (s.includes("cdr")) reply("CDR aam tor par estimated cost ka 2% ya 5% hota hai — exact % official notice se verify karein. Tools page par calculator hai.");
+    else reply(`Sample data mein ${tenders.length} tenders hain (${provinceRows.map(([p, v]) => `${p} ${v}`).join(", ")}). Closing, match ya corrigendum poochein.`);
   }
 
   function addToBidRoom(t: Tender) {
@@ -235,7 +237,7 @@ export default function DashboardClient() {
                 <span className="tp-kpi-icon grid h-[54px] w-[54px] sm:h-[62px] sm:w-[62px] shrink-0 place-items-center rounded-[15px] text-white" style={{ background: `linear-gradient(145deg, ${["#3B82F6","#10B981","#F59E0B","#8B5CF6"][i]}, ${c})` }} aria-hidden><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
                 <span className="min-w-0">
                   <span className="block text-[33px] font-bold leading-none tracking-[-.03em] text-[#102B3F]"><CountUp value={v} /></span>
-                  <span className="mt-1 block text-[12.5px] leading-tight sm:truncate sm:text-[13px] font-medium text-[#334155]">{l}</span>
+                  <span className="mt-1 block text-[12.5px] leading-tight sm:text-[13px] font-medium text-[#334155]">{l}</span>
                   <span className="mt-1 block text-[11px] font-bold" style={{ color: c }}>↑ SAMPLE trend</span>
                 </span>
                 <svg viewBox="0 0 92 42" className="ml-auto hidden w-[86px] shrink-0 self-end min-[520px]:block" role="img" aria-label="Sample trend">
@@ -244,7 +246,7 @@ export default function DashboardClient() {
                   <polyline points={spark.map((n, j) => `${4 + j * 21},${36 - n * 3.4}`).join(" ")} fill="none" stroke={c} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
                 </svg>
               </div>
-              <span className="sr-only">{desc} · SAMPLE</span>
+              <p className="mt-2.5 border-t border-slate-100 pt-2 text-[11px] leading-snug text-slate-500">{desc} <span className="font-bold text-slate-400">· SAMPLE</span></p>
             </div>
           ))}
         </div>
@@ -273,14 +275,34 @@ export default function DashboardClient() {
         <div className="mt-3 grid items-stretch gap-3 xl:grid-cols-[1fr_300px]">
         <section className="card tp-panel min-w-0 overflow-hidden">
           <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3.5"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▤</span>Latest Tenders <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">SAMPLE · {list.length}/{tenders.length}</span></h2><Link className="text-[12px] font-bold text-[#087F65] hover:underline" href="/tenders">View All Tenders →</Link></div>
-          <div className="overflow-x-auto"><table className="tp-table">
+          <div className="grid gap-2.5 p-3 md:hidden">
+            {list.map(({ t, score }) => (
+              <article key={t.id} className="tp-mobile-tender">
+                <button className="block w-full text-left" onClick={() => { setSel(t); setZoom(1); }}>
+                  <span className="flex items-start justify-between gap-2"><b className="text-[14px] leading-snug text-[#102B3F]">{t.title.replace(/^Sample: /,"").replace(/ \(preview listing\)$/,"")}</b><span className="shrink-0 rounded-md bg-[#E6F4EA] px-2 py-1 text-[12px] font-bold text-[#15803D]">{score}%</span></span>
+                  <span className="mt-1 block text-[12.5px] text-slate-500">{t.department.replace(/^Sample: /,"")} · {t.province}</span>
+                </button>
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
+                  <span className="mono font-bold text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</span>
+                  <span className="mono text-slate-500">Closes {new Date(t.closing).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span>
+                  <StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} />
+                </div>
+                <div className="mt-2.5 flex gap-2">
+                  <button className="tp-touch flex-1 rounded-full bg-[#087F65] px-3 text-[13px] font-bold text-white" onClick={() => addToBidRoom(t)}>+ Bid Room</button>
+                  <button className="tp-touch flex-1 rounded-full border border-slate-200 bg-white px-3 text-[13px] font-bold text-[#102B3F]" onClick={() => { setSel(t); setZoom(1); }}>Details ›</button>
+                </div>
+              </article>
+            ))}
+            {!list.length && <p className="p-2 text-sm text-muted">{tr("noMatch")}</p>}
+          </div>
+          <div className="hidden overflow-x-auto md:block"><table className="tp-table">
             <thead><tr><th>Tender Title</th><th>Department</th><th>Province</th><th>Estimated Value</th><th>Closing Date</th><th>Match Score</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {list.map(({ t, score, reasons }) => (
                 <tr key={t.id}>
                   <td><span className="mr-2 text-[#2563EB]" aria-hidden>▤</span><button className="text-left font-medium hover:text-[#087F65]" style={{ color: "#102B3F" }} onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/^Sample: /,"").replace(/ \(preview listing\)$/,"")}</button>
                     </td>
-                  <td className="whitespace-nowrap"><button className="font-medium hover:text-[#087F65] hover:underline" onClick={() => setBuyer(t.department)}>{t.department.replace(/^Sample: /,"")}</button></td>
+                  <td><button className="font-medium hover:text-[#087F65] hover:underline" onClick={() => setBuyer(t.department)}>{t.department.replace(/^Sample: /,"")}</button></td>
                   <td>{t.province}</td>
                   <td className="mono whitespace-nowrap font-semibold text-[#102B3F]">PKR {t.estimatedCost>=1e7?`${(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M`:fmtPKR(t.estimatedCost).replace("PKR ","")}</td>
                   <td className="mono whitespace-nowrap">{new Date(t.closing).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</td>
@@ -308,7 +330,7 @@ export default function DashboardClient() {
             <input className="!min-h-[40px] !rounded-full !py-2" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Sawal likhein…" aria-label="Ask demo assistant" />
             <button className="shrink-0 rounded-full bg-[#087F65] px-4 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(8,127,101,.25)] transition hover:bg-[#066B55]" type="submit">Ask AI →</button>
           </form>
-          {answer && <p className="mt-2.5 rounded-[10px] bg-white/85 p-2.5 text-[12.5px] leading-snug text-[#102B3F]" role="status">{answer}</p>}
+          {messages.length > 0 && <div className="tp-chat mt-2.5 space-y-2" role="log" aria-live="polite">{messages.map((m,i)=><p key={i} className={m.role==="user"?"tp-bubble-user":"tp-bubble-ai"}>{m.text}</p>)}</div>}
           <p className="mt-2 text-[10px] text-[#64748B]">Demo jawab SAMPLE data se banta hai — live AI model nahi chalta.</p>
         </section>
         </div>

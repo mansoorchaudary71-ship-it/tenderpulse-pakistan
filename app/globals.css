@@ -449,3 +449,26 @@ aside nav a.nav-active{background:linear-gradient(90deg,#087F65,#0A9B78);box-sha
 .tp-table td:nth-child(7) .badge{white-space:normal;text-align:center;line-height:1.25}
 @media(prefers-reduced-motion:reduce){.tp-kpi:hover,.tp-panel:hover,.tp-quick:hover{transform:none}}
 .tp-upgrade{background:linear-gradient(155deg,#F8FAFC,#E8EDF2 55%,#DCE3EA)}
+
+/* Phase 2 premium refinement: mobile-first consistency */
+.tp-dash-panel,.tp-kpi,.tp-ai{border-radius:18px}
+.tp-seg button{min-height:36px;padding:.35rem .8rem}
+.tp-seg button:focus-visible,.tp-quick:focus-visible,.tp-mobile-tender button:focus-visible{outline:3px solid rgba(8,127,101,.35);outline-offset:2px}
+.tp-quick{min-height:88px;border-radius:16px}
+.tp-activity li{padding:.62rem 0}
+.tp-touch{min-height:44px}
+.tp-mobile-tender{border:1px solid #E3EAF0;border-radius:16px;background:linear-gradient(180deg,#fff,#FCFDFE);padding:14px;box-shadow:0 8px 22px -18px rgba(15,23,42,.35)}
+.tp-chat{max-height:220px;overflow:auto;padding-right:2px}
+.tp-bubble-user,.tp-bubble-ai{max-width:88%;padding:.55rem .75rem;font-size:12.5px;line-height:1.45;box-shadow:0 6px 16px -12px rgba(15,23,42,.35)}
+.tp-bubble-user{margin-left:auto;border-radius:16px 16px 4px 16px;background:#087F65;color:#fff}
+.tp-bubble-ai{border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.92);border:1px solid #E6E2F5;color:#102B3F}
+@media(max-width:640px){
+  .tp-hero-premium{min-height:250px}
+  .tp-hero-premium .hero-rise{padding:22px 20px}
+  .tp-hero-premium h2{font-size:29px}
+  .tp-kpi{padding:14px}
+  .tp-kpi-icon{width:48px;height:48px}
+  .tp-dash-panel{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.tp-panel:hover,.tp-kpi:hover,.tp-quick:hover{transform:none}}
+.tp-table td{overflow-wrap:anywhere}
