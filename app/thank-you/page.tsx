@@ -1,0 +1,3 @@
+import Link from "next/link";import PublicShell from "@/components/PublicShell";
+export const metadata={title:"Thank You",robots:{index:false,follow:false}};
+export default function ThankYou(){return <PublicShell><section className="max-w-3xl mx-auto px-4 py-20 text-center"><p className="mono text-5xl font-bold text-emerald2">✓</p><h1 className="text-3xl font-bold mt-4">Thank you — request received</h1><p className="text-muted mt-4">We will verify your details and reply on WhatsApp/email. Always verify tender details from the official notice.</p><div className="flex gap-3 justify-center mt-8"><Link className="btn" href="/dashboard">Open Dashboard</Link><Link className="btn-ghost" href="/">Home</Link></div></section></PublicShell>}

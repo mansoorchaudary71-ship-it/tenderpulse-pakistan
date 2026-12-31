@@ -76,6 +76,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
           </div>
         </div>
       </footer>
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-line p-3 flex gap-2"><Link className="btn flex-1 text-center" href="/pricing">7-Day Free Trial</Link><a className="btn-ghost flex-1 text-center" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
     </div>
   );
 }

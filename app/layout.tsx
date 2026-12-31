@@ -4,12 +4,16 @@ import type { Metadata } from "next";
 import AuthProvider from "@/components/AuthProvider";
 import Analytics from "@/components/Analytics";
 import { LanguageProvider } from "@/lib/i18n";
+import CookieConsent from "@/components/CookieConsent";
 
 export const metadata: Metadata = {
   title: { default: brand.name + " — Pakistan Tender Intelligence", template: "%s | " + brand.name },
   description: brand.tagline + ". PPRA, EPADS and newspaper tenders for PEC contractors C-A to C-6.",
   metadataBase: new URL(brand.domain),
-  openGraph: { title: brand.name, description: brand.tagline, type: "website" },
+  openGraph: { title: brand.name, description: brand.tagline, type: "website", images: [{ url: "/og-image.svg", width: 1200, height: 630, alt: brand.name }] },
+  twitter: { card: "summary_large_image", title: brand.name, description: brand.tagline, images: ["/og-image.svg"] },
+  icons: { icon: "/favicon.svg" },
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -34,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <LanguageProvider><AuthProvider>{children}</AuthProvider></LanguageProvider>
-        <Analytics />
+        <Analytics /><CookieConsent />
       </body>
     </html>
   );
