@@ -6,6 +6,7 @@ import { brand } from "@/config/brand";
 import AuthGate from "@/components/AuthGate";
 import { useAuth } from "@/components/AuthProvider";
 import { LanguageToggle, useLanguage, type DictKey } from "@/lib/i18n";
+import { tenders } from "@/lib/data";
 
 /* Phase 1 — premium SaaS layout shell only (sidebar / header / trial banner).
    Hero, charts, stat cards and tender tables are untouched (later phases).
@@ -76,6 +77,8 @@ export default function AppShell({ title, children }: { title: string; children:
   const [drawer, setDrawer] = useState(false);
   const [profile, setProfile] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [bidBadge, setBidBadge] = useState(0);
+  const [dept, setDept] = useState("All Departments");
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setDrawer(false); setProfile(false); }, [pathname]);
@@ -83,6 +86,8 @@ export default function AppShell({ title, children }: { title: string; children:
     try {
       const rows = JSON.parse(localStorage.getItem("tp-notifications") || "null");
       setUnread(Array.isArray(rows) ? rows.filter((r: { read?: boolean }) => !r.read).length : 1);
+      const bids = JSON.parse(localStorage.getItem("tp-bidroom") || "[]");
+      setBidBadge(Array.isArray(bids) ? bids.length : 0);
     } catch { setUnread(0); }
   }, [pathname]);
   useEffect(() => {
@@ -107,7 +112,7 @@ export default function AppShell({ title, children }: { title: string; children:
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName || "")) {
         e.preventDefault();
-        document.getElementById(window.innerWidth < 768 ? "tp-search-mobile" : "tp-search-desktop")?.focus();
+        document.getElementById(window.innerWidth < 1024 ? "tp-search-mobile" : "tp-search-desktop")?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -159,7 +164,10 @@ export default function AppShell({ title, children }: { title: string; children:
                       <span className={active ? "text-white" : "text-[#94A3B8]"}><Icon name={item.icon} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
                       {item.href === "/dashboard/notifications" && unread > 0 && (
-                        <span className={`ml-auto rounded-full bg-[#F59E0B] px-1.5 py-px text-[10px] font-bold text-[#102B3F] ${compactable ? "hidden lg:inline-block" : ""}`}>{unread}</span>
+                        <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>
+                      )}
+                      {item.href === "/dashboard/bid-room" && bidBadge > 0 && (
+                        <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#0FA47E] px-1 text-[10px] font-bold text-white">{bidBadge}</span>
                       )}
                     </Link>
                   </li>
@@ -175,8 +183,8 @@ export default function AppShell({ title, children }: { title: string; children:
         <div className={`rounded-[12px] border border-white/10 bg-white/[.06] ${compactable ? "p-4" : "p-2.5"}`}>
           <p className="flex items-center gap-2 text-sm font-semibold text-white"><span className="text-[#F59E0B]"><Icon name="crown" size={17} /></span>Upgrade to Pro</p>
           <p className={`mt-1 leading-relaxed text-slate-400 ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug [@media(max-height:640px)]:hidden"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
-          <Link href="/pricing" className={`block rounded-[8px] px-3 text-center text-[13px] font-semibold text-white transition hover:brightness-110 ${compactable ? "mt-3 py-2" : "mt-1.5 py-1.5"}`} style={{ background: EMERALD }}>
-            {t("upgrade")}
+          <Link href="/pricing" className={`block rounded-full px-3 text-center text-[13px] font-bold text-[#102B3F] transition hover:brightness-105 ${compactable ? "mt-3 py-2" : "mt-1.5 py-1.5"}`} style={{ background: "#FACC15" }}>
+            View Plans →
           </Link>
         </div>
         <div className={`flex items-center gap-2.5 px-1 ${compactable ? "mt-4" : "mt-2"}`}>
@@ -188,6 +196,11 @@ export default function AppShell({ title, children }: { title: string; children:
             <span className="block text-[11px] text-slate-400">Pakistan · PEC Tenders</span>
           </span>
         </div>
+        <div className="mt-3 flex items-center gap-2.5 border-t border-white/10 px-1 pt-3 text-[13px] font-medium text-white">
+          <svg width="22" height="15" viewBox="0 0 22 15" aria-hidden="true" className="shrink-0 rounded-[2px]"><rect width="22" height="15" fill="#01411C"/><rect width="5.5" height="15" fill="#fff"/><circle cx="14" cy="7.5" r="3.4" fill="#fff"/><circle cx="15.2" cy="6.8" r="2.9" fill="#01411C"/><path d="m17.6 4.6.5 1.1 1.2.1-.9.8.3 1.2-1.1-.7-1 .7.3-1.2-.9-.8 1.2-.1z" fill="#fff"/></svg>
+          Pakistan
+          <span className="ml-auto text-slate-400"><Icon name="chevron" size={15} /></span>
+        </div>
       </div>
     </div>
   );
@@ -198,7 +211,7 @@ export default function AppShell({ title, children }: { title: string; children:
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><Icon name="search" size={17} /></span>
         <input id={id} aria-label="Search tenders" value={q} onChange={(e) => setQ(e.target.value)}
           placeholder="Search tenders across Pakistan…"
-          className="!rounded-[10px] !border-[#E2E8F0] !bg-[#F8FAFC] !py-2.5 !pl-9 !pr-14 !text-[13.5px] transition focus:!border-[#087F65] focus:!bg-white focus:!outline-none focus:ring-[3px] focus:ring-emerald-100" />
+          className="!rounded-[10px] !border-[#E2E8F0] !bg-[#F8FAFC] min-h-[44px] !py-2.5 !pl-10 !pr-12 !text-[16px] lg:!text-[13.5px] transition focus:!border-[#087F65] focus:!bg-white focus:!outline-none focus:ring-[3px] focus:ring-emerald-100" />
         {q ? (
           <button type="button" aria-label="Clear search" onClick={() => setQ("")}
             className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-white hover:text-[#102B3F]">
@@ -208,7 +221,7 @@ export default function AppShell({ title, children }: { title: string; children:
           <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 lg:block">/</kbd>
         )}
       </div>
-      <button type="submit" className="shrink-0 rounded-[10px] px-3 py-2.5 sm:px-4 text-[13.5px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
+      <button type="submit" className="min-h-[44px] shrink-0 rounded-[10px] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
         Search
       </button>
     </form>
@@ -217,10 +230,10 @@ export default function AppShell({ title, children }: { title: string; children:
   return (
     <div className="flex min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A]">
       {/* Desktop full sidebar / tablet compact rail */}
-      <aside className="sticky top-0 hidden h-screen w-[76px] shrink-0 md:block lg:w-[250px]">{sidebar(true)}</aside>
+      <aside className="sticky top-0 hidden h-screen w-[250px] shrink-0 lg:block">{sidebar(true)}</aside>
 
       {/* Mobile drawer + backdrop */}
-      <div className={`fixed inset-0 z-50 md:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
+      <div className={`fixed inset-0 z-50 lg:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
         <button type="button" aria-label="Close navigation" tabIndex={drawer ? 0 : -1} onClick={() => setDrawer(false)}
           className={`absolute inset-0 bg-[#102B3F]/60 backdrop-blur-[2px] transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
         <aside className={`absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-[250px] max-w-[85vw] flex-col overflow-hidden shadow-2xl transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
@@ -236,18 +249,26 @@ export default function AppShell({ title, children }: { title: string; children:
       <div className="min-w-0 flex-1">
         {/* Top header */}
         <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 shadow-[0_1px_12px_rgba(16,43,63,.05)] backdrop-blur">
-          <div className="flex h-[64px] items-center gap-3 px-4 sm:px-6 lg:h-[72px]">
+          <div className="flex min-h-[68px] items-center gap-2.5 px-3.5 py-2 sm:gap-3 sm:px-6 lg:h-[72px] lg:py-0">
             <button type="button" aria-label="Open navigation menu" aria-expanded={drawer} onClick={() => setDrawer(true)}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#0F172A] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50 md:hidden">
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#0F172A] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50 lg:hidden">
               <Icon name="menu" size={20} />
             </button>
             <div className="min-w-0 shrink-0">
-              <p className="hidden text-[11px] font-medium text-[#64748B] sm:block">Dashboard <span aria-hidden="true">/</span> <span className="text-[#087F65]">{title}</span></p>
-              <h1 className="truncate text-[17px] font-bold leading-tight lg:text-[19px]" style={{ color: NAVY }}>{title}</h1>
+              <p className="text-[12px] font-medium leading-tight text-[#64748B]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#087F65]">{title}</span></p>
+              <h1 className="truncate text-[18px] font-bold leading-tight lg:text-[19px]" style={{ color: NAVY }}>{title}</h1>
             </div>
-            {searchForm("tp-search-desktop", "mx-auto hidden min-w-0 flex-1 max-w-[560px] items-center gap-2 md:flex")}
+            {searchForm("tp-search-desktop", "mx-auto hidden min-w-0 flex-1 max-w-[560px] items-center gap-2 lg:flex")}
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-              <span className="hidden sm:block"><LanguageToggle /></span>
+              <span className="hidden md:block"><LanguageToggle /></span>
+              <label className="relative hidden xl:block">
+                <span className="sr-only">Department filter</span>
+                <select aria-label="All Departments" value={dept} onChange={(e) => { setDept(e.target.value); router.push(e.target.value === "All Departments" ? "/dashboard" : "/dashboard?q=" + encodeURIComponent(e.target.value.replace(/^Sample: /, ""))); }}
+                  className="!w-auto cursor-pointer !rounded-[10px] !border-[#E2E8F0] !bg-white !py-2.5 !pl-3 !pr-8 !text-[13px] font-medium text-[#102B3F]">
+                  <option>All Departments</option>
+                  {Array.from(new Set(tenders.map((x) => x.department))).map((d) => <option key={d} value={d}>{d.replace(/^Sample: /, "")}</option>)}
+                </select>
+              </label>
               <Link href="/dashboard/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
                 className="relative grid h-11 w-11 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#102B3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50">
                 <Icon name="alerts" size={19} />
@@ -273,7 +294,7 @@ export default function AppShell({ title, children }: { title: string; children:
                       <p className="text-[11.5px] text-[#64748B]">Pakistan · {planLabel}</p>
                       <p className="mt-0.5 text-[11px] text-[#94A3B8]">{t("sampleNote")}</p>
                     </div>
-                    <div className="py-1.5 sm:hidden"><LanguageToggle /></div>
+                    <div className="py-1.5 md:hidden"><LanguageToggle /></div>
                     {user ? (
                       <>
                         <Link role="menuitem" href="/dashboard/settings" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sideSettings")}</Link>
@@ -294,7 +315,7 @@ export default function AppShell({ title, children }: { title: string; children:
             </div>
           </div>
           {/* Mobile search row */}
-          <div className="border-t border-[#E2E8F0] px-4 py-2.5 md:hidden">
+          <div className="border-t border-[#E2E8F0] px-3.5 py-3 sm:px-6 lg:hidden">
             {searchForm("tp-search-mobile", "flex items-center gap-2")}
           </div>
         </header>
@@ -307,7 +328,7 @@ export default function AppShell({ title, children }: { title: string; children:
           <Link className="ml-auto font-semibold underline-offset-2 hover:underline" style={{ color: EMERALD }} href="/pricing">{t("upgrade")} →</Link>
         </div>
 
-        <main id="main" className="mx-auto w-full max-w-[1600px] p-4 sm:p-6">
+        <main id="main" className="mx-auto w-full max-w-[1600px] px-3.5 py-4 sm:p-6">
           <AuthGate>{children}</AuthGate>
         </main>
       </div>

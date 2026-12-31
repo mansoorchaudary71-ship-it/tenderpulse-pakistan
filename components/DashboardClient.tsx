@@ -26,15 +26,15 @@ function PakistanMap() {
   const dots: [string, number, number][] = [["Khyber Pakhtunkhwa", 118, 52], ["Punjab", 168, 108], ["Islamabad", 152, 74], ["Sindh", 128, 196], ["Balochistan", 62, 150]];
   const counts = (name: string) => tenders.filter((x) => x.province === name || (name === "Khyber Pakhtunkhwa" && x.province === "KPK")).length;
   return (
-    <svg viewBox="0 0 240 240" className="w-full max-w-[240px] mx-auto" role="img" aria-label="Schematic map of Pakistan with sample tender provinces">
+    <svg viewBox="0 0 240 240" className="mx-auto w-full max-w-[220px] sm:max-w-[240px]" role="img" aria-label="Schematic map of Pakistan with sample tender provinces">
       <path d="M105 18 L138 30 L158 58 L178 82 L196 118 L188 152 L168 188 L142 222 L112 228 L88 202 L52 188 L34 150 L44 108 L66 76 L84 44 Z"
-        fill="#123a55" stroke="#087F65" strokeWidth="2" />
+        fill="#0B7A43" stroke="#065F46" strokeWidth="2" />
       <path d="M84 44 L118 86 L104 140 L88 202 M118 86 L178 82 M104 140 L168 188 M66 76 L118 86" stroke="#1d5c46" fill="none" strokeWidth="1.5" />
       {dots.map(([name, x, y]) => (
         <g key={name} className="tp-mapdot"><title>{name}: {counts(name)} sample tender(s) — hover marker</title>
           <circle className="tp-pulse" cx={x} cy={y} r="9" fill="#087F65" opacity=".35" />
           <circle cx={x} cy={y} r="5" fill="#0FA47E" stroke="#fff" strokeWidth="1.5" />
-          <text x={x + 8} y={y + 4} fontSize="10" fill="#D7E8E1" fontWeight="600">{name === "Khyber Pakhtunkhwa" ? "KPK" : name}</text></g>
+          <text x={x + 8} y={y + 4} fontSize="10" fill="#FFFFFF" fontWeight="600">{name === "Khyber Pakhtunkhwa" ? "KPK" : name}</text></g>
       ))}
     </svg>
   );
@@ -57,6 +57,7 @@ function LineChart() {
         {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
         <polygon points={`20,${h - 16} ${line} ${w - 20},${h - 16}`} fill="url(#tpArea)" />
         <polyline points={line} fill="none" stroke="#087F65" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <text x="16" y="12" fontSize="10" fill="#64748B">Sample tenders</text><text x={w-16} y={h-2} textAnchor="end" fontSize="10" fill="#64748B">Last {range} days</text>
         {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4" fill="#102B3F" stroke="#fff" strokeWidth="1.5"><title>Sample point {i + 1}: {pts[i]} tenders</title></circle>)}
       </svg>
     </div>
@@ -77,13 +78,13 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
     return `M ${x0} ${y0} A ${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`;
   };
   return (
-    <div className="flex items-center gap-4">
-      <svg viewBox="0 0 140 140" className="w-32 shrink-0" role="img" aria-label="Sample tenders by province doughnut chart">
+    <div className="flex flex-col items-start gap-3 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-4">
+      <svg viewBox="0 0 140 140" className="w-28 shrink-0 sm:w-32" role="img" aria-label="Sample tenders by province doughnut chart">
         {segs.map((sg) => <path key={sg.name} d={arc(sg.start, sg.end)} fill="none" stroke={sg.color} strokeWidth="22"><title>{sg.name}: {sg.v} sample ({Math.round(sg.v / total * 100)}%)</title></path>)}
         <text x="70" y="66" textAnchor="middle" fontSize="20" fontWeight="700" fill="#102B3F">{total}</text>
         <text x="70" y="84" textAnchor="middle" fontSize="10" fill="#64748B">sample</text>
       </svg>
-      <ul className="text-sm space-y-1.5">
+      <ul className="grid grid-cols-1 gap-1.5 text-[13.5px] min-[420px]:block min-[420px]:space-y-1.5">
         {segs.map((sg) => <li key={sg.name}><span className="inline-block w-3 h-3 rounded-sm mr-2" style={{ background: sg.color }} />{sg.name} <b className="mono">{sg.v} · {Math.round(sg.v / total * 100)}%</b></li>)}
       </ul>
     </div>
@@ -201,58 +202,68 @@ export default function DashboardClient() {
   const selScore = sel ? matchScore(sel, profile) : null;
 
   return (
-    <div className="grid xl:grid-cols-[1fr_320px] gap-4">
+    <div>
       <div className="min-w-0">
-        <section className="tp-hero p-5 md:p-7 text-white grid md:grid-cols-[1.45fr_1fr] gap-5 items-center">
+        <section className="tp-hero tp-hero-light grid items-center gap-5 p-4 sm:p-6 lg:grid-cols-[1.35fr_1fr] lg:p-7">
           <div className="hero-rise">
-            <span className="badge" style={{ background: "#087F65", color: "#fff", borderColor: "#087F65" }}>TenderPulse Intelligence · SAMPLE</span>
-            <p className="text-sm font-semibold mt-3" style={{ color: "#7ED3B2" }}>Good afternoon</p><h2 className="text-2xl md:text-[32px] leading-tight font-bold mt-1" style={{ color: "#fff" }}>Pakistan's Tender Intelligence, All in One Place.</h2>
-            <p className="text-sm mt-2 max-w-xl" style={{ color: "#C7D6DE" }}>Discover nationwide procurement opportunities, monitor deadlines and receive AI-powered recommendations tailored to your business. PPRA, EPADS aur newspaper tenders PEC contractors ke liye — CDR, corrigendum guard aur Bid Room ke sath. Preview figures SAMPLE-labelled hain.</p>
-            <div className="flex flex-wrap gap-2 mt-4">
-              <Link className="btn" style={{ background: "#087F65" }} href="/dashboard/bid-room">Explore Tenders</Link>
-              <Link className="btn-ghost" href="/dashboard/alerts">Create Alert</Link>
-              <Link className="btn-ghost" href="/dashboard/tools">CDR / PEC Tools</Link>
+            <span className="badge" style={{ background: "#ECFDF5", color: "#087F65", borderColor: "#A7F3D0" }}>TenderPulse Pakistan · SAMPLE</span>
+            <h2 className="mt-3 text-[28px] font-bold leading-[1.12] sm:text-[34px] lg:text-[38px]" style={{ color: "#102B3F" }}>Good afternoon, <span style={{ color: "#087F65" }}>Mansoor</span></h2>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed" style={{ color: "#334155" }}>Discover the latest tenders, monitor deadlines, and get AI-powered recommendations. PPRA, EPADS aur newspaper tenders PEC contractors ke liye — preview figures SAMPLE-labelled hain.</p>
+            <div className="mt-4 grid gap-2 min-[480px]:flex min-[480px]:flex-wrap">
+              <Link className="btn !rounded-full text-center" style={{ background: "#087F65" }} href="/dashboard/bid-room">⌕ Explore Tenders →</Link>
+              <Link className="btn-ghost !rounded-full text-center" href="/dashboard/alerts">♩ Create Alert</Link>
+              <Link className="btn-ghost text-center" href="/dashboard/tools">CDR / PEC Tools</Link>
             </div>
             <div className="flex flex-wrap gap-2 mt-4" aria-label="Coverage">
               <span className="tp-chip">Federal + Provincial PPRA</span><span className="tp-chip">EPADS</span>
               <span className="tp-chip">Dawn · Jang · Express</span><span className="tp-chip">PEC C-A → C-6</span>
             </div>
           </div>
-          <div className="hero-slide rounded-2xl p-3" style={{ background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.14)" }}>
-            <PakistanMap />
-            <p className="text-center text-[11px] mt-1" style={{ color: "#9FB6C4" }}>Schematic Pakistan map · sample province markers</p>
+          <div className="hero-slide relative min-h-[220px] overflow-hidden rounded-2xl" role="img" aria-label="Illustration of Faisal Mosque, Pakistan flag, mountains and schematic Pakistan map">
+            <svg viewBox="0 0 520 260" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="520" height="260" fill="#E8F3F7"/><circle cx="452" cy="42" r="24" fill="#FEF3C7"/>
+              <path d="M0 168 L90 92 L150 140 L235 74 L330 150 L410 96 L520 164 L520 260 L0 260Z" fill="#B9D2DE"/>
+              <path d="M0 196 L120 132 L230 188 L350 126 L520 198 L520 260 L0 260Z" fill="#8FB8A8"/>
+              <path d="M0 226 Q160 206 300 224 T520 220 L520 260 L0 260Z" fill="#DCEFE6"/>
+              <g stroke="#E2E8F0" strokeWidth="3" fill="#FFFFFF"><path d="M205 224 L258 108 L311 224Z"/><path d="M232 224 L258 150 L284 224Z" fill="#F8FAFC"/><path d="M196 224 L188 148 M320 224 L328 148" stroke="#CBD5E1" strokeWidth="7"/></g>
+              <path d="M258 108 V58" stroke="#475569" strokeWidth="3"/><path d="M258 58 h44 v28 h-44z" fill="#01411C"/><rect x="258" y="58" width="10" height="28" fill="#fff"/><circle cx="286" cy="72" r="7" fill="#fff"/><circle cx="288.5" cy="70.5" r="6" fill="#01411C"/>
+              <path d="M40 232 q30-18 62 0 M330 238 q34-16 70 0" stroke="#7FB069" strokeWidth="5" fill="none" strokeLinecap="round"/>
+            </svg>
+            <div className="absolute right-1 top-0 w-[46%] max-w-[210px] drop-shadow-[0_14px_18px_rgba(1,65,28,.35)]"><PakistanMap /></div>
+            <p className="absolute bottom-2 right-3 text-right text-[13px] font-bold italic leading-tight" style={{ color: "#102B3F" }}>Smarter Insights.<br/><span style={{ color: "#087F65" }}>Greater Opportunities.</span></p>
+            <p className="absolute bottom-2 left-3 text-[10.5px]" style={{ color: "#64748B" }}>Schematic map · SAMPLE markers</p>
           </div>
         </section>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           {kpis.map(([l, v, c, bg, icon, spark, desc], i) => (
-            <div key={l} className="card tp-stat p-4 pop-in" style={{ animationDelay: `${i * 0.1}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
+            <div key={l} className="card tp-stat min-w-0 p-3 pop-in sm:p-4" style={{ animationDelay: `${i * 0.1}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
               <div className="flex items-start justify-between gap-2">
                 <span className="tp-icon" aria-hidden>{icon}</span>
-                <svg viewBox="0 0 72 26" className="w-[72px]" role="img" aria-label="Sample trend">
+                <svg viewBox="0 0 72 26" className="w-[52px] shrink-0 sm:w-[72px]" role="img" aria-label="Sample trend">
                   <polyline points={spark.map((n, j) => `${4 + j * 16},${22 - n * 2}`).join(" ")} fill="none" stroke={c} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
                 </svg>
               </div>
-              <div className="text-[32px] leading-none font-bold mt-3" style={{ color: "#102B3F" }}><CountUp value={v} /></div>
-              <div className="text-sm font-semibold mt-1" style={{ color: "#475569" }}>{l}</div>
-              <div className="text-[11px] text-muted">{desc} · SAMPLE</div>
+              <div className="mt-3 text-[27px] font-bold leading-none sm:text-[32px]" style={{ color: "#102B3F" }}><CountUp value={v} /></div>
+              <div className="mt-1.5 text-[13.5px] font-semibold leading-snug sm:text-sm" style={{ color: "#475569" }}>{l}</div>
+              <div className="mt-1 text-[11.5px] leading-snug text-muted">{desc} · SAMPLE</div>
             </div>
           ))}
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-4 mt-4">
-          <section className="card tp-panel p-4"><div className="flex justify-between items-center"><div><h2 className="font-bold">Tender Analytics</h2><p className="text-xs text-muted">Total vs active — sample series</p></div><span className="badge status-closing">SAMPLE DEMO</span></div>
+        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-[1.45fr_1.15fr_.85fr_1fr]">
+          <section className="card tp-panel min-w-0 p-3.5 sm:p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="font-bold">Tender Analytics</h2><p className="text-xs text-muted">Total vs active — sample series</p></div><span className="badge status-closing">SAMPLE DEMO</span></div>
             <LineChart /><p className="text-xs text-muted">Demo series — live weekly counts ingestion ke baad ayenge.</p></section>
-          <section className="card tp-panel p-4"><div className="flex justify-between items-center"><div><h2 className="font-bold">Tender Distribution</h2><p className="text-xs text-muted">Province share of sample tenders</p></div><span className="badge status-closing">SAMPLE</span></div>
+          <section className="card tp-panel min-w-0 p-3.5 sm:p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="font-bold">Tender Distribution</h2><p className="text-xs text-muted">Province share of sample tenders</p></div><span className="badge status-closing">SAMPLE</span></div>
             <div className="mt-2"><Doughnut rows={provinceRows} /></div></section>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-4 mt-4">
-          <section className="card tp-panel p-4"><div className="flex justify-between items-center"><div><h2 className="font-bold">Tender Sources</h2><p className="text-xs text-muted">PPRA, EPADS and newspaper share (sample)</p></div><span className="badge status-closing">SAMPLE</span></div>
-            <ul className="space-y-3 mt-3">{sourceRows.map(([s, v]) => (
-              <li key={s}><div className="flex justify-between text-sm"><span className="font-semibold">{s}</span><span className="mono">{v} · {Math.round(v / tenders.length * 100)}%</span></div>
-              <div className="tp-sourcebar mt-1"><i style={{ width: `${v / tenders.length * 100}%` }} /></div></li>))}</ul></section>
-          <section className="card tp-panel p-4"><div className="flex justify-between items-center"><div><h2 className="font-bold">Recent Activity</h2><p className="text-xs text-muted">New matches, updates and deadlines (sample)</p></div><span className="badge status-closing">SAMPLE</span></div>
+          <section className="card tp-panel min-w-0 p-3.5 sm:p-4"><h2 className="font-bold">⚡ Quick Actions</h2>
+            <div className="grid grid-cols-2 gap-2.5 mt-3 text-center text-[13px] font-semibold">
+              <Link className="tp-quick" href="/dashboard"><span aria-hidden>⌕</span>Search Tenders</Link>
+              <Link className="tp-quick" href="/dashboard/alerts"><span aria-hidden>♩</span>Create Alert</Link>
+              <Link className="tp-quick" href="/dashboard/bid-room"><span aria-hidden>▦</span>My Watchlist</Link>
+              <Link className="tp-quick" href="/dashboard/tools"><span aria-hidden>▥</span>View Reports</Link>
+            </div></section>
+          <section className="card tp-panel min-w-0 p-3.5 sm:p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="font-bold">Recent Activity</h2><p className="text-xs text-muted">New matches, updates and deadlines (sample)</p></div><span className="badge status-closing">SAMPLE</span></div>
             <ul className="tp-activity text-sm mt-3 space-y-3">
               <li><span className="tp-dot" style={{ background: "#087F65" }} /><span><b>New matching tender</b> — {scored.slice().sort((a, b) => b.score - a.score)[0]?.t.title}</span></li>
               <li><span className="tp-dot" style={{ background: "#DC2626" }} /><span><b>Corrigendum / extension</b> — {tenders.filter((t) => t.corrigendums.length).length} sample notice linked to parent tender</span></li>
@@ -264,7 +275,7 @@ export default function DashboardClient() {
         <div className="card p-4 mt-4" aria-label="Tender filters">
           <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 className="font-bold">Tender Search &amp; Filters</h2><p className="text-xs text-muted">Keyword, source, province, PEC and budget — live filtering</p></div>
           <button className="btn-ghost !py-1.5" onClick={() => { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); }}>Reset filters</button></div>
-          <div className="grid sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-5">
           <label>Search<input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Title, district, CE01…" /></label>
           <label>Source<select value={source} onChange={(e) => setSource(e.target.value)}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</select></label>
           <label>Province<select value={province} onChange={(e) => { setProvince(e.target.value); setDistrict("All"); }}>{["All", "Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((x) => <option key={x}>{x}</option>)}</select></label>
@@ -281,7 +292,8 @@ export default function DashboardClient() {
         <p className="text-xs text-muted mt-2">AI match aap ke saved PEC codes, districts aur budget band se live calculate hota hai{profile.pecCodes?.length ? "" : " — Alerts page par profile set karein, warna baseline score hai"}. SAMPLE data.</p>
         {added && <p className="text-sm font-semibold mt-2" style={{ color: "#087F65" }}>{added} <Link className="underline" href="/dashboard/bid-room">Bid Room kholein</Link></p>}
 
-        <section className="card tp-panel mt-4 overflow-hidden">
+        <div className="mt-4 grid items-start gap-4 xl:grid-cols-[1fr_320px]">
+        <section className="card tp-panel min-w-0 overflow-hidden">
           <div className="flex flex-wrap justify-between items-center gap-2 p-4 pb-2"><div><h2 className="font-bold text-lg">Latest Tenders</h2><p className="text-xs text-muted">{list.length} of {tenders.length} sample tenders · filters upar se apply hote hain</p></div><span className="flex gap-2 items-center"><span className="badge status-closing">SAMPLE DATA</span><Link className="text-sm font-bold underline" style={{ color: "#087F65" }} href="/tenders">View All</Link></span></div>
           <div className="overflow-x-auto"><table className="tp-table">
             <thead><tr><th>Tender Title</th><th>Procuring Agency</th><th>Source / Province</th><th>Estimated Budget</th><th>Closing Date</th><th>AI Match</th><th>Status</th><th>Actions</th></tr></thead>
@@ -305,12 +317,8 @@ export default function DashboardClient() {
             </tbody>
           </table></div>
         </section>
-        <div className="mt-4"><AwardTracking /></div>
-      </div>
-
-      <aside className="space-y-4">
         <section className="card tp-ai p-4">
-          <div className="flex items-center justify-between"><h2 className="font-bold">✦ AI Tender Intelligence</h2><span className="badge">AI · DEMO</span></div>
+          <div className="flex items-center justify-between"><h2 className="font-bold">✦ AI Assistant</h2><span className="badge">AI · DEMO</span></div>
           <p className="text-xs text-muted mt-1">Demo assistant — jawab isi page ke SAMPLE data se banta hai, koi live AI model nahi chalta.</p>
           <div className="flex flex-wrap gap-2 mt-3">
             {["Closing soon tenders?", "Best match?", "Corrigendum?", "CDR kitna hota hai?"].map((q) => (
@@ -319,10 +327,15 @@ export default function DashboardClient() {
           </div>
           <form className="flex gap-2 mt-3" onSubmit={(e) => { e.preventDefault(); askAssistant(ask); }}>
             <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Sawal likhein…" aria-label="Ask demo assistant" />
-            <button className="btn shrink-0" style={{ background: "#087F65" }} type="submit">Ask</button>
+            <button className="btn shrink-0" style={{ background: "#087F65" }} type="submit">Ask AI →</button>
           </form>
           {answer && <p className="text-sm mt-3 rounded-md p-3" style={{ background: "#F5F3FF", color: "#102B3F" }} role="status">{answer}</p>}
         </section>
+        </div>
+        <div className="mt-4"><AwardTracking /></div>
+      </div>
+
+      <aside className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <section className="card p-4"><h2 className="font-bold">Notifications</h2>
           <ul className="text-sm space-y-2.5 mt-3">
             <li className="flex justify-between gap-2"><span>WhatsApp alerts</span><span className="badge status-closing">After live setup</span></li>
@@ -343,6 +356,10 @@ export default function DashboardClient() {
             <li>● Digest scheduled 12:00 PM PKT</li>
             <li>● Bid Room: <span className="mono">{bidCount}</span> shortlisted</li>
           </ul></div>
+        <section className="card tp-panel min-w-0 p-3.5 sm:p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="font-bold">Tender Sources</h2><p className="text-xs text-muted">PPRA, EPADS and newspaper share (sample)</p></div><span className="badge status-closing">SAMPLE</span></div>
+            <ul className="space-y-3 mt-3">{sourceRows.map(([s, v]) => (
+              <li key={s}><div className="flex justify-between text-sm"><span className="font-semibold">{s}</span><span className="mono">{v} · {Math.round(v / tenders.length * 100)}%</span></div>
+              <div className="tp-sourcebar mt-1"><i style={{ width: `${v / tenders.length * 100}%` }} /></div></li>))}</ul></section>
         <DepartmentAnalytics />
         <RegionalAnalytics />
         <div className="card p-4"><h2 className="font-bold">{tr("sources")}</h2>

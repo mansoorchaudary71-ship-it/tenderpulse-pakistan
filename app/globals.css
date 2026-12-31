@@ -366,3 +366,19 @@ tbody tr:nth-child(2){animation-delay:.06s}tbody tr:nth-child(3){animation-delay
 .tp-pulse{animation:tpPulse 2.2s ease-in-out infinite}
 .btn:active,.btn-ghost:active{transform:translateY(0) scale(.98)}
 @media (prefers-reduced-motion:reduce){.tp-pulse{animation:none}}
+
+/* Mobile dashboard refinement: no icon rail below lg (drawer in AppShell),
+   charts/tables never force page overflow. */
+main svg { max-width: 100%; }
+main .card { min-width: 0; }
+@media (max-width: 640px) {
+  main input, main select, main textarea { min-height: 44px; font-size: 16px; }
+  .tp-table th, .tp-table td { padding: 0.65rem 0.6rem; }
+}
+.tp-hero-light{background:linear-gradient(100deg,#FFFFFF 30%,#EAF4F1 72%,#DDEEE8);border:1px solid var(--border);box-shadow:0 8px 28px rgba(16,43,63,.08)}
+.tp-hero-light:before{background:radial-gradient(420px 220px at 92% 0%,rgba(8,127,101,.16),transparent 65%)}
+.tp-hero-light .tp-chip{background:#fff;color:#334155;border:1px solid var(--border)}
+.tp-quick{display:grid;place-items:center;gap:.35rem;border:1px solid var(--border);border-radius:12px;background:#F8FAFC;padding:.9rem .4rem;color:#102B3F;transition:.2s}
+.tp-quick:hover{border-color:#087F65;background:#ECFDF5;transform:translateY(-2px)}
+.tp-quick span{font-size:20px;color:#087F65;line-height:1}
+.tp-ai{background:linear-gradient(160deg,#F5F3FF,#ECFDF5)}
