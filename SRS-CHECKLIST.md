@@ -57,7 +57,30 @@ WhatsApp Business API · automated payment gateway (Phase 2).
   headers, receipt extension from validated MIME, spreadsheet
   formula-injection guard. Live pentest still needs the Node deploy.
 
+## Tranche 3 built (2027-01-01, same day)
+- Google OAuth: Continue with Google on login/signup
+  (`signInWithOAuth`, safe `next` through `/auth/callback`); owner
+  enables the Google provider + Cloud OAuth client per
+  `supabase/AUTH-SETUP.md` — no code change then. Demo states plainly
+  that it activates with keys + provider.
+- Admin MFA prep: TOTP enrolment + step-up in Settings
+  (`lib/mfa.ts`, `MfaPanel`), AAL status; enforcement opt-in via
+  `REQUIRE_ADMIN_MFA=true` in middleware (`/admin`) and
+  `/api/admin/approve` once staff enrol.
+- Nonce-based CSP: per-request nonce in middleware,
+  `script-src 'self' 'nonce-…' 'strict-dynamic'` (no script
+  'unsafe-inline'), JSON-LD nonced via `x-nonce`; static preview keeps
+  other headers (CSP needs the Node server).
+- Organization picker: Personal vs firm workspace in Bid Room
+  (persisted, per-scope pipeline storage, `organization_id` on live
+  sync); live options from owned/member organizations.
+- Invite acceptance: 7-day token links from Team page (copy link,
+  hash-only storage), `/invite` acceptance page, server verification
+  (email match, expiry, seat limit) at `/api/invites/accept`; schema
+  invite columns (owner re-runs `schema.sql` once). Email delivery of
+  invites still waits for Resend — link sharing works now.
+
 ## Next possible without those
-Google OAuth enablement prep · admin MFA prep · nonce-based CSP ·
-shared Bid Room organization picker in Bid Room UI · invite acceptance
-flow (token link) once Resend/domain exist.
+Saved-search/Vault organization scoping via picker · organization
+tracking page · manual tender entry public form · agent kill switches
++ plan/price admin config · freshness/accuracy admin dashboard.

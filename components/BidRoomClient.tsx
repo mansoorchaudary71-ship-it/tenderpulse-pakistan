@@ -5,6 +5,7 @@ import {loadProfile,matchScore} from "@/lib/match";import {fmtPKR,tenders} from 
 import {CorrigendumBadge,MatchBadge,statusClass} from "@/components/Intelligence";
 import {GlideTabs,HoldToConfirm} from "@/components/Transitions";
 import {exportCsv,exportExcel,exportPrintPdf} from "@/lib/exports";
+import OrgPicker,{loadActiveOrganizationId} from "@/components/OrgPicker";
 
 // BuildingConnected / PlanHub pattern: kanban + list bid pipeline with document
 // readiness checklists, team task assignments and vendor/subcontractor quote tracking.
@@ -24,12 +25,15 @@ const seed:Item[]=tenders.slice(0,4).map((t,i)=>({
 export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,user}=useAuth();const [profile,setProfile]=useState<any>({});const stageLabel=(s:string)=>tr(({"Interested":"stageInterested","Preparing Docs":"stagePreparing","CDR Ready":"stageCdrReady","Submitted":"stageSubmitted","Awarded/Closed":"stageAwarded"} as Record<string,DictKey>)[s]);
   const [items,setItems]=useState<Item[]>(seed);
   const [loaded,setLoaded]=useState(false);
-  useEffect(()=>{setProfile(loadProfile());try{const saved=JSON.parse(localStorage.getItem("tp-bidroom")||"null");
-    if(Array.isArray(saved)&&saved.length)setItems(saved.filter((x:any)=>tenders.some(t=>t.id===x.id)).map((x:any)=>({id:x.id,stage:x.stage||"Interested",note:x.note||"",docs:Array.from({length:docNames.length},(_,i)=>Boolean(x.docs?.[i])),tasks:x.tasks||[],quotes:x.quotes||[]})));}catch{}
-    setLoaded(true);},[]);
-  useEffect(()=>{if(!loaded)return;try{localStorage.setItem("tp-bidroom",JSON.stringify(items));}catch{}
-    if(!demo&&user){const sb=getSupabase();items.forEach(i=>{sb?.from("bid_pipeline").upsert({user_id:user.id,tender_id:i.id,stage:i.stage,note:i.note,docs:i.docs,tasks:i.tasks,quotes:i.quotes},{onConflict:"user_id,tender_id"}).then(()=>{});});}
-  },[items,loaded,demo,user]);
+  const [orgScope,setOrgScope]=useState("personal");
+  const scopeKey=(s:string)=>s==="personal"?"tp-bidroom":`tp-bidroom:${s}`;
+  useEffect(()=>{setProfile(loadProfile());setOrgScope(loadActiveOrganizationId());},[]);
+  useEffect(()=>{setLoaded(false);try{const saved=JSON.parse(localStorage.getItem(scopeKey(orgScope))||"null");
+    setItems(Array.isArray(saved)&&saved.length?saved.filter((x:any)=>tenders.some(t=>t.id===x.id)).map((x:any)=>({id:x.id,stage:x.stage||"Interested",note:x.note||"",docs:Array.from({length:docNames.length},(_,i)=>Boolean(x.docs?.[i])),tasks:x.tasks||[],quotes:x.quotes||[]})):seed);}catch{setItems(seed);}
+    setLoaded(true);},[orgScope]);
+  useEffect(()=>{if(!loaded)return;try{localStorage.setItem(scopeKey(orgScope),JSON.stringify(items));}catch{}
+    if(!demo&&user){const sb=getSupabase();items.forEach(i=>{sb?.from("bid_pipeline").upsert({user_id:user.id,tender_id:i.id,stage:i.stage,note:i.note,docs:i.docs,tasks:i.tasks,quotes:i.quotes,organization_id:/^[0-9a-f-]{36}$/.test(orgScope)?orgScope:null},{onConflict:"user_id,tender_id"}).then(()=>{});});}
+  },[items,loaded,demo,user,orgScope]);
   const [view,setView]=useState<"kanban"|"list">("kanban");
   const [open,setOpen]=useState<string|null>(seed[0]?.id??null);
   const patch=(id:string,fn:(i:Item)=>Item)=>setItems(items.map(x=>x.id===id?fn(x):x));
@@ -80,7 +84,7 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,u
   </article>};
   return <div>
     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <p className="text-sm text-muted">{tr("bidIntro")}</p>
+      <span className="grid gap-2"><p className="text-sm text-muted">{tr("bidIntro")}</p><OrgPicker value={orgScope} onChange={setOrgScope}/></span>
       <span className="flex gap-1.5">
         <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!items.length} onClick={()=>exportCsv("tenderpulse-bid-room",items.map(i=>{const x=tenderOf(i.id);return{ID:x.id,Title:x.title,Department:x.department,Stage:i.stage,"Docs ready %":readiness(i),"Estimated (PKR)":x.estimatedCost,Closing:x.closing,Tasks:i.tasks.map(k=>`${k.done?"[x]":"[ ]"} ${k.label} (${k.owner})`).join("; "),Quotes:i.quotes.map(q=>`${q.vendor}: ${q.amount||q.status}`).join("; "),Note:i.note};}))}>CSV</button>
         <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!items.length} onClick={()=>exportExcel("tenderpulse-bid-room","Bid Room",items.map(i=>{const x=tenderOf(i.id);return{ID:x.id,Title:x.title,Department:x.department,Stage:i.stage,"Docs ready %":readiness(i),"Estimated (PKR)":x.estimatedCost,Closing:x.closing,Note:i.note};}))}>Excel</button>

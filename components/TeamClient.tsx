@@ -5,7 +5,8 @@ import { useAuth } from "@/components/AuthProvider";
 import { getSupabase } from "@/lib/supabase/client";
 import {
   loadOrganization, storeOrganization, seatsUsed, seatsLeft, canInvite,
-  isValidEmail, type Organization, type OrgRole,
+  isValidEmail, newInviteToken, hashInviteToken, inviteLink, INVITE_TTL_DAYS,
+  type Organization, type OrgRole,
 } from "@/lib/organizations";
 import { seatLimitForPlan } from "@/lib/entitlements";
 
@@ -51,7 +52,9 @@ export default function TeamClient() {
     if (!isValidEmail(email)) { setMsg("Enter a valid email address to invite."); return; }
     if (org!.members.some((m) => m.email === email)) { setMsg("That email is already on the team."); return; }
     if (!canInvite(org!)) { setMsg(`All ${org!.seatLimit} seats on the ${org!.plan} plan are used. Upgrade for more seats.`); return; }
-    const next = { ...org!, members: [...org!.members, { email, role: inviteRole, status: "invited" as const, joinedAt: new Date().toISOString() }] };
+    const token = newInviteToken();
+    const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 864e5).toISOString();
+    const next = { ...org!, members: [...org!.members, { email, role: inviteRole, status: "invited" as const, joinedAt: new Date().toISOString(), inviteToken: token, inviteExpiresAt: expiresAt }] };
     save(next, demo
       ? `Invite recorded for ${email} in this browser. Email delivery activates once Resend is connected — no email has been sent yet.`
       : `Invite recorded for ${email}. Syncing…`);
@@ -61,7 +64,9 @@ export default function TeamClient() {
       const { data: existing } = await sb.from("organizations").select("id").eq("owner_id", user.id).maybeSingle();
       if (!existing) { setMsg("Save the organization name first, then invite."); return; }
       const { error } = await sb.from("organization_invites")
-        .insert({ organization_id: existing.id, email, role: inviteRole, invited_by: user.id });
+        .upsert({ organization_id: existing.id, email, role: inviteRole, invited_by: user.id,
+          token_hash: await hashInviteToken(token), expires_at: expiresAt, status: "pending" },
+          { onConflict: "organization_id,email" });
       setMsg(error
         ? `Invite kept in this browser; database sync failed: ${error.message}`
         : `Invite recorded for ${email}. Email delivery activates once Resend is connected.`);
@@ -123,7 +128,13 @@ export default function TeamClient() {
                     <span className={`badge ${m.status === "active" ? "bg-emerald-50 text-emerald2" : "bg-amber-50 text-amber2"}`}>{m.status}</span>
                   </td>
                   <td className="py-2.5 text-right">
-                    {m.role !== "owner" && <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => remove(m.email)}>Remove</button>}
+                    <span className="flex justify-end gap-1.5">
+                      {m.status === "invited" && m.inviteToken && (
+                        <button type="button" className="btn-ghost !py-1 text-xs"
+                          onClick={async () => { try { await navigator.clipboard.writeText(inviteLink(m.inviteToken!)); setMsg(`Invite link copied for ${m.email} — share it directly; it expires in ${INVITE_TTL_DAYS} days.`); } catch { setMsg(inviteLink(m.inviteToken!)); } }}>
+                          Copy invite link</button>)}
+                      {m.role !== "owner" && <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => remove(m.email)}>Remove</button>}
+                    </span>
                   </td>
                 </tr>
               ))}

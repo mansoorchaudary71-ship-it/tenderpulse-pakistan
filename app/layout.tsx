@@ -6,6 +6,7 @@ import AuthProvider from "@/components/AuthProvider";
 import Analytics from "@/components/Analytics";
 import { LanguageProvider } from "@/lib/i18n";
 import CookieConsent from "@/components/CookieConsent";
+import { headers } from "next/headers";
 import { FloatingAI } from "@/components/FloatingAI";
 
 // Base-path-safe asset URLs: preview lives under /tenderpulse-pakistan.
@@ -20,7 +21,8 @@ export const metadata: Metadata = {
   manifest: `${base}/manifest.webmanifest`,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = process.env.STATIC_EXPORT === "1" ? undefined : (await headers()).get("x-nonce") || undefined;
   const ld = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -37,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mona+Sans:ital,wdth,wght@0,75..125,400..800;1,75..125,400..800&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+        <script type="application/ld+json" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3 focus:font-bold">
           Skip to content
         </a>

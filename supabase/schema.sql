@@ -333,3 +333,16 @@ create or replace view public.tender_public as
     submission_method, is_sample, created_at, updated_at
   from public.tenders;
 grant select on public.tender_public to anon, authenticated;
+
+-- ===== SRS tranche 3 (2027-01-01): invite tokens / Google OAuth / MFA =====
+-- Invite acceptance: only the SHA-256 token hash is stored (7-day expiry).
+alter table organization_invites add column if not exists token_hash text;
+alter table organization_invites add column if not exists expires_at timestamptz;
+alter table organization_invites add column if not exists accepted_at timestamptz;
+alter table organization_invites add column if not exists accepted_by uuid references profiles(id);
+create unique index if not exists org_invites_token_idx
+  on organization_invites(token_hash) where token_hash is not null;
+create index if not exists org_invites_email_idx on organization_invites(lower(email),status);
+-- Google OAuth + TOTP MFA are Supabase Auth features (no tables needed):
+-- enable Google in Authentication > Providers and MFA in
+-- Authentication > Multi-Factor; see supabase/AUTH-SETUP.md.

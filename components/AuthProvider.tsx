@@ -9,6 +9,7 @@ type Ctx = {
   user: AuthUser | null; loading: boolean; demo: boolean;
   subscription: { plan: string; status: string; trial_ends_at?: string | null; current_period_end?: string | null } | null;
   signIn: (email: string, password: string) => Promise<string | null>;
+  signInWithGoogle: (next?: string) => Promise<string | null>;
   signUp: (email: string, password: string, company: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   accessToken: () => Promise<string | null>;
@@ -87,6 +88,16 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     await refreshSubscription();
     return null;
   };
+  const signInWithGoogle: Ctx["signInWithGoogle"] = async (next = "/dashboard") => {
+    if (isDemoMode) return "Google sign-in activates once Supabase keys are connected and the Google provider is enabled (see supabase/AUTH-SETUP.md). Email login works in this preview.";
+    const sb = getSupabase(); if (!sb) return "Supabase keys not configured.";
+    const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${authCallbackUrl(window.location.origin)}?next=${encodeURIComponent(safeNext)}` },
+    });
+    return error ? error.message : null;
+  };
   const signOut = async () => {
     if (isDemoMode) { localStorage.removeItem(DEMO_USER_KEY); setUser(null); return; }
     await getSupabase()?.auth.signOut(); setUser(null); setSubscription(null);
@@ -96,5 +107,5 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     const { data } = (await getSupabase()?.auth.getSession()) || { data: { session: null } };
     return data.session?.access_token || null;
   };
-  return <AuthCtx.Provider value={{ user, loading, demo: isDemoMode, subscription, signIn, signUp, signOut, accessToken, refreshSubscription }}>{children}</AuthCtx.Provider>;
+  return <AuthCtx.Provider value={{ user, loading, demo: isDemoMode, subscription, signIn, signInWithGoogle, signUp, signOut, accessToken, refreshSubscription }}>{children}</AuthCtx.Provider>;
 }
