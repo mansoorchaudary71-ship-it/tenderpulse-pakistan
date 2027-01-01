@@ -386,3 +386,48 @@ insert into plan_config(plan,name,monthly,annual_monthly,active) values
   ('pro','Pro Contractor',5999,4799,true),
   ('enterprise','Enterprise',14999,11999,true)
 on conflict (plan) do nothing;
+
+-- ===== SRS tranche 5 (2027-01-01): plan_config live / tracked alerts /
+-- duplicate merge / award results =====
+-- Notifications gain dedupe + kind + link for tracked-organization alerts.
+alter table notifications add column if not exists kind text;
+alter table notifications add column if not exists dedupe_key text;
+alter table notifications add column if not exists href text;
+create unique index if not exists notifications_dedupe_idx
+  on notifications(user_id,dedupe_key) where dedupe_key is not null;
+create index if not exists notifications_user_read_idx
+  on notifications(user_id,read,created_at desc);
+
+-- Moderation queue: merged duplicates stay for audit, never deleted.
+alter table moderation_queue drop constraint if exists moderation_queue_status_check;
+alter table moderation_queue add constraint moderation_queue_status_check
+  check(status in ('pending','approved','rejected','merged'));
+alter table moderation_queue add column if not exists merged_into_id uuid
+  references moderation_queue(id);
+alter table moderation_queue add column if not exists duplicate_group_id text;
+create index if not exists moderation_dup_idx on moderation_queue(duplicate_group_id);
+
+-- Award / result records: winner + amount only from a cited official
+-- notice; verified=false rows are admin-only until sourced.
+create table if not exists award_results(
+  id uuid primary key default gen_random_uuid(),
+  tender_id uuid references tenders(id),
+  tender_title text not null, department text,
+  status text check(status in ('Result awaited','Under evaluation','Awarded','Cancelled','Re-tendered'))
+    default 'Result awaited',
+  winner text, amount numeric, awarded_on date,
+  source_url text, note text, verified boolean default false,
+  entered_by uuid references profiles(id),
+  created_at timestamptz default now(), updated_at timestamptz default now());
+alter table award_results enable row level security;
+drop policy if exists "admin award results" on award_results;
+create policy "admin award results" on award_results for all
+  using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "read verified awards" on award_results;
+create policy "read verified awards" on award_results for select
+  using(verified = true and source_url is not null);
+create index if not exists award_results_dept_idx on award_results(department,status);
+create index if not exists award_results_tender_idx on award_results(tender_id);
+
+-- plan_config stays public-read (pricing page) + admin-write; seeded
+-- placeholders in tranche 4 remain until the owner confirms final pricing.

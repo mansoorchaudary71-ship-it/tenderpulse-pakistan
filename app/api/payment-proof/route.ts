@@ -20,6 +20,22 @@ export async function POST(req: Request) {
   const {svc,user} = await userFromRequest(req);
   if (!svc) return NextResponse.json({error:"Supabase service key not configured"},{status:503});
   if (!user) return NextResponse.json({error:"login required"},{status:401});
+  /* Amount must match Admin plan_config (SRS §6/§9) — a tampered client
+     amount is rejected. Placeholder defaults only if the table is absent. */
+  const cycle = String(form.get("billing_cycle") || "monthly");
+  const defaults: Record<string,{monthly:number;annual:number;active:boolean}> = {
+    starter:{monthly:2999,annual:2399,active:true},
+    pro:{monthly:5999,annual:4799,active:true},
+    enterprise:{monthly:14999,annual:11999,active:true},
+  };
+  let cfg = defaults[parsed.data.plan];
+  const { data: row } = await svc.from("plan_config")
+    .select("monthly,annual_monthly,active").eq("plan", parsed.data.plan).maybeSingle();
+  if (row) cfg = { monthly:Number(row.monthly), annual:Number(row.annual_monthly), active: row.active !== false };
+  if (!cfg || !cfg.active) return NextResponse.json({error:"plan is not active"},{status:400});
+  const expected = cycle === "annual" ? cfg.annual * 12 : cfg.monthly;
+  if (parsed.data.amount !== expected)
+    return NextResponse.json({error:`amount does not match the ${parsed.data.plan} ${cycle} price (PKR ${expected.toLocaleString("en-PK")})`},{status:400});
   let receiptPath: string|null = null;
   if (receipt instanceof File && receipt.size > 0) {
     const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" } as Record<string,string>)[receipt.type] || "bin";

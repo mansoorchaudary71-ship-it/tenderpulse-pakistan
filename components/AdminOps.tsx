@@ -12,7 +12,8 @@ import { tenders } from "@/lib/data";
    No source is enabled or scraped from here — registry is configuration only,
    verified URLs + publisher terms stay an owner decision. */
 type Source = { id: string; name: string; kind: string; url: string; enabled: boolean; note: string };
-type QueueItem = { id: string; title: string; department: string; province: string; closing: string; source: string; status: string; note: string };
+type QueueItem = { id: string; title: string; department: string; province: string; closing: string; source: string; status: string; note: string; mergedInto?: string };
+type Award = { id: string; tenderTitle: string; department: string; status: string; winner: string; amount: string; awardedOn: string; sourceUrl: string; note: string };
 type Coupon = { id: string; code: string; percentOff: number; active: boolean; note: string };
 type AgentControl = { agent: string; label: string; enabled: boolean; note: string };
 type PlanConfig = { plan: string; name: string; monthly: number; annualMonthly: number; active: boolean };
@@ -50,6 +51,10 @@ export default function AdminOps() {
   const [agents, setAgents] = useState<AgentControl[]>(seedAgents);
   const [plans, setPlans] = useState<PlanConfig[]>(seedPlans);
   const [agentLogs, setAgentLogs] = useState<AgentLog[]>([]);
+  const [mergeKeep, setMergeKeep] = useState("");
+  const [mergeDrop, setMergeDrop] = useState("");
+  const [awards, setAwards] = useState<Award[]>([]);
+  const [award, setAward] = useState({ tenderTitle: "", department: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
 
   useEffect(() => {
     setSources(demoGet<Source[]>("tp-admin-sources", seedSources));
@@ -57,6 +62,7 @@ export default function AdminOps() {
     setCoupons(demoGet<Coupon[]>("tp-admin-coupons", []));
     setAgents(demoGet<AgentControl[]>("tp-admin-agents", seedAgents));
     setPlans(demoGet<PlanConfig[]>("tp-admin-plans", seedPlans));
+    setAwards(demoGet<Award[]>("tp-admin-awards", []));
     if (!demo && user) {
       const sb = getSupabase(); if (!sb) return;
       sb.from("source_registry").select("id,name,kind,url,enabled,note").then(({ data }) => { if (data?.length) setSources(data as Source[]); });
@@ -74,6 +80,12 @@ export default function AdminOps() {
       sb.from("plan_config").select("plan,name,monthly,annual_monthly,active").then(({ data }) => {
         if (data?.length) setPlans(data.map((r: any) => ({ plan: r.plan, name: r.name, monthly: r.monthly, annualMonthly: r.annual_monthly, active: !!r.active })));
       });
+      sb.from("award_results").select("id,tender_title,department,status,winner,amount,awarded_on,source_url,note").order("created_at", { ascending: false })
+        .then(({ data }) => { if (data?.length) setAwards(data.map((r: any) => ({
+          id: r.id, tenderTitle: r.tender_title, department: r.department || "", status: r.status,
+          winner: r.winner || "", amount: r.amount ? String(r.amount) : "",
+          awardedOn: r.awarded_on || "", sourceUrl: r.source_url || "", note: r.note || "",
+        }))); });
       sb.from("agent_logs").select("agent,status,message,created_at").order("created_at", { ascending: false }).limit(8)
         .then(({ data }) => { if (data?.length) setAgentLogs(data as AgentLog[]); });
     }
@@ -151,6 +163,71 @@ export default function AdminOps() {
       : "Rejected and kept in the queue record.");
   }
 
+  /* Duplicate detection (SRS §3/§9): same normalized title tokens +
+     department similarity inside the queue. Suggestion only — an admin
+     merges explicitly; nothing is auto-deleted or auto-published. */
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2);
+  const similarity = (a: QueueItem, b: QueueItem) => {
+    const A = new Set(norm(a.title)), B = new Set(norm(b.title));
+    if (!A.size || !B.size) return 0;
+    const hit = [...A].filter((w) => B.has(w)).length;
+    let score = hit / Math.max(A.size, B.size);
+    if (a.department && a.department.toLowerCase() === b.department.toLowerCase()) score += 0.2;
+    if (a.closing && a.closing === b.closing) score += 0.1;
+    return Math.min(1, score);
+  };
+  const duplicatePairs = queue.flatMap((a, i) => queue.slice(i + 1)
+    .filter((b) => a.status !== "merged" && b.status !== "merged")
+    .map((b) => ({ a, b, score: similarity(a, b) }))
+    .filter((x) => x.score >= 0.6)).sort((x, y) => y.score - x.score);
+
+  async function mergeDuplicates() {
+    const keep = queue.find((q) => q.id === mergeKeep);
+    const drop = queue.find((q) => q.id === mergeDrop);
+    if (!keep || !drop || keep.id === drop.id) { setMsg("Choose two different queue items to merge."); return; }
+    const merged: QueueItem = {
+      ...keep,
+      closing: keep.closing || drop.closing,
+      source: keep.source || drop.source,
+      note: [keep.note, drop.note ? `Merged duplicate (${drop.source || "queue"}): ${drop.note}` : `Merged duplicate from ${drop.source || "queue"}.`]
+        .filter(Boolean).join(" · "),
+    };
+    saveQueue(queue.map((q) => q.id === keep.id ? merged
+      : q.id === drop.id ? { ...q, status: "merged", mergedInto: keep.id } : q));
+    setMergeKeep(""); setMergeDrop("");
+    if (!demo && user) {
+      const sb = getSupabase()!;
+      const r1 = await sb.from("moderation_queue").update({ note: merged.note, closing_at: merged.closing || null }).eq("id", keep.id);
+      const r2 = await sb.from("moderation_queue").update({
+        status: "merged", merged_into_id: /^[0-9a-f-]{36}$/i.test(keep.id) ? keep.id : null,
+        reviewed_by: user.id, reviewed_at: new Date().toISOString(),
+      }).eq("id", drop.id);
+      setMsg(r1.error || r2.error
+        ? `Merged in this browser; database sync failed: ${(r1.error || r2.error)?.message}`
+        : "Duplicates merged. The kept record stays in review — publishing still needs source verification.");
+    } else setMsg("Duplicates merged in this browser. The kept record stays in review — nothing was auto-published.");
+  }
+
+  /* Award / result entry (SRS §7): recorded only from an official notice
+     the admin cites. Winner/amount stay blank until verified — never
+     invented, and unverified rows are labelled as such. */
+  async function addAward(e: React.FormEvent) {
+    e.preventDefault();
+    const row: Award = { id: `aw-${Date.now()}`, ...award };
+    const next = [row, ...awards];
+    setAwards(next); demoSet("tp-admin-awards", next);
+    setAward({ tenderTitle: "", department: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
+    if (!demo && user) {
+      const { error } = await getSupabase()!.from("award_results").insert({
+        tender_title: row.tenderTitle, department: row.department || null, status: row.status,
+        winner: row.winner || null, amount: row.amount ? Number(row.amount) : null,
+        awarded_on: row.awardedOn || null, source_url: row.sourceUrl || null,
+        note: row.note || null, verified: Boolean(row.sourceUrl), entered_by: user.id,
+      });
+      setMsg(error ? `Award saved in this browser; database insert failed: ${error.message}` : "Award / result recorded.");
+    } else setMsg("Award / result recorded in this browser. It is shown as verified only with an official source link.");
+  }
+
   async function addCoupon(e: React.FormEvent) {
     e.preventDefault();
     const code = coupon.code.trim().toUpperCase();
@@ -219,6 +296,74 @@ export default function AdminOps() {
                 <button type="button" className="btn !py-1 text-xs" onClick={() => decide(q, "approved")}>Approve</button>
                 <button type="button" className="btn-ghost !py-1 text-xs !text-crimson" onClick={() => decide(q, "rejected")}>Reject</button>
               </>}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="font-bold">Duplicate merge</h2>
+        <p className="mt-1 text-sm text-muted">Likely duplicates in the queue are suggested by title, department and closing date. Merging keeps one record in review and marks the other merged — nothing is deleted or auto-published.</p>
+        {duplicatePairs.length > 0 && (
+          <ul className="mt-3 space-y-1 text-sm">
+            {duplicatePairs.slice(0, 6).map(({ a, b, score }) => (
+              <li key={a.id + b.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3">
+                <span className="badge bg-amber-50 text-amber-700">{Math.round(score * 100)}% similar</span>
+                <span className="min-w-0 flex-1"><b>{a.title}</b> <span className="text-muted">vs</span> <b>{b.title}</b>
+                  <span className="block text-xs text-muted">{a.department} · {a.source} / {b.department} · {b.source}</span></span>
+                <button type="button" className="btn-ghost !py-1 text-xs"
+                  onClick={() => { setMergeKeep(a.id); setMergeDrop(b.id); }}>Select pair</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <select aria-label="Keep this record" value={mergeKeep} onChange={(e) => setMergeKeep(e.target.value)}>
+            <option value="">Keep this record…</option>
+            {queue.filter((q) => q.status !== "merged").map((q) => <option key={q.id} value={q.id}>{q.title} ({q.source})</option>)}
+          </select>
+          <select aria-label="Merge this duplicate into it" value={mergeDrop} onChange={(e) => setMergeDrop(e.target.value)}>
+            <option value="">Merge this duplicate…</option>
+            {queue.filter((q) => q.status !== "merged").map((q) => <option key={q.id} value={q.id}>{q.title} ({q.source})</option>)}
+          </select>
+          <button type="button" className="btn" onClick={mergeDuplicates}>Merge duplicates</button>
+        </div>
+        {queue.some((q) => q.status === "merged") && (
+          <p className="mt-2 text-xs text-muted"><span className="mono">{queue.filter((q) => q.status === "merged").length}</span> merged record(s) kept for audit.</p>
+        )}
+      </section>
+
+      <section className="card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold">Award / result entry</h2>
+          {awards.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
+            onClick={() => exportCsv("tenderpulse-award-results", awards.map((a) => ({
+              Tender: a.tenderTitle, Department: a.department, Status: a.status, Winner: a.winner,
+              Amount: a.amount, AwardedOn: a.awardedOn, Source: a.sourceUrl, Note: a.note,
+            })))}>Export CSV</button>}
+        </div>
+        <p className="mt-1 text-sm text-muted">Record an award only from the official notice. Leave winner/amount blank until verified; a source link marks the row verified.</p>
+        <form onSubmit={addAward} className="mt-3 grid gap-2 sm:grid-cols-2">
+          <input aria-label="Award tender title" required placeholder="Tender title" value={award.tenderTitle} onChange={(e) => setAward({ ...award, tenderTitle: e.target.value })} />
+          <input aria-label="Award department" placeholder="Department" value={award.department} onChange={(e) => setAward({ ...award, department: e.target.value })} />
+          <select aria-label="Award status" value={award.status} onChange={(e) => setAward({ ...award, status: e.target.value })}>
+            {["Result awaited", "Under evaluation", "Awarded", "Cancelled", "Re-tendered"].map((x) => <option key={x}>{x}</option>)}
+          </select>
+          <input aria-label="Winner (only if verified)" placeholder="Winner — only if verified" value={award.winner} onChange={(e) => setAward({ ...award, winner: e.target.value })} />
+          <input aria-label="Award amount PKR" type="number" min={0} placeholder="Award amount PKR (verified only)" value={award.amount} onChange={(e) => setAward({ ...award, amount: e.target.value })} />
+          <input aria-label="Award date" type="date" value={award.awardedOn} onChange={(e) => setAward({ ...award, awardedOn: e.target.value })} />
+          <input aria-label="Official source URL" type="url" placeholder="Official source URL (marks verified)" value={award.sourceUrl} onChange={(e) => setAward({ ...award, sourceUrl: e.target.value })} />
+          <input aria-label="Award note" placeholder="Note" value={award.note} onChange={(e) => setAward({ ...award, note: e.target.value })} />
+          <button className="btn sm:col-span-2">Record award / result</button>
+        </form>
+        <div className="mt-3 space-y-2">
+          {!awards.length && <p className="text-sm text-muted">No award results recorded yet. Historical patterns appear only from verified entries.</p>}
+          {awards.map((a) => (
+            <article key={a.id} className="rounded-xl border border-line p-3">
+              <b className="text-sm">{a.tenderTitle}</b>
+              <span className="badge ml-2 bg-slate-100 text-muted">{a.status}</span>
+              <span className={`badge ml-1 ${a.sourceUrl ? "bg-emerald-50 text-emerald2" : "bg-amber-50 text-amber-700"}`}>{a.sourceUrl ? "Source cited" : "Unverified"}</span>
+              <p className="text-xs text-muted">{a.department}{a.winner ? ` · Winner: ${a.winner}` : ""}{a.amount ? ` · PKR ${Number(a.amount).toLocaleString("en-PK")}` : ""}{a.awardedOn ? ` · ${a.awardedOn}` : ""}{a.note ? ` · ${a.note}` : ""}</p>
             </article>
           ))}
         </div>

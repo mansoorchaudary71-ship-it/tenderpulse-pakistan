@@ -1,10 +1,11 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { apiPath } from "@/lib/match";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { track } from "@/lib/analytics";
+import { loadPlanConfig } from "@/lib/plans";
 import { GlideTabs, Magnetic, ProgressButton, VelocityTilt } from "@/components/Transitions";
 
 /*
@@ -12,12 +13,19 @@ import { GlideTabs, Magnetic, ProgressButton, VelocityTilt } from "@/components/
   Rates are LAUNCH PLACEHOLDERS per plan — the owner confirms final
   pricing before any real charging. No payment account number is invented.
 */
-const plans = [
-  { id: "starter", name: "Starter", monthly: 2999, annual: 2399, pop: false, features: ["1 province", "Daily email digest", "CDR calculator"] },
-  { id: "pro", name: "Pro Contractor", monthly: 5999, annual: 4799, pop: true, features: ["All provinces + newspapers", "WhatsApp alerts", "Bid Room + BOQ tools", "Corrigendum tracking"] },
-  { id: "enterprise", name: "Enterprise", monthly: 14999, annual: 11999, pop: false, features: ["Whole firm team included", "Priority alerts", "Admin support", "Department intelligence"] },
-] as const;
-type Plan = (typeof plans)[number];
+/* Feature lists are product copy; prices/names/active come live from
+   Admin `plan_config` (lib/plans.ts), placeholders only as fallback. */
+const planFeatures: Record<string, { pop: boolean; features: string[] }> = {
+  starter: { pop: false, features: ["1 province", "Daily email digest", "CDR calculator"] },
+  pro: { pop: true, features: ["All provinces + newspapers", "WhatsApp alerts", "Bid Room + BOQ tools", "Corrigendum tracking"] },
+  enterprise: { pop: false, features: ["Whole firm team included", "Priority alerts", "Admin support", "Department intelligence"] },
+};
+type Plan = { id: string; name: string; monthly: number; annual: number; pop: boolean; features: string[] };
+const placeholderPlans: Plan[] = [
+  { id: "starter", name: "Starter", monthly: 2999, annual: 2399, ...planFeatures.starter },
+  { id: "pro", name: "Pro Contractor", monthly: 5999, annual: 4799, ...planFeatures.pro },
+  { id: "enterprise", name: "Enterprise", monthly: 14999, annual: 11999, ...planFeatures.enterprise },
+];
 type Cycle = "monthly" | "annual";
 
 const payDetails: Record<string, string> = {
@@ -31,7 +39,20 @@ const pkr = (n: number) => `PKR ${n.toLocaleString("en-PK")}`;
 export default function PricingClient() {
   const router = useRouter();
   const { user, demo, subscription, accessToken, refreshSubscription } = useAuth();
-  const [plan, setPlan] = useState<Plan>(plans[1]);
+  const [plans, setPlans] = useState<Plan[]>(placeholderPlans);
+  const [planSource, setPlanSource] = useState<"live" | "browser" | "placeholder">("placeholder");
+  const [plan, setPlan] = useState<Plan>(placeholderPlans[1]);
+  useEffect(() => {
+    loadPlanConfig().then(({ plans: rows, source }) => {
+      const active = rows.filter((r) => r.active).map((r) => ({
+        id: r.plan, name: r.name, monthly: r.monthly, annual: r.annualMonthly,
+        ...(planFeatures[r.plan] || { pop: false, features: [] }),
+      }));
+      if (!active.length) return;
+      setPlans(active); setPlanSource(source);
+      setPlan((cur) => active.find((x) => x.id === cur.id) || active.find((x) => x.pop) || active[0]);
+    }).catch(() => { /* placeholders stay */ });
+  }, []);
   const [cycle, setCycle] = useState<Cycle>("monthly");
   const [payOpen, setPayOpen] = useState(false);
   const [method, setMethod] = useState("raast");
@@ -125,7 +146,7 @@ export default function PricingClient() {
               </p>
             </div>
             <span className="w-full rounded-2xl border border-amber-200 bg-[#FFF4E5] px-3 py-2 text-[11px] font-bold leading-snug text-[#B45309] sm:w-auto sm:rounded-full sm:py-1">
-              Launch placeholder — final pricing to be confirmed by the owner
+              {planSource === "live" ? "Prices from live plan configuration" : "Launch placeholder — final pricing to be confirmed by the owner"}
             </span>
           </div>
 
@@ -135,7 +156,7 @@ export default function PricingClient() {
               label="Choose plan"
               dark
               value={plan.id}
-              onChange={(id) => setPlan(plans.find((x) => x.id === id) || plans[1])}
+              onChange={(id) => setPlan(plans.find((x) => x.id === id) || plans[0])}
               options={plans.map((p) => ({
                 value: p.id,
                 label: <span className="flex min-w-0 flex-col items-center gap-0.5 sm:flex-row sm:gap-2"><span>{p.name}</span>{p.pop && <span className="rounded-full bg-[#087F65] px-1.5 py-px text-[9px] font-bold leading-tight text-white sm:px-2 sm:py-0.5 sm:text-[10px]">Most Popular</span>}</span>,

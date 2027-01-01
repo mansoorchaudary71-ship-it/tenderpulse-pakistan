@@ -105,7 +105,29 @@ WhatsApp Business API · automated payment gateway (Phase 2).
   from `agent_logs` or "no live runs recorded yet"). Nothing invented.
 - Schema: owner re-runs `supabase/schema.sql` once for tranche-4 tables.
 
+## Tranche 5 built (2027-01-01, same day)
+- Pricing reads `plan_config` live (`lib/plans.ts`): public-read table on
+  the Node deploy, admin browser store in preview, placeholders only as
+  fallback; inactive plans hidden. Checkout amount is verified
+  server-side against `plan_config` in `/api/payment-proof` (tampered
+  amounts rejected).
+- Tracked-organization alerts into in-app notifications
+  (`lib/notifications.ts`): new-tender + corrigendum alerts from the
+  current tender set, deduped by stable key (browser store in demo,
+  `notifications.dedupe_key` unique live). Email/WhatsApp delivery still
+  waits for Resend/WhatsApp — nothing claimed sent.
+- Duplicate merge tool (Admin moderation): similarity suggestions
+  (title/department/closing), explicit merge keeps one record in review,
+  marks the other `merged` for audit; never auto-deletes/publishes.
+- Award/result entry (Admin): status/winner/amount/date/source; winner
+  and amount only from a cited official notice, unverified rows labelled;
+  `award_results` table (admin write, verified+source public read), CSV.
+- SRS v1.3 (`SRS-v1.3.md`): current design + feature checklist + pathway
+  locked as the ultimate document; supersedes v1.2 where different.
+- Schema: owner re-runs `supabase/schema.sql` once for tranche-5 columns/
+  tables (notifications dedupe, moderation merged, award_results).
+
 ## Next possible without those
-Pricing page reading plan_config live · tracked-org alerts into in-app
-notifications · duplicate merge tool in moderation · award-result entry
-form · SRS v1.3 document locking current design + this checklist.
+Award results surfaced on dashboard/tender drawer · duplicate detection
+against live tenders (not only queue) · saved-search alert generation ·
+quiet-hours/frequency controls · takedown workflow.

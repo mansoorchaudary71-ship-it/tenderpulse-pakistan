@@ -9,6 +9,7 @@ import { DemoBanner, EmptyState, LoadingState } from "@/components/States";
 import { track } from "@/lib/analytics";
 import { brand } from "@/config/brand";
 import { HoldToConfirm } from "@/components/Transitions";
+import { syncTrackedAlerts } from "@/lib/notifications";
 
 const PEC = ["C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"];
 const CODES = ["CE01", "CE02", "CE09", "CE10", "EE04", "ME06"];
@@ -187,9 +188,11 @@ export function InvoicesClient() {
 /* ---------------- Notifications ---------------- */
 type Notif = { id: string; title: string; body: string; read: boolean; created_at?: string };
 export function NotificationsClient() {
-  const { demo } = useAuth();
+  const { demo, user } = useAuth();
   const [rows, setRows] = useState<Notif[] | null>(null);
   useEffect(() => {
+    /* Tracked-organization alerts land here first (deduped). */
+    syncTrackedAlerts({ demo, userId: user?.id }).catch(() => {}).finally(() => {
     if (demo) {
       setRows(demoGet<Notif[]>("tp-notifications", [
         { id: "demo-1", title: "Closing soon", body: "Deadline is near — see details on the dashboard.", read: false },
@@ -198,7 +201,8 @@ export function NotificationsClient() {
     }
     getSupabase()?.from("notifications").select("id,title,body,read,created_at").order("created_at", { ascending: false }).limit(50)
       .then(({ data }) => setRows(data || []));
-  }, [demo]);
+    });
+  }, [demo, user]);
   function markAll() {
     const next = (rows || []).map(r => ({ ...r, read: true })); setRows(next);
     if (demo) demoSet("tp-notifications", next);
@@ -206,7 +210,7 @@ export function NotificationsClient() {
   }
   if (!rows) return <LoadingState />;
   if (!rows.length) return <EmptyState title="No notifications yet" text="Closing-soon, corrigendum and payment alerts will appear here." href="/dashboard/alerts" cta="Alert preferences" />;
-  return <div>{demo && <DemoBanner text="Live alerts will appear here once ingestion is connected." />}
+  return <div>{demo && <DemoBanner text="Tracked-organization alerts appear here from the current tender set. Live ingestion alerts join once sources are connected." />}
     <button className="btn-ghost mb-3" onClick={markAll}>Mark all as read</button>
     <div className="space-y-2">{rows.map(r =>
       <article key={r.id} className={`card p-4 ${r.read ? "opacity-70" : "border-l-4 !border-l-emerald2"}`}>
