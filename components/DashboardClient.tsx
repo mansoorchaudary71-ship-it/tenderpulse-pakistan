@@ -7,7 +7,7 @@ import { CorrigendumBadge, DepartmentAnalytics, MatchBadge, RankedBarList, Regio
 import { AwardResultsPanel, AwardForTender, DepartmentAwards } from "@/components/AwardSurface";
 import { loadAwards, awardForTender, type AwardResult } from "@/lib/awards";
 import { syncAllAlerts } from "@/lib/notifications";
-import { matchesSavedSearch } from "@/lib/saved-searches";
+import { matchesSavedSearch, duplicateGroupOf } from "@/lib/saved-searches";
 import heroImg from "@/public/hero-pakistan.svg";
 import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
 import { GlideTabs, VelocityTilt } from "@/components/Transitions";
@@ -306,7 +306,7 @@ function DeadlineBar({ closing, now, tr }: { closing: string; now: number; tr: (
   );
 }
 
-type SheetKey = "all" | "category" | "department" | "province" | "district" | "amount" | "closing" | "pec" | "source" | "status";
+type SheetKey = "all" | "category" | "department" | "province" | "district" | "amount" | "closing" | "pec" | "source" | "status" | "duplicates";
 
 export default function DashboardClient() {
   const { t: tr } = useLanguage();
@@ -327,6 +327,8 @@ export default function DashboardClient() {
   const [codesSel, setCodesSel] = useState<string[]>([]);
   const [statusSel, setStatusSel] = useState<string[]>([]);
   const [corrigendumOnly, setCorrigendumOnly] = useState(false);
+  const [dupGroupSel, setDupGroupSel] = useState("");
+  const [dupGroupsTick, setDupGroupsTick] = useState(0);
   const [sortBy, setSortBy] = useState<"closing" | "amount" | "match" | "newest">("closing");
   const [sheet, setSheet] = useState<SheetKey | null>(null);
   const [deptQuery, setDeptQuery] = useState("");
@@ -362,6 +364,7 @@ export default function DashboardClient() {
       const saved = JSON.parse(localStorage.getItem("tp-bidroom") || "[]");
       setBidCount(Array.isArray(saved) ? saved.length : 0);
     } catch { /* storage unavailable */ }
+    setDupGroupsTick(1);
     const scope = loadActiveOrganizationId(); setOrgScope(scope); setSavedSearches(loadSavedSearches(scope));
     if (window.location.hash === "#all-tenders") setTenderTab("all");
     const onHash = () => { if (window.location.hash === "#all-tenders") setTenderTab("all"); };
@@ -387,12 +390,15 @@ export default function DashboardClient() {
   const departments = useMemo(() => Array.from(new Set(tenders.map((t) => t.department))).sort(), []);
   const workCategories = useMemo(() => Array.from(new Set(tenders.map((t) => t.category))).sort(), []);
   const sourceOptions = useMemo(() => Array.from(new Set(tenders.map((t) => t.source))).sort(), []);
+  const duplicateGroups = useMemo(() => Array.from(new Set(tenders.map((t) => duplicateGroupOf(t)).filter(Boolean))).sort(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [dupGroupsTick]);
   const amountCapM = Math.max(100, Math.ceil(Math.max(...tenders.map((t) => t.estimatedCost)) / 1e7) * 10);
   const toggleIn = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const countOf = (fn: (t: Tender) => boolean) => tenders.filter(fn).length;
-  const clearAllFilters = () => { setQuery(""); setSourcesSel([]); setProvincesSel([]); setDistrictsSel([]); setDeptSel([]); setCatSel([]); setPecSel([]); setCodesSel([]); setStatusSel([]); setCorrigendumOnly(false); setMinBudget(0); setMaxBudget(0); setMinMatch(0); setDatePreset("any"); setDateYear("All"); setDateMonth("All"); setDateFrom(""); setDateTo(""); setCalOpen(false); setDeptQuery(""); setDistrictQuery(""); };
+  const clearAllFilters = () => { setQuery(""); setSourcesSel([]); setProvincesSel([]); setDistrictsSel([]); setDeptSel([]); setCatSel([]); setPecSel([]); setCodesSel([]); setStatusSel([]); setCorrigendumOnly(false); setDupGroupSel(""); setMinBudget(0); setMaxBudget(0); setMinMatch(0); setDatePreset("any"); setDateYear("All"); setDateMonth("All"); setDateFrom(""); setDateTo(""); setCalOpen(false); setDeptQuery(""); setDistrictQuery(""); };
   const years = useMemo(() => ["All", ...Array.from(new Set(tenders.map((t) => String(new Date(t.closing).getFullYear())))).sort()], []);
-  useEffect(() => { setPage(1); }, [query, sourcesSel, provincesSel, districtsSel, deptSel, catSel, pecSel, codesSel, statusSel, corrigendumOnly, sortBy, minBudget, maxBudget, minMatch, datePreset, dateYear, dateMonth, dateFrom, dateTo, tenderTab, pageSize]);
+  useEffect(() => { setPage(1); }, [query, sourcesSel, provincesSel, districtsSel, deptSel, catSel, pecSel, codesSel, statusSel, corrigendumOnly, dupGroupSel, sortBy, minBudget, maxBudget, minMatch, datePreset, dateYear, dateMonth, dateFrom, dateTo, tenderTab, pageSize]);
 
   const list = scored.filter(({ t, score }) => {
     if (sourcesSel.length && !sourcesSel.includes(t.source)) return false;
@@ -403,6 +409,7 @@ export default function DashboardClient() {
     if (pecSel.length && !pecSel.includes(t.pecCategory)) return false;
     if (codesSel.length && !t.pecCodes.some((c) => codesSel.includes(c))) return false;
     if (corrigendumOnly && !t.corrigendums.length) return false;
+    if (dupGroupSel) { const g = duplicateGroupOf(t); if (dupGroupSel === "__any__" ? !g : g !== dupGroupSel) return false; }
     if (minBudget > 0 && t.estimatedCost < minBudget) return false;
     if (maxBudget > 0 && t.estimatedCost > maxBudget) return false;
     if (score < minMatch) return false;
@@ -454,6 +461,7 @@ export default function DashboardClient() {
     ...(dateFrom || dateTo ? [[`${dateFrom || "…"} — ${dateTo || "…"}`, () => { setDateFrom(""); setDateTo(""); }]] as [string, () => void][] : []),
     ...statusSel.map((v) => [v, () => toggleIn(statusSel, setStatusSel, v)] as [string, () => void]),
     ...(corrigendumOnly ? [[tr("corrigendumOnly"), () => setCorrigendumOnly(false)]] as [string, () => void][] : []),
+    ...(dupGroupSel ? [[dupGroupSel === "__any__" ? tr("inDuplicateGroup") : `${tr("duplicateGroupWord")} ${dupGroupSel}`, () => setDupGroupSel("")]] as [string, () => void][] : []),
     ...(minMatch > 0 ? [[`AI ${minMatch}%+`, () => setMinMatch(0)]] as [string, () => void][] : []),
     ...(query ? [[`“${query}”`, () => setQuery("")]] as [string, () => void][] : []),
   ];
@@ -502,7 +510,7 @@ export default function DashboardClient() {
   const currentFilters = (): TenderFilters => ({
     query, sources: sourcesSel, provinces: provincesSel, districts: districtsSel,
     departments: deptSel, categories: catSel, pec: pecSel, codes: codesSel,
-    statuses: statusSel, corrigendumOnly, minBudget, maxBudget, minMatch,
+    statuses: statusSel, corrigendumOnly, duplicateGroup: dupGroupSel, minBudget, maxBudget, minMatch,
     datePreset, dateYear, dateMonth, dateFrom, dateTo, sortBy,
   });
   function applySavedSearch(s: SavedSearch) {
@@ -510,7 +518,7 @@ export default function DashboardClient() {
     setQuery(f.query || ""); setSourcesSel(f.sources || []); setProvincesSel(f.provinces || []);
     setDistrictsSel(f.districts || []); setDeptSel(f.departments || []); setCatSel(f.categories || []);
     setPecSel(f.pec || []); setCodesSel(f.codes || []); setStatusSel(f.statuses || []);
-    setCorrigendumOnly(!!f.corrigendumOnly); setMinBudget(f.minBudget || 0); setMaxBudget(f.maxBudget || 0);
+    setCorrigendumOnly(!!f.corrigendumOnly); setDupGroupSel(f.duplicateGroup || ""); setMinBudget(f.minBudget || 0); setMaxBudget(f.maxBudget || 0);
     setMinMatch(f.minMatch || 0); setDatePreset(f.datePreset || "any"); setDateYear(f.dateYear || "All");
     setDateMonth(f.dateMonth || "All"); setDateFrom(f.dateFrom || ""); setDateTo(f.dateTo || "");
     if (["closing", "amount", "match", "newest"].includes(f.sortBy)) setSortBy(f.sortBy as typeof sortBy);
@@ -580,7 +588,7 @@ export default function DashboardClient() {
   const buyerRows = buyer ? tenders.filter((t) => t.department === buyer) : [];
   const selScore = sel ? matchScore(sel, profile) : null;
 
-  const sheetTitle = sheet === "all" ? tr("filtersWord") : sheet === "category" ? tr("workCategory") : sheet === "department" ? tr("department") : sheet === "province" ? tr("provinceWord") : sheet === "district" ? tr("district") : sheet === "amount" ? `${tr("amountWord")} (${tr("estimatedCostWord")})` : sheet === "closing" ? tr("dateFilter") : sheet === "pec" ? tr("pecCatCode") : sheet === "source" ? tr("sourceWord") : tr("statusWord");
+  const sheetTitle = sheet === "all" ? tr("filtersWord") : sheet === "category" ? tr("workCategory") : sheet === "department" ? tr("department") : sheet === "province" ? tr("provinceWord") : sheet === "district" ? tr("district") : sheet === "amount" ? `${tr("amountWord")} (${tr("estimatedCostWord")})` : sheet === "closing" ? tr("dateFilter") : sheet === "pec" ? tr("pecCatCode") : sheet === "source" ? tr("sourceWord") : sheet === "duplicates" ? tr("duplicateGroupWord") : tr("statusWord");
   const pillBtn = (key: SheetKey, label: string, active: number) => (
     <button key={key} type="button" aria-haspopup="dialog" aria-expanded={sheet === key} data-on={active > 0} className="tp-drib-pill" onClick={() => setSheet(key)}>
       {label}{active > 0 ? <span className="tp-drib-check" aria-label={`${active}`}>✓</span> : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="m6 9 6 6 6-6"/></svg>}
@@ -700,6 +708,7 @@ export default function DashboardClient() {
               {pillBtn("pec", "PEC", pecSel.length + codesSel.length)}
               {pillBtn("source", tr("sourceWord"), sourcesSel.length)}
               {pillBtn("status", tr("statusWord"), statusSel.length + (corrigendumOnly ? 1 : 0) + (minMatch >= 80 ? 1 : 0))}
+              {pillBtn("duplicates", tr("duplicateGroupWord"), dupGroupSel ? 1 : 0)}
             </div>
           </div>
           )}
@@ -799,6 +808,14 @@ export default function DashboardClient() {
                     <p className="tp-drib-subhead">{tr("code")}</p>
                     <div className="tp-drib-grid">{codes.map((c) => gridPill(c, codesSel.includes(c), () => toggleIn(codesSel, setCodesSel, c)))}</div>
                   </>}
+                  {sheet === "duplicates" && <>
+                    <div className="tp-drib-grid">
+                      {gridPill(tr("all"), !dupGroupSel, () => setDupGroupSel(""), tenders.length)}
+                      {gridPill(tr("inDuplicateGroup"), dupGroupSel === "__any__", () => setDupGroupSel(dupGroupSel === "__any__" ? "" : "__any__"), countOf((t) => !!duplicateGroupOf(t)))}
+                      {duplicateGroups.map((g) => gridPill(g, dupGroupSel === g, () => setDupGroupSel(dupGroupSel === g ? "" : g), countOf((t) => duplicateGroupOf(t) === g)))}
+                    </div>
+                    {!duplicateGroups.length && <p className="mt-3 text-[13px] text-[#6e6d7a]">{tr("noDuplicateGroup")}</p>}
+                  </>}
                   {sheet === "status" && <>
                     <div className="tp-drib-grid">{["New", "Closing Soon", "Extended", "Closed"].map((st) => gridPill(st, statusSel.includes(st), () => toggleIn(statusSel, setStatusSel, st), countOf((t) => (t.status === "Corrigendum Updated" ? "Extended" : t.status) === st)))}</div>
                     <div className="mt-4">
@@ -807,7 +824,7 @@ export default function DashboardClient() {
                     </div>
                   </>}
                   {sheet === "all" && <div className="tp-drib-allrows">
-                    {([["category", tr("workCategory"), catSel.join(", ")], ["department", tr("department"), deptSel.join(", ")], ["province", tr("provinceWord"), provincesSel.join(", ")], ["district", tr("district"), districtsSel.join(", ")], ["amount", tr("amountWord"), minBudget > 0 || maxBudget > 0 ? `${fmtM(minBudget)} – ${maxBudget > 0 ? fmtM(maxBudget) : "∞"}` : ""], ["closing", tr("dateFilter"), datePreset !== "any" ? datePreset : dateFrom || dateTo ? `${dateFrom || "…"} — ${dateTo || "…"}` : ""], ["pec", tr("pecCatCode"), [...pecSel, ...codesSel].join(", ")], ["source", tr("sourceWord"), sourcesSel.join(", ")], ["status", tr("statusWord"), statusSel.join(", ")]] as [SheetKey, string, string][]).map(([key, label, summary]) => (
+                    {([["category", tr("workCategory"), catSel.join(", ")], ["department", tr("department"), deptSel.join(", ")], ["province", tr("provinceWord"), provincesSel.join(", ")], ["district", tr("district"), districtsSel.join(", ")], ["amount", tr("amountWord"), minBudget > 0 || maxBudget > 0 ? `${fmtM(minBudget)} – ${maxBudget > 0 ? fmtM(maxBudget) : "∞"}` : ""], ["closing", tr("dateFilter"), datePreset !== "any" ? datePreset : dateFrom || dateTo ? `${dateFrom || "…"} — ${dateTo || "…"}` : ""], ["pec", tr("pecCatCode"), [...pecSel, ...codesSel].join(", ")], ["source", tr("sourceWord"), sourcesSel.join(", ")], ["status", tr("statusWord"), statusSel.join(", ")], ["duplicates", tr("duplicateGroupWord"), dupGroupSel === "__any__" ? tr("inDuplicateGroup") : dupGroupSel]] as [SheetKey, string, string][]).map(([key, label, summary]) => (
                       <button key={key} type="button" className="tp-drib-allrow" onClick={() => setSheet(key)}>
                         <span>{label}</span><span className="tp-drib-allsummary">{summary || tr("all")}</span><span aria-hidden className="tp-drib-chev">›</span>
                       </button>

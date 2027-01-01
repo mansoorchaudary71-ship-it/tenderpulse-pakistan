@@ -4,7 +4,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { getSupabase } from "@/lib/supabase/client";
 import { apiPath, PROFILE_KEY } from "@/lib/match";
 import { loadAlertPrefs, storeAlertPrefs, inQuietHours, type AlertPrefs } from "@/lib/alert-prefs";
-import { buildDigestPreview, digestTenderLine, type DigestPreview } from "@/lib/digest";
+import { buildDigestPreview, digestShareText, digestTenderLine, type DigestPreview } from "@/lib/digest";
 import { fmtPKR } from "@/lib/data";
 
 export default function AlertsClient() {
@@ -13,6 +13,18 @@ export default function AlertsClient() {
   const [saved, setSaved] = useState<any>(null);
   const [prefs, setPrefs] = useState<AlertPrefs | null>(null);
   const [digest, setDigest] = useState<DigestPreview | null>(null);
+  const [copyMsg, setCopyMsg] = useState("");
+  async function copyDigest() {
+    if (!digest) return;
+    try { await navigator.clipboard.writeText(digestShareText(digest)); setCopyMsg("Digest copied — paste it anywhere."); }
+    catch { setCopyMsg("Copy blocked by the browser — use Download .txt instead."); }
+  }
+  function downloadDigest() {
+    if (!digest) return;
+    const url = URL.createObjectURL(new Blob([digestShareText(digest)], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "tenderpulse-daily-digest.txt"; a.click();
+    URL.revokeObjectURL(url);
+  }
   useEffect(() => {
     try { setSaved(JSON.parse(localStorage.getItem(PROFILE_KEY) || "null")); } catch { /* noop */ }
     setPrefs(loadAlertPrefs());
@@ -116,7 +128,13 @@ export default function AlertsClient() {
       <section className="card p-5" aria-label="Daily digest preview">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold text-lg">Daily digest preview</h2>
-          <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={() => setDigest(buildDigestPreview())}>Refresh preview</button>
+          <span className="flex flex-wrap gap-1.5">
+            <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={() => setDigest(buildDigestPreview())}>Refresh preview</button>
+            <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={copyDigest}>Copy digest</button>
+            <a className="btn-ghost !py-1.5 text-xs" target="_blank" rel="noopener noreferrer"
+              href={`https://wa.me/?text=${encodeURIComponent(digestShareText(digest))}`}>Share on WhatsApp</a>
+            <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={downloadDigest}>Download .txt</button>
+          </span>
         </div>
         <p className="mt-1 text-sm text-muted">{digest.generatedFor}</p>
         <div className="mt-3 rounded-card border border-line bg-slate-50 p-4 text-sm space-y-3">
@@ -128,7 +146,8 @@ export default function AlertsClient() {
           <DigestList title={`Saved-search alerts (${digest.savedAlerts.length})`} lines={digest.savedAlerts.map((a) => `${a.title} — ${a.body}`)} empty="No new saved-search matches since the last baseline." />
           <DigestList title={`Corrigendums (${digest.corrigendums.length})`} lines={digest.corrigendums.map((t) => `${t.title} — ${t.corrigendums[t.corrigendums.length - 1].note}`)} empty="No corrigendums in the current set." />
         </div>
-        <p className="mt-2 text-xs text-muted">{digest.deliveryNote}</p>
+        {copyMsg && <p className="mt-2 text-xs font-semibold text-emerald2" role="status">{copyMsg}</p>}
+        <p className="mt-2 text-xs text-muted">{digest.deliveryNote} Copy/share is done by you — the site sends nothing.</p>
       </section>
     )}
     </div>

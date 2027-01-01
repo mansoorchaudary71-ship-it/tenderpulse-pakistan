@@ -180,7 +180,30 @@ WhatsApp Business API · automated payment gateway (Phase 2).
   `pec_category_limits` table (public read, admin write, no seeded
   values). Owner re-runs `supabase/schema.sql` once for tranche 7.
 
+## Tranche 8 built (2027-01-01, same day)
+- Award analytics CSV/Excel export (dashboard award panel): department
+  rows with recorded/verified/awarded, verified total/average and
+  repeat winners; money/winners source-verified only, note in file.
+- Digest copy/share (`digestShareText` in `lib/digest.ts`, Alerts):
+  Copy digest, Share on WhatsApp (user-initiated wa.me link) and
+  Download .txt — same content as the preview, site sends nothing.
+- Duplicate-group filter in All Tenders: new filter pill + sheet
+  (All / In a duplicate group / each assigned group with counts,
+  honest empty state), filter token, clear-all, saved-search field
+  `duplicateGroup` + alert matching via `duplicateGroupOf` (live
+  column or admin browser store). Latest tab stays filters-free.
+- Takedown admin SLA ageing report (`lib/takedown.ts`): business-day
+  ageing buckets (0–2 / 3–7 / over 7 / closed), ack + decision
+  overdue counts, oldest open, per-row age badge, ageing CSV export.
+  Targets labelled targets; Mon–Fri, holidays not modelled.
+- PEC codes verified entry UI (Admin → PEC codes, `lib/pec-codes.ts`):
+  code + official name/description + source URL + effective date,
+  add-code rows; Tools shows a name as verified only with name +
+  source, otherwise "verify PEC list". `pec_codes` table (public
+  read, admin write, no seeded names). Owner re-runs
+  `supabase/schema.sql` once for tranche 8.
+
 ## Next possible without those
-Award analytics CSV export · digest preview copy/share text ·
-duplicate-group filter in All Tenders · takedown admin SLA ageing
-report · PEC codes verified entry UI (same source-cited pattern).
+PEC codes CSV import/export · award analytics by winner ·
+digest scheduled-copy reminder · duplicate-group bulk assign ·
+takedown SLA breach in-app admin notification.

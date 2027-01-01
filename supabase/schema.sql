@@ -510,3 +510,20 @@ drop policy if exists "read pec limits" on pec_category_limits;
 create policy "read pec limits" on pec_category_limits for select using(true);
 create index if not exists takedown_lookup_idx
   on takedown_requests(reference, lower(requester_email));
+
+-- Tranche 8: PEC specialization codes (admin-entered from official PEC
+-- list with source; no code names are seeded/invented). Award analytics
+-- CSV, digest copy/share, duplicate-group filter and takedown SLA ageing
+-- are client-side over existing tables — no schema change needed.
+create table if not exists pec_codes(
+  code text primary key,
+  name text, description text,
+  source_url text, effective_from date, note text,
+  updated_by uuid references profiles(id),
+  created_at timestamptz default now(), updated_at timestamptz default now());
+alter table pec_codes enable row level security;
+drop policy if exists "admin pec codes" on pec_codes;
+create policy "admin pec codes" on pec_codes for all
+  using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "read pec codes" on pec_codes;
+create policy "read pec codes" on pec_codes for select using(true);

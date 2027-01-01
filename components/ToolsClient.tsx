@@ -4,6 +4,7 @@ import { useLanguage } from "@/lib/i18n";
 import { pecCodes, fmtPKR } from "@/lib/data";
 import { useAuth } from "@/components/AuthProvider";
 import { loadPecLimits, pecLimitVerified, type PecLimit } from "@/lib/pec-limits";
+import { loadPecCodes, pecCodeVerified, type PecCodeEntry } from "@/lib/pec-codes";
 import { exportCsv, exportExcel, exportPrintPdf, type ExportRow } from "@/lib/exports";
 
 const RANK: Record<string, number> = { "C-A": 8, "C-B": 7, "C-1": 6, "C-2": 5, "C-3": 4, "C-4": 3, "C-5": 2, "C-6": 1 };
@@ -15,7 +16,8 @@ export default function ToolsClient() {
   const { t } = useLanguage();
   const { demo } = useAuth();
   const [enteredLimits, setEnteredLimits] = useState<PecLimit[]>([]);
-  useEffect(() => { loadPecLimits(demo).then(setEnteredLimits); }, [demo]);
+  const [enteredCodes, setEnteredCodes] = useState<PecCodeEntry[]>([]);
+  useEffect(() => { loadPecLimits(demo).then(setEnteredLimits); loadPecCodes(demo).then(setEnteredCodes); }, [demo]);
   const [cost, setCost] = useState(50000000);
   const [myCat, setMyCat] = useState("C-5");
   const [tenderCat, setTenderCat] = useState("C-5");
@@ -57,7 +59,13 @@ export default function ToolsClient() {
     { Section: "Road", Item: "Asphalt volume", Quantity: +asphaltVol.toFixed(1), Unit: "m3", Note: `Thickness ${asphaltT} m` },
     { Section: "Road", Item: "Asphalt weight @2.4 t/m3", Quantity: +asphaltTons.toFixed(1), Unit: "ton", Note: "Rates not included — verify MRS/market" },
   ];
-  const codes = useMemo(() => pecCodes.filter((c) => (c.code + c.name).toLowerCase().includes(q.toLowerCase())), [q]);
+  const codes = useMemo(() => {
+    const entered = new Map(enteredCodes.map((e) => [e.code, e]));
+    const all = pecCodes.map((c) => ({ ...c, entry: entered.get(c.code) }));
+    for (const e of enteredCodes) if (!all.some((c) => c.code === e.code)) all.push({ code: e.code, name: "", entry: e });
+    return all.filter((c) => (c.code + c.name + (c.entry?.name || "") + (c.entry?.description || ""))
+      .toLowerCase().includes(q.toLowerCase()));
+  }, [q, enteredCodes]);
 
   return (
     <div className="grid lg:grid-cols-2 gap-4">
@@ -154,9 +162,18 @@ export default function ToolsClient() {
                   : "Verify current PEC financial limit — check PEC"}</td></tr>
             ))}</tbody></table></div>
           <div className="overflow-x-auto"><table><thead><tr><th>{t("code")}</th><th>{t("work")}</th></tr></thead>
-            <tbody>{codes.map((c) => <tr key={c.code}><td className="mono font-bold text-indigo2">{c.code}</td><td>{c.name}</td></tr>)}</tbody></table></div>
+            <tbody>{codes.map((c) => (
+              <tr key={c.code}><td className="mono font-bold text-indigo2">{c.code}</td>
+                <td>{c.entry && pecCodeVerified(c.entry)
+                  ? <>{c.entry.name} <span className="badge bg-emerald-50 text-emerald2">Verified</span>
+                      {c.entry.description && <span className="block text-xs text-muted">{c.entry.description}</span>}
+                      {" "}<a className="font-semibold text-[#087F65] underline" href={c.entry.sourceUrl} target="_blank" rel="noopener noreferrer">PEC source ↗</a>
+                      {c.entry.effectiveFrom && <span className="mono block text-xs text-muted">effective {c.entry.effectiveFrom}</span>}</>
+                  : (c.name || "Verify PEC list")}</td></tr>
+            ))}</tbody></table></div>
         </div>
         {!codes.length && <p className="text-sm text-muted mt-3">No code matched this search — try CE01, CE09 or EE04.</p>}
+        <p className="text-xs text-muted mt-2">Code names are not invented here; a name shows as verified only after an admin enters it from the official PEC list with its source.</p>
       </section>
     </div>
   );

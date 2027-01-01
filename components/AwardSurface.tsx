@@ -3,6 +3,7 @@ import Link from "next/link";
 import { awardTracking, fmtPKR, type Tender } from "@/lib/data";
 import { awardVerified, awardAnalytics, awardsForDepartment, type AwardResult } from "@/lib/awards";
 import { StatusBadge } from "@/components/Intelligence";
+import { exportCsv, exportExcel } from "@/lib/exports";
 
 /* Award results on the dashboard + tender drawer (SRS §7). Winner and
    amount render only with a cited official source; unverified rows are
@@ -59,6 +60,13 @@ export function AwardResultsPanel({ awards }: { awards: AwardResult[] }) {
   );
 }
 
+const analyticsRows = (stats: ReturnType<typeof awardAnalytics>) => stats.departments.map((d) => ({
+  Department: d.department, Recorded: d.recorded, Verified: d.verified, Awarded: d.awarded,
+  VerifiedTotalPkr: d.totalAwardedPkr || "", AverageAwardPkr: d.averageAwardPkr ?? "",
+  RepeatWinnersVerified: d.repeatWinners.map((w) => `${w.winner} (${w.wins})`).join("; "),
+  Note: "Money/winners count source-verified notices only",
+}));
+
 /** Department award history: verified money only, honest empty states. */
 export function AwardAnalytics({ awards }: { awards: AwardResult[] }) {
   const stats = awardAnalytics(awards);
@@ -66,6 +74,10 @@ export function AwardAnalytics({ awards }: { awards: AwardResult[] }) {
     <div className="mt-4 rounded-card border border-line bg-slate-50 p-4" aria-label="Award history by department">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold">Award history by department</h3>
+        <span className="flex gap-1.5">
+          <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => exportCsv("tenderpulse-award-analytics", analyticsRows(stats))}>Export CSV</button>
+          <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => exportExcel("tenderpulse-award-analytics", "Award analytics by department", analyticsRows(stats))}>Excel</button>
+        </span>
         <span className="text-xs text-muted">
           {stats.byStatus.map((s) => `${s.status}: ${s.count}`).join(" · ")}
           {stats.totalAwardedPkr > 0 && <> · verified awarded total <span className="mono font-bold">{fmtPKR(stats.totalAwardedPkr)}</span></>}

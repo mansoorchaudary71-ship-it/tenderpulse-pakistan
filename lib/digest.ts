@@ -41,3 +41,21 @@ export function buildDigestPreview(rows: Tender[] = tenders, now = new Date()): 
 }
 export const digestTenderLine = (t: Tender) =>
   `${t.title} · ${t.department} · ${t.district}, ${t.province} · ${fmtPKR(t.estimatedCost)} · closing ${t.closing.slice(0, 10)} · match ${t.matchScore}%`;
+
+/** Plain-text digest for copy / WhatsApp share / .txt download. Same
+    content as the preview; sharing is user-initiated, nothing is sent
+    by the site and delivery still waits for Resend/WhatsApp keys. */
+export function digestShareText(d: DigestPreview): string {
+  const section = (title: string, lines: string[], empty: string) =>
+    [`${title}:`, ...(lines.length ? lines.slice(0, 8).map((l) => `- ${l}`) : [`- ${empty}`])].join("\n");
+  return [
+    d.subject, d.generatedFor,
+    `${d.totalOpen} open tenders · ${fmtPKR(d.totalValue)} estimated value in the current set.`,
+    section(`Closing within 7 days (${d.closingSoon.length})`, d.closingSoon.map(digestTenderLine), "Nothing closes within 7 days in the current set."),
+    section("Top AI matches for your profile", d.topMatches.map(digestTenderLine), "No open tenders to match yet."),
+    section(`Tracked organizations (${d.trackedAlerts.length})`, d.trackedAlerts.map((a) => `${a.title} — ${a.body}`), "No tracked-organization alerts."),
+    section(`Saved-search alerts (${d.savedAlerts.length})`, d.savedAlerts.map((a) => `${a.title} — ${a.body}`), "No new saved-search matches."),
+    section(`Corrigendums (${d.corrigendums.length})`, d.corrigendums.map((t) => `${t.title} — ${t.corrigendums[t.corrigendums.length - 1].note}`), "No corrigendums in the current set."),
+    "Verify every tender from its official notice before bidding. — TenderPulse Pakistan",
+  ].join("\n\n");
+}

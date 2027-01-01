@@ -6,7 +6,8 @@ import { demoGet, demoSet } from "@/lib/demo-store";
 import { exportCsv } from "@/lib/exports";
 import { tenders, type Tender } from "@/lib/data";
 import { duplicateScore, liveDuplicatePairs, tenderCandidate } from "@/lib/duplicates";
-import { TAKEDOWN_KEY, type TakedownRequest, type TakedownStatus } from "@/lib/takedown";
+import { TAKEDOWN_KEY, takedownAgeingReport, type TakedownRequest, type TakedownStatus } from "@/lib/takedown";
+import { loadPecCodesLocal, storePecCodesLocal, pecCodeVerified, emptyPecCode, type PecCodeEntry } from "@/lib/pec-codes";
 import { loadPecLimitsLocal, storePecLimitsLocal, pecLimitVerified, type PecLimit } from "@/lib/pec-limits";
 
 /* Admin operations (SRS §9): source registry, moderation queue with manual
@@ -61,6 +62,7 @@ export default function AdminOps() {
   const [takedowns, setTakedowns] = useState<TakedownRequest[]>([]);
   const [dupGroups, setDupGroups] = useState<Record<string, string>>({});
   const [pecLimits, setPecLimits] = useState<PecLimit[]>([]);
+  const [pecCodeRows, setPecCodeRows] = useState<PecCodeEntry[]>([]);
 
   useEffect(() => {
     setSources(demoGet<Source[]>("tp-admin-sources", seedSources));
@@ -72,6 +74,7 @@ export default function AdminOps() {
     setTakedowns(demoGet<TakedownRequest[]>(TAKEDOWN_KEY, []));
     setDupGroups(demoGet<Record<string, string>>("tp-admin-dup-groups", {}));
     setPecLimits(loadPecLimitsLocal());
+    setPecCodeRows(loadPecCodesLocal());
     if (!demo && user) {
       const sb = getSupabase(); if (!sb) return;
       sb.from("source_registry").select("id,name,kind,url,enabled,note").then(({ data }) => { if (data?.length) setSources(data as Source[]); });
@@ -110,6 +113,15 @@ export default function AdminOps() {
           return r ? { category: e.category, limitPkr: r.limit_pkr != null ? Number(r.limit_pkr) : null,
             noLimit: !!r.no_limit, sourceUrl: r.source_url || "", effectiveFrom: r.effective_from || "", note: r.note || "" } : e;
         }));
+      });
+      sb.from("pec_codes").select("code,name,description,source_url,effective_from,note").order("code").then(({ data }) => {
+        if (data?.length) setPecCodeRows(loadPecCodesLocal().map((e) => {
+          const r: any = data.find((x: any) => x.code === e.code);
+          return r ? { code: e.code, name: r.name || "", description: r.description || "",
+            sourceUrl: r.source_url || "", effectiveFrom: r.effective_from || "", note: r.note || "" } : e;
+        }).concat(data.filter((r: any) => !loadPecCodesLocal().some((e) => e.code === r.code))
+          .map((r: any) => ({ code: r.code, name: r.name || "", description: r.description || "",
+            sourceUrl: r.source_url || "", effectiveFrom: r.effective_from || "", note: r.note || "" }))));
       });
       sb.from("agent_logs").select("agent,status,message,created_at").order("created_at", { ascending: false }).limit(8)
         .then(({ data }) => { if (data?.length) setAgentLogs(data as AgentLog[]); });
@@ -358,6 +370,24 @@ export default function AdminOps() {
     } else setMsg("PEC limits saved in this browser. Only rows with an official source link show a figure on Tools — the rest stay check PEC.");
   }
 
+  /* PEC codes verified entry: names come from the official PEC list the
+     admin cites — code never invents a specialization name. */
+  async function savePecCodes() {
+    const rows = pecCodeRows.filter((r) => r.code.trim())
+      .map((r) => ({ ...r, code: r.code.trim().toUpperCase() }));
+    setPecCodeRows(rows); storePecCodesLocal(rows);
+    if (!demo && user) {
+      const { error } = await getSupabase()!.from("pec_codes").upsert(
+        rows.map((r) => ({ code: r.code, name: r.name || null, description: r.description || null,
+          source_url: r.sourceUrl || null, effective_from: r.effectiveFrom || null,
+          note: r.note || null, updated_by: user.id, updated_at: new Date().toISOString() })),
+        { onConflict: "code" });
+      setMsg(error ? `PEC codes saved in this browser; database sync failed: ${error.message}`
+        : "PEC codes saved. Only rows with a name + official source link show as verified on Tools.");
+    } else setMsg("PEC codes saved in this browser. Only rows with a name + official source link show as verified on Tools — the rest stay verify PEC list.");
+  }
+  const ageing = takedownAgeingReport(takedowns);
+
   return (
     <div className="space-y-4">
       {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg}</p>}
@@ -528,6 +558,34 @@ export default function AdminOps() {
       </section>
 
       <section className="card p-5">
+        <h2 className="font-bold">PEC specialization codes (verified entry)</h2>
+        <p className="mt-1 text-sm text-muted">Enter each code name from the official PEC list with its source link and effective date. Rows without a name + source link stay “verify PEC list” on the Tools page — no code name is ever invented.</p>
+        <div className="mt-3 space-y-2">
+          {pecCodeRows.map((r, i) => (
+            <div key={i} className="grid gap-2 rounded-xl border border-line p-3 sm:grid-cols-[90px_1fr_1fr_150px]">
+              <input aria-label="PEC code" placeholder="CE01" className="mono font-bold uppercase" value={r.code}
+                onChange={(e) => setPecCodeRows(pecCodeRows.map((x, j) => j === i ? { ...x, code: e.target.value.toUpperCase() } : x))} />
+              <input aria-label={`${r.code || "PEC code"} official name`} placeholder="Official name (PEC list)" value={r.name}
+                onChange={(e) => setPecCodeRows(pecCodeRows.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
+              <input aria-label={`${r.code || "PEC code"} official source URL`} type="url" placeholder="Official PEC source URL" value={r.sourceUrl}
+                onChange={(e) => setPecCodeRows(pecCodeRows.map((x, j) => j === i ? { ...x, sourceUrl: e.target.value } : x))} />
+              <input aria-label={`${r.code || "PEC code"} effective from`} type="date" value={r.effectiveFrom}
+                onChange={(e) => setPecCodeRows(pecCodeRows.map((x, j) => j === i ? { ...x, effectiveFrom: e.target.value } : x))} />
+              <input aria-label={`${r.code || "PEC code"} description`} placeholder="Description / scope (optional, from source)" className="sm:col-span-4" value={r.description}
+                onChange={(e) => setPecCodeRows(pecCodeRows.map((x, j) => j === i ? { ...x, description: e.target.value } : x))} />
+              <span className={`badge sm:col-span-4 ${pecCodeVerified(r) ? "bg-emerald-50 text-emerald2" : "bg-amber-50 text-amber-700"}`}>
+                {pecCodeVerified(r) ? "Verified — name shows on Tools with source" : "Not verified — Tools shows verify PEC list"}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="btn-ghost" onClick={() => setPecCodeRows([...pecCodeRows, emptyPecCode()])}>Add code</button>
+          <button type="button" className="btn" onClick={savePecCodes}>Save PEC codes</button>
+        </div>
+      </section>
+
+      <section className="card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold">Award / result entry</h2>
           {awards.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
@@ -575,6 +633,30 @@ export default function AdminOps() {
             })))}>Export CSV</button>}
         </div>
         <p className="mt-1 text-sm text-muted">Public requests from <span className="mono">/takedown</span>. Review against the official notice; “actioned” records that you corrected/removed the listing through the publishing path — this queue never edits live tenders itself.</p>
+        <div className="mt-3 rounded-card border border-line bg-slate-50 p-4" aria-label="Takedown SLA ageing report">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-bold">SLA ageing report</h3>
+            {takedowns.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
+              onClick={() => exportCsv("tenderpulse-takedown-sla-ageing", takedowns.map((r, i) => ({
+                Reference: r.reference, Status: r.status, Reason: r.reason, TenderRef: r.tenderRef,
+                Created: r.createdAt, AgeBusinessDays: ageing.rows[i]?.ageBusinessDays ?? "",
+                Bucket: ageing.rows[i]?.bucket ?? "",
+                AckOverdue: ageing.rows[i]?.ackOverdue ? "yes" : "no",
+                DecisionOverdue: ageing.rows[i]?.decisionOverdue ? "yes" : "no",
+              })))}>Export ageing CSV</button>}
+          </div>
+          <p className="mt-1 text-xs text-muted">Targets: acknowledge within 2 business days, decision within 7 (targets, not guarantees; Mon–Fri, public holidays not modelled).</p>
+          <dl className="mt-3 grid gap-2 sm:grid-cols-3">
+            {[...ageing.buckets.map((b) => [b.bucket, b.count] as [string, number]),
+              ["Ack overdue", ageing.ackOverdue], ["Decision overdue", ageing.decisionOverdue],
+              ["Oldest open (business days)", ageing.oldestOpenBusinessDays]].map(([k, v]) => (
+              <div key={k} className="rounded-xl border border-line bg-white p-3">
+                <dt className="text-xs font-bold uppercase tracking-wide text-muted">{k}</dt>
+                <dd className={`mono mt-1 text-lg font-bold ${String(k).includes("overdue") && Number(v) > 0 ? "text-crimson" : ""}`}>{v}</dd>
+              </div>))}
+          </dl>
+          {!takedowns.length && <p className="mt-2 text-sm text-muted">No requests yet — ageing appears here as requests arrive.</p>}
+        </div>
         <div className="mt-3 space-y-2">
           {!takedowns.length && <p className="text-sm text-muted">No takedown or correction requests yet.</p>}
           {takedowns.map((r) => (
@@ -584,6 +666,10 @@ export default function AdminOps() {
                 <span className="mono text-xs text-muted">{r.reference}</span>
                 <span className={`badge ${r.status === "actioned" ? "bg-emerald-50 text-emerald2" : r.status === "rejected" ? "bg-red-50 text-crimson" : "bg-amber-50 text-amber-700"}`}>{r.status.replace("_", " ")}</span>
                 <span className="badge bg-slate-100 text-muted">{r.reason}</span>
+                {(() => { const a = ageing.rows[takedowns.indexOf(r)]; return a ? (
+                  <span className={`badge mono ${a.decisionOverdue || a.ackOverdue ? "bg-red-50 text-crimson" : "bg-slate-100 text-muted"}`}>
+                    {a.ageBusinessDays} business day{a.ageBusinessDays === 1 ? "" : "s"} old{a.ackOverdue ? " · ack overdue" : ""}{a.decisionOverdue ? " · decision overdue" : ""}
+                  </span>) : null; })()}
               </div>
               <p className="mt-1 text-xs text-muted">
                 {r.requesterName} · {r.requesterEmail}{r.organization ? ` · ${r.organization}` : ""}

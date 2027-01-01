@@ -32,3 +32,39 @@ export function takedownSlaNote(createdAt: string, status: TakedownStatus, now =
   if (status === "actioned" || status === "rejected") return "This request is closed.";
   return `Submitted ${ageDays} day${ageDays === 1 ? "" : "s"} ago · target: acknowledgement within ${TAKEDOWN_SLA.acknowledgeBusinessDays} business days, decision within ${TAKEDOWN_SLA.decisionBusinessDays} business days.`;
 }
+
+/** Business days (Mon–Fri) between two instants, Asia/Karachi calendar.
+    Public holidays are not modelled — ageing is an operational guide,
+    targets stay labelled as targets, never guarantees. */
+export function businessDaysBetween(fromIso: string, now = new Date()): number {
+  const start = new Date(fromIso); if (isNaN(+start) || now <= start) return 0;
+  let days = 0; const cur = new Date(start);
+  while (cur < now) { cur.setDate(cur.getDate() + 1); if (cur <= now && ![0, 6].includes(cur.getDay())) days++; }
+  return days;
+}
+export type TakedownAgeing = {
+  reference: string; status: TakedownStatus; ageBusinessDays: number;
+  bucket: string; ackOverdue: boolean; decisionOverdue: boolean;
+};
+export function takedownAgeingRow(r: TakedownRequest, now = new Date()): TakedownAgeing {
+  const age = businessDaysBetween(r.createdAt, now);
+  const open = r.status === "received" || r.status === "under_review";
+  return {
+    reference: r.reference, status: r.status, ageBusinessDays: age,
+    bucket: !open ? "Closed" : age <= 2 ? "0–2 business days" : age <= 7 ? "3–7 business days" : "Over 7 business days",
+    ackOverdue: r.status === "received" && age > TAKEDOWN_SLA.acknowledgeBusinessDays,
+    decisionOverdue: open && age > TAKEDOWN_SLA.decisionBusinessDays,
+  };
+}
+export function takedownAgeingReport(rows: TakedownRequest[], now = new Date()) {
+  const aged = rows.map((r) => takedownAgeingRow(r, now));
+  const open = aged.filter((a) => a.bucket !== "Closed");
+  return {
+    rows: aged, open: open.length,
+    buckets: ["0–2 business days", "3–7 business days", "Over 7 business days", "Closed"]
+      .map((bucket) => ({ bucket, count: aged.filter((a) => a.bucket === bucket).length })),
+    ackOverdue: aged.filter((a) => a.ackOverdue).length,
+    decisionOverdue: aged.filter((a) => a.decisionOverdue).length,
+    oldestOpenBusinessDays: open.length ? Math.max(...open.map((a) => a.ageBusinessDays)) : 0,
+  };
+}

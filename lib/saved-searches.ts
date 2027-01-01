@@ -7,6 +7,8 @@ export type TenderFilters = {
   statuses: string[]; corrigendumOnly: boolean; minBudget: number; maxBudget: number;
   minMatch: number; datePreset: string; dateYear: string; dateMonth: string;
   dateFrom: string; dateTo: string; sortBy: string;
+  /* "" = any, "__any__" = in a duplicate group, else a group id. */
+  duplicateGroup?: string;
 };
 export type SavedSearch = {
   id: string; name: string; filters: TenderFilters; createdAt: string;
@@ -42,6 +44,7 @@ export function summarizeFilters(f: TenderFilters): string {
     f.datePreset !== "any" ? f.datePreset : "",
     f.dateFrom || f.dateTo ? `${f.dateFrom || "…"} — ${f.dateTo || "…"}` : "",
     f.corrigendumOnly ? "Corrigendum only" : "",
+    f.duplicateGroup ? (f.duplicateGroup === "__any__" ? "In a duplicate group" : `Duplicate group ${f.duplicateGroup}`) : "",
   ].filter(Boolean);
   return parts.length ? parts.join(" · ") : "All tenders";
 }
@@ -50,7 +53,17 @@ import type { Tender } from "@/lib/data";
 /** Does a tender match a saved filter set? Mirrors the All-Tenders list
     logic exactly (status "Extended" maps the corrigendum status). Score
     is the caller's AI-match score for the tender. */
+/** Effective duplicate group: live column, else the admin browser store. */
+export function duplicateGroupOf(t: Tender): string {
+  if (t.duplicateGroupId) return t.duplicateGroupId;
+  try { return JSON.parse(localStorage.getItem("tp-admin-dup-groups") || "{}")[t.id] || ""; }
+  catch { return ""; }
+}
 export function matchesSavedSearch(t: Tender, f: TenderFilters, score: number, now = Date.now()): boolean {
+  if (f.duplicateGroup) {
+    const g = duplicateGroupOf(t);
+    if (f.duplicateGroup === "__any__" ? !g : g !== f.duplicateGroup) return false;
+  }
   if (f.sources?.length && !f.sources.includes(t.source)) return false;
   if (f.provinces?.length && !f.provinces.includes(t.province)) return false;
   if (f.districts?.length && !f.districts.includes(t.district)) return false;
