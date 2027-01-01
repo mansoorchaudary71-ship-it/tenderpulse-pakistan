@@ -203,7 +203,27 @@ WhatsApp Business API · automated payment gateway (Phase 2).
   read, admin write, no seeded names). Owner re-runs
   `supabase/schema.sql` once for tranche 8.
 
+## Tranche 9 built (2027-01-01, same day)
+- PEC codes CSV import/export (Admin → PEC codes): quoted-field CSV
+  parser (`code,name,description,source_url,effective_from,note`),
+  duplicate/invalid rows reported, import stages in the editor only
+  until Save; Export CSV/Excel + CSV template. Verified rule unchanged
+  (name + official source), nothing invented.
+- Award analytics by winner (dashboard award panel): verified wins,
+  share of verified wins, verified total/average, departments, latest
+  award date; CSV/Excel export. Unverified winners never appear.
+- Digest scheduled-copy reminder (Alerts): due once today's digest
+  time (PKT) passes until copied/downloaded/shared; copy-now, snooze
+  today, on/off. In-app only — site sends nothing until Resend/WhatsApp.
+- Duplicate-group bulk assign (Admin): select 2+ live tenders (or all
+  suggested pairs), one shared group name/auto, bulk remove; browser
+  store + `duplicate_group_id` sync. Grouping only, never merges.
+- Takedown SLA breach in-app admin notification: ack/decision overdue
+  breaches create deduped notifications (per reference + kind, href
+  /admin) + red banner in Admin takedown section. Targets, not
+  guarantees. No schema change needed for tranche 9.
+
 ## Next possible without those
-PEC codes CSV import/export · award analytics by winner ·
-digest scheduled-copy reminder · duplicate-group bulk assign ·
-takedown SLA breach in-app admin notification.
+PEC limits CSV import/export · winner analytics department drilldown ·
+digest reminder in-app notification · duplicate-group rename/merge
+groups · takedown SLA breach digest in admin freshness panel.

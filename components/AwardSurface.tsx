@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { awardTracking, fmtPKR, type Tender } from "@/lib/data";
-import { awardVerified, awardAnalytics, awardsForDepartment, type AwardResult } from "@/lib/awards";
+import { awardVerified, awardAnalytics, winnerAnalytics, awardsForDepartment, type AwardResult } from "@/lib/awards";
 import { StatusBadge } from "@/components/Intelligence";
 import { exportCsv, exportExcel } from "@/lib/exports";
 
@@ -49,6 +49,7 @@ export function AwardResultsPanel({ awards }: { awards: AwardResult[] }) {
         only with its official notice link — never claimed without one.
       </p>
       {awards.length > 0 && <AwardAnalytics awards={awards} />}
+      {awards.length > 0 && <WinnerAnalytics awards={awards} />}
       {awards.length > 0 ? <AwardResultRows awards={awards} /> : (
         <div className="overflow-x-auto mt-3"><table>
           <thead><tr><th>Tender</th><th>Department</th><th>Status</th><th>Note</th></tr></thead>
@@ -95,6 +96,45 @@ export function AwardAnalytics({ awards }: { awards: AwardResult[] }) {
           </tr>))}
         </tbody></table></div>
       <p className="mt-2 text-xs text-muted">Money and repeat winners count source-verified award notices only — unverified rows never enter these figures.</p>
+    </div>
+  );
+}
+
+const winnerRows = (rows: ReturnType<typeof winnerAnalytics>) => rows.map((w) => ({
+  Winner: w.winner, VerifiedWins: w.wins, ShareOfVerifiedWinsPct: w.shareOfVerifiedWins,
+  VerifiedTotalPkr: w.totalAwardedPkr || "", AverageAwardPkr: w.averageAwardPkr ?? "",
+  Departments: w.departments.join("; "), LatestAwardedOn: w.latestAwardedOn,
+  Note: "Source-verified award notices only",
+}));
+
+/** Award history by winner: verified notices only, honest empty state. */
+export function WinnerAnalytics({ awards }: { awards: AwardResult[] }) {
+  const rows = winnerAnalytics(awards);
+  return (
+    <div className="mt-4 rounded-card border border-line bg-slate-50 p-4" aria-label="Award history by winner">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-bold">Award history by winner (verified)</h3>
+        {rows.length > 0 && (
+          <span className="flex gap-1.5">
+            <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => exportCsv("tenderpulse-award-winners", winnerRows(rows))}>Export CSV</button>
+            <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => exportExcel("tenderpulse-award-winners", "Award analytics by winner", winnerRows(rows))}>Excel</button>
+          </span>)}
+      </div>
+      {rows.length ? (
+        <div className="overflow-x-auto mt-2"><table>
+          <thead><tr><th>Winner</th><th>Verified wins</th><th>Share</th><th>Verified total</th><th>Average award</th><th>Departments</th><th>Latest</th></tr></thead>
+          <tbody>{rows.map((w) => (
+            <tr key={w.winner}>
+              <td><b>{w.winner}</b></td>
+              <td className="mono">{w.wins}</td><td className="mono">{w.shareOfVerifiedWins}%</td>
+              <td className="mono">{w.totalAwardedPkr > 0 ? fmtPKR(w.totalAwardedPkr) : "Not in notice"}</td>
+              <td className="mono">{w.averageAwardPkr != null ? fmtPKR(w.averageAwardPkr) : "—"}</td>
+              <td>{w.departments.join(", ") || "—"}</td>
+              <td className="mono">{w.latestAwardedOn || "—"}</td>
+            </tr>))}
+          </tbody></table></div>
+      ) : <p className="mt-2 text-sm text-muted">No source-verified winner recorded yet — winners appear here only from official award notices.</p>}
+      <p className="mt-2 text-xs text-muted">Only winners named in a cited official notice are counted — unverified rows never enter this table.</p>
     </div>
   );
 }

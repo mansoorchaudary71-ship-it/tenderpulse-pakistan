@@ -5,6 +5,7 @@ import { loadTracked } from "@/lib/tracking";
 import { loadAllSavedSearchScopes, storeSavedSearches, matchesSavedSearch } from "@/lib/saved-searches";
 import { loadProfile, matchScore } from "@/lib/match";
 import { loadAlertPrefs, alertGate, markAlertBatch } from "@/lib/alert-prefs";
+import { takedownSlaBreaches, TAKEDOWN_KEY, type TakedownRequest } from "@/lib/takedown";
 
 /* In-app alert generation (SRS §8): tracked-organization alerts +
    saved-search alerts, generated from the current tender set only and
@@ -167,4 +168,41 @@ export async function syncAllAlerts(opts: { demo: boolean; userId?: string | nul
     held: tracked.held + saved.held,
     heldReason: saved.heldReason || tracked.heldReason,
   };
+}
+
+/** Admin in-app notification for takedown SLA breaches. Deduped per
+    reference + breach kind, so reopening Admin never duplicates it;
+    closing the request stops new breaches. Admin ops alert — it is
+    not held by the user's quiet hours/frequency. Live mode writes to
+    the signed-in admin's notifications (dedupe_key unique). */
+export async function syncTakedownSlaAlerts(
+  opts: { demo: boolean; userId?: string | null }, rows?: TakedownRequest[],
+): Promise<AppNotification[]> {
+  let list = rows;
+  if (!list) { try { list = JSON.parse(localStorage.getItem(TAKEDOWN_KEY) || "[]"); } catch { list = []; } }
+  const candidates: AppNotification[] = takedownSlaBreaches(list || []).map((b) => ({
+    id: b.dedupeKey, kind: "takedown_sla", urgent: true, dedupeKey: b.dedupeKey,
+    title: b.title, body: b.body, read: false, href: "/admin",
+    created_at: new Date().toISOString(),
+  }));
+  if (!candidates.length) return [];
+  if (opts.demo) {
+    let existing: AppNotification[] = [];
+    try { existing = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { existing = []; }
+    if (!Array.isArray(existing)) existing = [];
+    const seen = new Set(existing.map((n) => n.dedupeKey || n.id));
+    const fresh = candidates.filter((c) => !seen.has(c.dedupeKey || c.id));
+    if (fresh.length) { try { localStorage.setItem(KEY, JSON.stringify([...fresh, ...existing])); } catch { /* ignore */ } }
+    return fresh;
+  }
+  const sb = getSupabase(); if (!sb || !opts.userId) return [];
+  const { data: existing } = await sb.from("notifications")
+    .select("dedupe_key").eq("user_id", opts.userId).not("dedupe_key", "is", null);
+  const seen = new Set((existing || []).map((r: any) => r.dedupe_key));
+  const fresh = candidates.filter((c) => !seen.has(c.dedupeKey || c.id));
+  if (fresh.length) await sb.from("notifications").insert(fresh.map((c) => ({
+    user_id: opts.userId, title: c.title, body: c.body,
+    kind: c.kind, dedupe_key: c.dedupeKey, href: c.href,
+  })));
+  return fresh;
 }

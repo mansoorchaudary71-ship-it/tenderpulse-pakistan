@@ -86,3 +86,27 @@ export function awardAnalytics(awards: AwardResult[]): {
 }
 export const awardsForDepartment = (awards: AwardResult[], dept: string) =>
   awards.filter((a) => norm(a.department) === norm(dept));
+
+/** Award analytics BY WINNER: source-verified rows with a named winner
+    only — an unverified winner never appears here. */
+export type WinnerAwardStats = {
+  winner: string; wins: number; totalAwardedPkr: number;
+  averageAwardPkr: number | null; departments: string[];
+  latestAwardedOn: string; shareOfVerifiedWins: number;
+};
+export function winnerAnalytics(awards: AwardResult[]): WinnerAwardStats[] {
+  const verified = awards.filter((a) => awardVerified(a) && a.winner.trim());
+  const byWinner = new Map<string, AwardResult[]>();
+  for (const a of verified) byWinner.set(a.winner.trim(), [...(byWinner.get(a.winner.trim()) || []), a]);
+  return [...byWinner.entries()].map(([winner, rows]) => {
+    const amounts = rows.map((a) => Number(a.amount)).filter((n) => n > 0);
+    const total = amounts.reduce((x, y) => x + y, 0);
+    return {
+      winner, wins: rows.length, totalAwardedPkr: total,
+      averageAwardPkr: amounts.length ? Math.round(total / amounts.length) : null,
+      departments: [...new Set(rows.map((a) => a.department.trim()).filter(Boolean))].sort(),
+      latestAwardedOn: rows.map((a) => a.awardedOn).filter(Boolean).sort().slice(-1)[0] || "",
+      shareOfVerifiedWins: verified.length ? Math.round(rows.length / verified.length * 100) : 0,
+    };
+  }).sort((a, b) => b.wins - a.wins || b.totalAwardedPkr - a.totalAwardedPkr);
+}

@@ -46,3 +46,54 @@ export async function loadPecCodes(demo: boolean): Promise<PecCodeEntry[]> {
   for (const l of live) if (!merged.some((m) => m.code === l.code)) merged.push(l);
   return merged;
 }
+
+/* CSV import/export (Admin): columns code,name,description,source_url,
+   effective_from,note. Import only stages rows in the editor — the admin
+   reviews and clicks Save; a row still shows verified only with name +
+   official source. Parsing handles quoted fields/commas/newlines. */
+export const pecCodeCsvRows = (rows: PecCodeEntry[]) => rows.map((r) => ({
+  code: r.code, name: r.name, description: r.description,
+  source_url: r.sourceUrl, effective_from: r.effectiveFrom, note: r.note,
+  verified: pecCodeVerified(r) ? "yes" : "no",
+}));
+export function parsePecCodesCsv(text: string): { rows: PecCodeEntry[]; errors: string[] } {
+  const src = text.replace(/^\uFEFF/, "");
+  const table: string[][] = []; let row: string[] = [], cell = "", quoted = false;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (quoted) { if (c === '"') { if (src[i + 1] === '"') { cell += '"'; i++; } else quoted = false; } else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && src[i + 1] === "\n") i++; row.push(cell); cell = ""; if (row.some((x) => x.trim())) table.push(row); row = []; }
+    else cell += c;
+  }
+  row.push(cell); if (row.some((x) => x.trim())) table.push(row);
+  if (!table.length) return { rows: [], errors: ["CSV is empty."] };
+  const head = table[0].map((h) => h.trim().toLowerCase().replace(/[\s-]+/g, "_"));
+  const idx = (names: string[]) => head.findIndex((h) => names.includes(h));
+  const ci = idx(["code", "pec_code"]); if (ci < 0) return { rows: [], errors: ["CSV needs a code column (header: code,name,description,source_url,effective_from,note)."] };
+  const ni = idx(["name", "official_name"]), di = idx(["description", "scope"]),
+    si = idx(["source_url", "sourceurl", "source", "url"]), ei = idx(["effective_from", "effectivefrom", "effective_date"]),
+    oi = idx(["note", "notes"]);
+  const rows: PecCodeEntry[] = [], errors: string[] = [], seen = new Set<string>();
+  table.slice(1).forEach((cells, n) => {
+    const get = (i: number) => (i >= 0 ? (cells[i] || "").trim() : "");
+    const code = get(ci).toUpperCase();
+    if (!code) { errors.push(`Line ${n + 2}: missing code, skipped.`); return; }
+    if (seen.has(code)) { errors.push(`Line ${n + 2}: duplicate code ${code}, skipped.`); return; }
+    seen.add(code);
+    const sourceUrl = get(si), effectiveFrom = get(ei);
+    if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) errors.push(`Line ${n + 2} (${code}): source_url is not a URL — row imported but stays unverified.`);
+    if (effectiveFrom && !/^\d{4}-\d{2}-\d{2}$/.test(effectiveFrom)) errors.push(`Line ${n + 2} (${code}): effective_from should be YYYY-MM-DD.`);
+    rows.push({ code, name: get(ni), description: get(di), sourceUrl, effectiveFrom, note: get(oi) });
+  });
+  return { rows, errors };
+}
+export function mergePecCodeImport(current: PecCodeEntry[], imported: PecCodeEntry[]) {
+  const next = [...current]; let added = 0, updated = 0;
+  for (const r of imported) {
+    const i = next.findIndex((x) => x.code.toUpperCase() === r.code);
+    if (i >= 0) { next[i] = { ...next[i], ...r }; updated++; } else { next.push(r); added++; }
+  }
+  return { rows: next, added, updated };
+}

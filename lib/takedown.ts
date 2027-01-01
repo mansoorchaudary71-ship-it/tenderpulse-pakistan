@@ -68,3 +68,21 @@ export function takedownAgeingReport(rows: TakedownRequest[], now = new Date()) 
     oldestOpenBusinessDays: open.length ? Math.max(...open.map((a) => a.ageBusinessDays)) : 0,
   };
 }
+
+/** SLA breach list for the admin in-app notification: ack overdue
+    (still received past target) and decision overdue (open past
+    target). Targets, not guarantees — wording stays that way. */
+export function takedownSlaBreaches(rows: TakedownRequest[], now = new Date()) {
+  return rows.flatMap((r) => {
+    const a = takedownAgeingRow(r, now); const out = [];
+    if (a.ackOverdue) out.push({ request: r, kind: "ack" as const, ageBusinessDays: a.ageBusinessDays,
+      dedupeKey: `takedown-sla-ack:${r.reference}`,
+      title: `Takedown acknowledgement overdue — ${r.reference}`,
+      body: `${r.tenderTitle} · received ${a.ageBusinessDays} business days ago · target ${TAKEDOWN_SLA.acknowledgeBusinessDays} business days. Review it in Admin.` });
+    if (a.decisionOverdue) out.push({ request: r, kind: "decision" as const, ageBusinessDays: a.ageBusinessDays,
+      dedupeKey: `takedown-sla-decision:${r.reference}`,
+      title: `Takedown decision overdue — ${r.reference}`,
+      body: `${r.tenderTitle} · open ${a.ageBusinessDays} business days · target ${TAKEDOWN_SLA.decisionBusinessDays} business days. Decide it in Admin.` });
+    return out;
+  });
+}

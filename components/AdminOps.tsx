@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { getSupabase } from "@/lib/supabase/client";
 import { demoGet, demoSet } from "@/lib/demo-store";
-import { exportCsv } from "@/lib/exports";
+import { exportCsv, exportExcel } from "@/lib/exports";
 import { tenders, type Tender } from "@/lib/data";
 import { duplicateScore, liveDuplicatePairs, tenderCandidate } from "@/lib/duplicates";
-import { TAKEDOWN_KEY, takedownAgeingReport, type TakedownRequest, type TakedownStatus } from "@/lib/takedown";
-import { loadPecCodesLocal, storePecCodesLocal, pecCodeVerified, emptyPecCode, type PecCodeEntry } from "@/lib/pec-codes";
+import { TAKEDOWN_KEY, takedownAgeingReport, takedownSlaBreaches, type TakedownRequest, type TakedownStatus } from "@/lib/takedown";
+import { syncTakedownSlaAlerts } from "@/lib/notifications";
+import { loadPecCodesLocal, storePecCodesLocal, pecCodeVerified, emptyPecCode, pecCodeCsvRows, parsePecCodesCsv, mergePecCodeImport, type PecCodeEntry } from "@/lib/pec-codes";
 import { loadPecLimitsLocal, storePecLimitsLocal, pecLimitVerified, type PecLimit } from "@/lib/pec-limits";
 
 /* Admin operations (SRS §9): source registry, moderation queue with manual
@@ -63,6 +64,9 @@ export default function AdminOps() {
   const [dupGroups, setDupGroups] = useState<Record<string, string>>({});
   const [pecLimits, setPecLimits] = useState<PecLimit[]>([]);
   const [pecCodeRows, setPecCodeRows] = useState<PecCodeEntry[]>([]);
+  const [bulkSel, setBulkSel] = useState<string[]>([]);
+  const [bulkGroup, setBulkGroup] = useState("");
+  const [slaNotified, setSlaNotified] = useState(0);
 
   useEffect(() => {
     setSources(demoGet<Source[]>("tp-admin-sources", seedSources));
@@ -386,7 +390,60 @@ export default function AdminOps() {
         : "PEC codes saved. Only rows with a name + official source link show as verified on Tools.");
     } else setMsg("PEC codes saved in this browser. Only rows with a name + official source link show as verified on Tools — the rest stay verify PEC list.");
   }
+
+  /* PEC codes CSV import: stages rows in the editor only — admin reviews
+     then clicks Save PEC codes. Verified rule unchanged. */
+  async function importPecCodes(file: File) {
+    const text = await file.text();
+    const { rows, errors } = parsePecCodesCsv(text);
+    if (!rows.length) { setMsg(`PEC codes import failed: ${errors.join(" ") || "no rows found."}`); return; }
+    const merged = mergePecCodeImport(pecCodeRows, rows);
+    setPecCodeRows(merged.rows);
+    setMsg(`PEC codes CSV staged: ${merged.added} added, ${merged.updated} updated in the editor — review, then Save PEC codes.${errors.length ? " Notes: " + errors.join(" ") : ""}`);
+  }
+
+  /* Duplicate-group BULK assign: select 2+ live tenders, one shared group.
+     Grouping only — nothing merged, unpublished or deleted. */
+  async function bulkAssignDupGroup() {
+    const ids = [...new Set(bulkSel)];
+    if (ids.length < 2) { setMsg("Select at least two tenders for a duplicate group."); return; }
+    const existing = ids.map((id) => dupGroups[id]).find(Boolean);
+    const groupId = bulkGroup.trim() || existing || `DUP-${ids.join("-")}`;
+    const next = { ...dupGroups }; ids.forEach((id) => { next[id] = groupId; });
+    setDupGroups(next); demoSet("tp-admin-dup-groups", next);
+    if (!demo && user) {
+      const uuidIds = ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+      if (uuidIds.length) {
+        const { error } = await getSupabase()!.from("tenders").update({ duplicate_group_id: groupId }).in("id", uuidIds);
+        setMsg(error ? `Group ${groupId} saved in this browser for ${ids.length} tenders; database sync failed: ${error.message}`
+          : `Duplicate group ${groupId} assigned to ${ids.length} tenders. All stay published — merge is a separate decision.`);
+        return;
+      }
+    }
+    setMsg(`Duplicate group ${groupId} assigned to ${ids.length} tenders in this browser. All stay published — nothing merged or deleted.`);
+  }
+  async function bulkClearDupGroup() {
+    const ids = [...new Set(bulkSel)];
+    if (!ids.length) { setMsg("Select tenders to remove from duplicate groups."); return; }
+    const next = { ...dupGroups }; ids.forEach((id) => delete next[id]);
+    setDupGroups(next); demoSet("tp-admin-dup-groups", next);
+    if (!demo && user) {
+      const uuidIds = ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+      if (uuidIds.length) await getSupabase()!.from("tenders").update({ duplicate_group_id: null }).in("id", uuidIds);
+    }
+    setMsg(`${ids.length} tender(s) removed from duplicate groups.`);
+  }
+
   const ageing = takedownAgeingReport(takedowns);
+  const slaBreaches = takedownSlaBreaches(takedowns);
+  /* SLA breach -> admin in-app notification (deduped per reference). */
+  useEffect(() => {
+    if (!slaBreaches.length) return;
+    syncTakedownSlaAlerts({ demo, userId: user?.id }, takedowns)
+      .then((fresh) => { if (fresh.length) setSlaNotified((n) => n + fresh.length); })
+      .catch(() => { /* banner below still shows the breach */ });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [takedowns.map((r) => r.reference + r.status).join("|"), demo, user?.id]);
 
   return (
     <div className="space-y-4">
@@ -511,6 +568,28 @@ export default function AdminOps() {
             ))}
           </ul>
         ) : <p className="mt-2 text-sm text-muted">No duplicate pairs inside the current live tender set (<span className="mono">{tenders.length}</span> tenders checked).</p>}
+        <h3 className="mt-5 text-sm font-bold">Bulk assign duplicate group</h3>
+        <p className="mt-1 text-sm text-muted">Select two or more live tenders and assign one shared duplicate group in a single action. Grouping only — every tender stays published, nothing is merged or deleted.</p>
+        <div className="mt-3 space-y-1">
+          {tenders.map((t) => (
+            <label key={t.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3 text-sm">
+              <input type="checkbox" className="!w-auto" checked={bulkSel.includes(t.id)}
+                onChange={(e) => setBulkSel(e.target.checked ? [...bulkSel, t.id] : bulkSel.filter((x) => x !== t.id))} />
+              <span className="min-w-0 flex-1"><b>{t.title}</b> <span className="mono text-xs text-muted">{t.id}</span>
+                <span className="block text-xs text-muted">{t.department} · {t.source} · closing {t.closing.slice(0, 10)}</span></span>
+              {dupGroups[t.id] && <span className="badge bg-indigo-50 text-indigo2 mono">{dupGroups[t.id]}</span>}
+            </label>))}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <input aria-label="Bulk duplicate group name" placeholder="Group name (optional — auto if blank)" className="max-w-72"
+            value={bulkGroup} onChange={(e) => setBulkGroup(e.target.value)} />
+          <button type="button" className="btn" disabled={bulkSel.length < 2} onClick={bulkAssignDupGroup}>
+            Assign group to selected (<span className="mono">{bulkSel.length}</span>)</button>
+          <button type="button" className="btn-ghost" disabled={!bulkSel.length} onClick={bulkClearDupGroup}>Remove selected from groups</button>
+          <button type="button" className="btn-ghost" onClick={() => setBulkSel([...new Set(livePairs.flatMap(({ a, b }) => [a.id, b.id]))])}
+            disabled={!livePairs.length}>Select suggested pairs</button>
+          {bulkSel.length > 0 && <button type="button" className="btn-ghost" onClick={() => setBulkSel([])}>Clear selection</button>}
+        </div>
         {Object.keys(dupGroups).length > 0 && (
           <div className="mt-3">
             <h4 className="text-sm font-bold">Assigned duplicate groups</h4>
@@ -579,10 +658,19 @@ export default function AdminOps() {
             </div>
           ))}
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" className="btn-ghost" onClick={() => setPecCodeRows([...pecCodeRows, emptyPecCode()])}>Add code</button>
+          <label className="btn-ghost cursor-pointer">
+            Import CSV
+            <input type="file" accept=".csv,text/csv" className="sr-only" aria-label="Import PEC codes CSV"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) importPecCodes(f); e.target.value = ""; }} />
+          </label>
+          <button type="button" className="btn-ghost" onClick={() => exportCsv("tenderpulse-pec-codes", pecCodeCsvRows(pecCodeRows))}>Export CSV</button>
+          <button type="button" className="btn-ghost" onClick={() => exportExcel("tenderpulse-pec-codes", "PEC specialization codes", pecCodeCsvRows(pecCodeRows))}>Excel</button>
+          <button type="button" className="btn-ghost" onClick={() => exportCsv("tenderpulse-pec-codes-template", [{ code: "CE01", name: "", description: "", source_url: "", effective_from: "", note: "" }])}>CSV template</button>
           <button type="button" className="btn" onClick={savePecCodes}>Save PEC codes</button>
         </div>
+        <p className="mt-2 text-xs text-muted">CSV columns: <span className="mono">code,name,description,source_url,effective_from,note</span>. Import stages rows in this editor only — review, then Save. A row shows verified only with a name + official source link.</p>
       </section>
 
       <section className="card p-5">
@@ -632,6 +720,16 @@ export default function AdminOps() {
               Reason: r.reason, Status: r.status, Created: r.createdAt,
             })))}>Export CSV</button>}
         </div>
+        {slaBreaches.length > 0 && (
+          <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm" role="alert" aria-label="Takedown SLA breach notification">
+            <b className="text-crimson">SLA breach — <span className="mono">{slaBreaches.length}</span> overdue target(s)</b>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {slaBreaches.map((b) => <li key={b.dedupeKey}><b>{b.title}</b> — {b.body}</li>)}
+            </ul>
+            <p className="mt-1 text-xs text-muted">
+              In-app admin notification created{slaNotified ? ` (${slaNotified} new this visit)` : ""} — see Notifications. Deduped per reference, so reopening Admin does not duplicate it. Targets, not guarantees.
+            </p>
+          </div>)}
         <p className="mt-1 text-sm text-muted">Public requests from <span className="mono">/takedown</span>. Review against the official notice; “actioned” records that you corrected/removed the listing through the publishing path — this queue never edits live tenders itself.</p>
         <div className="mt-3 rounded-card border border-line bg-slate-50 p-4" aria-label="Takedown SLA ageing report">
           <div className="flex flex-wrap items-center justify-between gap-2">
