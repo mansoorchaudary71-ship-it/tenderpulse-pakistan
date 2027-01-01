@@ -8,8 +8,6 @@ import heroImg from "@/public/hero-pakistan.svg";
 import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
 import { GlideTabs, VelocityTilt } from "@/components/Transitions";
 
-const SOURCES = ["All", "Federal PPRA", "Punjab PPRA", "Sindh PPRA", "KP PPRA", "Balochistan PPRA", "EPADS", "Jang", "Dawn", "Nawaiwaqt", "Express"];
-const STATUSES = ["All", "New Today", "Corrigendum / Extended", "Closing Within 48h"] as const;
 
 
 function CountUp({ value }: { value: number }) {
@@ -291,12 +289,20 @@ function DeadlineBar({ closing, now, tr }: { closing: string; now: number; tr: (
 
 export default function DashboardClient() {
   const { t: tr } = useLanguage();
-  const [source, setSource] = useState("All");
-  const [province, setProvince] = useState("All");
-  const [district, setDistrict] = useState("All");
-  const [pec, setPec] = useState("All");
-  const [code, setCode] = useState("All");
-  const [status, setStatus] = useState<(typeof STATUSES)[number]>("All");
+  const [sourcesSel, setSourcesSel] = useState<string[]>([]);
+  const [provincesSel, setProvincesSel] = useState<string[]>([]);
+  const [districtsSel, setDistrictsSel] = useState<string[]>([]);
+  const [deptSel, setDeptSel] = useState<string[]>([]);
+  const [catSel, setCatSel] = useState<string[]>([]);
+  const [pecSel, setPecSel] = useState<string[]>([]);
+  const [codesSel, setCodesSel] = useState<string[]>([]);
+  const [statusSel, setStatusSel] = useState<string[]>([]);
+  const [corrigendumOnly, setCorrigendumOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<"closing" | "amount" | "match" | "newest">("closing");
+  const [railOpen, setRailOpen] = useState(false);
+  const [deptQuery, setDeptQuery] = useState("");
+  const [districtQuery, setDistrictQuery] = useState("");
+  const [showAllDepts, setShowAllDepts] = useState(false);
   const [minBudget, setMinBudget] = useState(0);
   const [maxBudget, setMaxBudget] = useState(0);
   const [minMatch, setMinMatch] = useState(0);
@@ -337,25 +343,33 @@ export default function DashboardClient() {
 
   const scored = useMemo(() => tenders.map((t) => { const m = matchScore(t, profile); const hasProfile = !!(profile.pecCodes?.length || profile.pecCategory || profile.districts?.length || profile.maxValue); return { t, score: hasProfile ? m.score : t.matchScore, reasons: hasProfile ? m.reasons : t.matchReasons }; }), [profile]);
   const districts = useMemo(
-    () => ["All", ...Array.from(new Set(tenders.filter((t) => province === "All" || t.province === province).map((t) => t.district)))],
-    [province],
+    () => Array.from(new Set(tenders.filter((t) => !provincesSel.length || provincesSel.includes(t.province)).map((t) => t.district))).sort(),
+    [provincesSel],
   );
-  const codes = useMemo(() => ["All", ...Array.from(new Set(tenders.flatMap((t) => t.pecCodes)))], []);
+  const codes = useMemo(() => Array.from(new Set(tenders.flatMap((t) => t.pecCodes))).sort(), []);
+  const departments = useMemo(() => Array.from(new Set(tenders.map((t) => t.department))).sort(), []);
+  const workCategories = useMemo(() => Array.from(new Set(tenders.map((t) => t.category))).sort(), []);
+  const sourceOptions = useMemo(() => Array.from(new Set(tenders.map((t) => t.source))).sort(), []);
+  const amountCapM = Math.max(100, Math.ceil(Math.max(...tenders.map((t) => t.estimatedCost)) / 1e7) * 10);
+  const toggleIn = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const countOf = (fn: (t: Tender) => boolean) => tenders.filter(fn).length;
+  const clearAllFilters = () => { setQuery(""); setSourcesSel([]); setProvincesSel([]); setDistrictsSel([]); setDeptSel([]); setCatSel([]); setPecSel([]); setCodesSel([]); setStatusSel([]); setCorrigendumOnly(false); setMinBudget(0); setMaxBudget(0); setMinMatch(0); setDatePreset("any"); setDateYear("All"); setDateMonth("All"); setDateFrom(""); setDateTo(""); setCalOpen(false); setDeptQuery(""); setDistrictQuery(""); };
   const years = useMemo(() => ["All", ...Array.from(new Set(tenders.map((t) => String(new Date(t.closing).getFullYear())))).sort()], []);
-  useEffect(() => { setPage(1); }, [query, source, province, district, pec, code, status, minBudget, maxBudget, minMatch, datePreset, dateYear, dateMonth, dateFrom, dateTo, tenderTab, pageSize]);
+  useEffect(() => { setPage(1); }, [query, sourcesSel, provincesSel, districtsSel, deptSel, catSel, pecSel, codesSel, statusSel, corrigendumOnly, sortBy, minBudget, maxBudget, minMatch, datePreset, dateYear, dateMonth, dateFrom, dateTo, tenderTab, pageSize]);
 
   const list = scored.filter(({ t, score }) => {
-    if (source !== "All" && t.source !== source) return false;
-    if (province !== "All" && t.province !== province) return false;
-    if (district !== "All" && t.district !== district) return false;
-    if (pec !== "All" && t.pecCategory !== pec) return false;
-    if (code !== "All" && !t.pecCodes.includes(code)) return false;
+    if (sourcesSel.length && !sourcesSel.includes(t.source)) return false;
+    if (provincesSel.length && !provincesSel.includes(t.province)) return false;
+    if (districtsSel.length && !districtsSel.includes(t.district)) return false;
+    if (deptSel.length && !deptSel.includes(t.department)) return false;
+    if (catSel.length && !catSel.includes(t.category)) return false;
+    if (pecSel.length && !pecSel.includes(t.pecCategory)) return false;
+    if (codesSel.length && !t.pecCodes.some((c) => codesSel.includes(c))) return false;
+    if (corrigendumOnly && !t.corrigendums.length) return false;
     if (minBudget > 0 && t.estimatedCost < minBudget) return false;
     if (maxBudget > 0 && t.estimatedCost > maxBudget) return false;
     if (score < minMatch) return false;
-    if (status === "New Today" && t.status !== "New") return false;
-    if (status === "Corrigendum / Extended" && !t.corrigendums.length) return false;
-    if (status === "Closing Within 48h" && !closingWithin(t.closing, 48, now) && t.status !== "Closing Soon") return false;
+    if (statusSel.length && !statusSel.includes(t.status === "Corrigendum Updated" ? "Extended" : t.status)) return false;
     const closeDate = new Date(t.closing);
     if (dateYear !== "All" && closeDate.getFullYear() !== Number(dateYear)) return false;
     if (dateMonth !== "All" && closeDate.getMonth() + 1 !== Number(dateMonth)) return false;
@@ -379,10 +393,33 @@ export default function DashboardClient() {
     return true;
   });
 
-  const visibleList = [...list].sort((a, b) =>
-    urgencyOf(daysLeftOf(a.t.closing, now)).rank - urgencyOf(daysLeftOf(b.t.closing, now)).rank
-    || (tenderTab === "latest" ? Number(b.t.status === "New") - Number(a.t.status === "New") : 0)
-    || +new Date(a.t.closing) - +new Date(b.t.closing));
+  const visibleList = [...list].sort((a, b) => {
+    if (tenderTab === "all" && sortBy === "amount") return b.t.estimatedCost - a.t.estimatedCost;
+    if (tenderTab === "all" && sortBy === "match") return b.score - a.score || +new Date(a.t.closing) - +new Date(b.t.closing);
+    if (tenderTab === "all" && sortBy === "newest") return Number(b.t.status === "New") - Number(a.t.status === "New") || b.t.id.localeCompare(a.t.id);
+    return urgencyOf(daysLeftOf(a.t.closing, now)).rank - urgencyOf(daysLeftOf(b.t.closing, now)).rank
+      || (tenderTab === "latest" ? Number(b.t.status === "New") - Number(a.t.status === "New") : 0)
+      || +new Date(a.t.closing) - +new Date(b.t.closing);
+  });
+  const fmtM = (n: number) => `PKR ${Math.round(n / 1e6)}M`;
+  const amountBand = (lo: number, hi: number) => minBudget === lo && maxBudget === hi;
+  const setAmountBand = (lo: number, hi: number) => { if (amountBand(lo, hi)) { setMinBudget(0); setMaxBudget(0); } else { setMinBudget(lo); setMaxBudget(hi); } };
+  const filterTokens: [string, () => void][] = [
+    ...(minBudget > 0 || maxBudget > 0 ? [[`${fmtM(minBudget)}–${maxBudget > 0 ? fmtM(maxBudget) : "∞"}`, () => { setMinBudget(0); setMaxBudget(0); }]] as [string, () => void][] : []),
+    ...provincesSel.map((v) => [v, () => toggleIn(provincesSel, setProvincesSel, v)] as [string, () => void]),
+    ...districtsSel.map((v) => [v, () => toggleIn(districtsSel, setDistrictsSel, v)] as [string, () => void]),
+    ...deptSel.map((v) => [v, () => toggleIn(deptSel, setDeptSel, v)] as [string, () => void]),
+    ...catSel.map((v) => [v, () => toggleIn(catSel, setCatSel, v)] as [string, () => void]),
+    ...sourcesSel.map((v) => [v, () => toggleIn(sourcesSel, setSourcesSel, v)] as [string, () => void]),
+    ...pecSel.map((v) => [`PEC ${v}`, () => toggleIn(pecSel, setPecSel, v)] as [string, () => void]),
+    ...codesSel.map((v) => [v, () => toggleIn(codesSel, setCodesSel, v)] as [string, () => void]),
+    ...(datePreset !== "any" ? [[`${tr("closingWord")} ${datePreset === "today" ? tr("closingToday") : datePreset}`, () => setDatePreset("any")]] as [string, () => void][] : []),
+    ...(dateFrom || dateTo ? [[`${dateFrom || "…"} — ${dateTo || "…"}`, () => { setDateFrom(""); setDateTo(""); }]] as [string, () => void][] : []),
+    ...statusSel.map((v) => [v, () => toggleIn(statusSel, setStatusSel, v)] as [string, () => void]),
+    ...(corrigendumOnly ? [[tr("corrigendumOnly"), () => setCorrigendumOnly(false)]] as [string, () => void][] : []),
+    ...(minMatch > 0 ? [[`AI ${minMatch}%+`, () => setMinMatch(0)]] as [string, () => void][] : []),
+    ...(query ? [[`“${query}”`, () => setQuery("")]] as [string, () => void][] : []),
+  ];
   const groupCounts = visibleList.reduce<Record<string, number>>((acc, x) => { const k = urgencyOf(daysLeftOf(x.t.closing, now)).key; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
   const groupLabel = (k: string) => k === "week" ? tr("groupWeek") : k === "next" ? tr("groupNextWeek") : k === "closed" ? tr("groupClosed") : tr("groupLater");
   const totalPages = Math.max(1, Math.ceil(visibleList.length / pageSize));
@@ -492,50 +529,141 @@ export default function DashboardClient() {
         <section id="all-tenders" className="card tp-panel min-w-0 scroll-mt-24 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-1 pt-3.5">
             <h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▤</span>{tenderTab === "all" ? tr("tabAll") : tr("tabLatest")} <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{visibleList.length}/{tenders.length}</span></h2>
-            <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => { const tab = v as "latest" | "all"; setTenderTab(tab); if (tab === "latest") { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); setDatePreset("any"); setDateYear("All"); setDateMonth("All"); setDateFrom(""); setDateTo(""); setCalOpen(false); } }}
+            <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => { const tab = v as "latest" | "all"; setTenderTab(tab); if (tab === "latest") clearAllFilters(); }}
               options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
           </div>
-          {tenderTab === "all" && <>
-          <div className="tp-chips" role="group" aria-label="Quick filters">
-            {["All", "Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((pr) => (
-              <button key={pr} type="button" aria-pressed={province === pr} className="tp-chip" data-active={province === pr}
-                onClick={() => { setProvince(pr); setDistrict("All"); }}>
-                {pr === "All" ? tr("allProvinces") : pr}<span className="tp-chip-count">{pr === "All" ? tenders.length : tenders.filter((t) => t.province === pr).length}</span>
+          {tenderTab === "all" && (
+            <div className="px-4 pb-2 lg:hidden">
+              <button type="button" aria-expanded={railOpen} onClick={() => setRailOpen(!railOpen)}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#B9CBD6] bg-white text-[13.5px] font-bold text-[#102B3F]">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#087F65" strokeWidth="2.2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                {tr("filtersWord")}{filterTokens.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#087F65] px-1 text-[11px] font-extrabold text-white">{filterTokens.length}</span>}
+                <span aria-hidden>{railOpen ? "▴" : "▾"}</span>
               </button>
-            ))}
-            <span className="tp-chip-sep" aria-hidden />
-            {[["any", tr("anyDate")], ["7d", tr("next7")], ["14d", tr("next14")], ["30d", tr("next30")]].map(([v, label]) => (
-              <button key={v} type="button" aria-pressed={datePreset === v} className="tp-chip" data-active={datePreset === v} onClick={() => setDatePreset(v)}>{label}</button>
-            ))}
-            <span className="tp-chip-sep" aria-hidden />
-            {[[0, tr("aiAny")], [65, tr("ai65")], [80, tr("ai80")]].map(([v, label]) => (
-              <button key={v} type="button" aria-pressed={minMatch === v} className="tp-chip" data-active={minMatch === v} onClick={() => setMinMatch(Number(v))}>{label}</button>
-            ))}
-            {(province !== "All" || datePreset !== "any" || minMatch > 0) && (
-              <button type="button" className="tp-chip tp-chip-clear" onClick={() => { setProvince("All"); setDistrict("All"); setDatePreset("any"); setMinMatch(0); }}>× {tr("clearWord")}</button>
-            )}
-          </div>
-          <div className="border-y border-[#E2E8F0] bg-[#F8FAFC] px-3 py-3 sm:px-4">
-            <div className="grid gap-2.5 lg:grid-cols-[minmax(240px,1.5fr)_repeat(4,minmax(130px,1fr))]">
-              <label className="text-[12px] font-bold text-[#475569]">{tr("searchTenders")}
-                <span className="relative mt-1 block">
-                  <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                  <input type="search" value={query} onChange={(e)=>setQuery(e.target.value)} placeholder={tr("searchPlaceholder")} className="!mt-0 !min-h-[44px] !rounded-xl !bg-white !pl-9 !pr-9" />
-                  {query && <button type="button" aria-label="Clear search" onClick={()=>setQuery("")} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-lg text-[#64748B] hover:bg-slate-100">×</button>}
-                </span>
-              </label>
-              <label className="text-[12px] font-bold text-[#475569]">{tr("dateFilter")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={datePreset} onChange={(e)=>setDatePreset(e.target.value)}><option value="any">{tr("anyDate")}</option><option value="today">{tr("closingToday")}</option><option value="7d">{tr("next7")}</option><option value="14d">{tr("next14")}</option><option value="30d">{tr("next30")}</option><option value="month">{tr("thisMonth")}</option><option value="year">{tr("thisYear")}</option></select></label>
-              <label className="text-[12px] font-bold text-[#475569]">{tr("year")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={dateYear} onChange={(e)=>setDateYear(e.target.value)}>{years.map(y=><option key={y} value={y}>{y==="All"?tr("allYears"):y}</option>)}</select></label>
-              <label className="text-[12px] font-bold text-[#475569]">{tr("month")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={dateMonth} onChange={(e)=>setDateMonth(e.target.value)}><option value="All">{tr("allMonths")}</option>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
-              <div className="relative text-[12px] font-bold text-[#475569]">{tr("pickDates")}
+            </div>
+          )}
+          <div className={tenderTab === "all" ? "grid lg:grid-cols-[302px_minmax(0,1fr)]" : ""}>
+          {tenderTab === "all" && (
+          <aside aria-label={tr("filtersWord")} className={`tp-rail border-t border-[#EDF2F5] lg:border-e lg:border-t-0 ${railOpen ? "block" : "hidden"} lg:block`}>
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("searchWord")}</span></p>
+              <span className="relative block">
+                <svg className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("searchPlaceholder")} aria-label={tr("searchTenders")} className="!mt-0 !min-h-[42px] !rounded-xl !bg-[#F8FAFC] !ps-9 !pe-9 !text-[13px]" />
+                {query && <button type="button" aria-label={tr("clearWord")} onClick={() => setQuery("")} className="absolute end-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-lg text-[#64748B] hover:bg-slate-100">×</button>}
+              </span>
+            </div>
+
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("amountWord")} ({tr("estimatedCostWord")})</span><b className="mono">{minBudget > 0 || maxBudget > 0 ? `${fmtM(minBudget)} – ${maxBudget > 0 ? fmtM(maxBudget) : "∞"}` : tr("anyAmount")}</b></p>
+              <div className="flex items-center gap-2">
+                <label className="flex-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"><span className="block text-[9.5px] font-extrabold uppercase tracking-[.12em] text-[#94A3B8]">{tr("minimumWord")}</span>
+                  <span className="flex items-baseline gap-1"><span className="text-[11px] font-bold text-[#64748B]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("minimumWord")} value={minBudget ? Math.round(minBudget / 1e6) : ""} placeholder="0" onChange={(e) => setMinBudget(Math.max(0, Math.min(+e.target.value || 0, maxBudget ? maxBudget / 1e6 : amountCapM)) * 1e6)} className="mono !mt-0 !min-h-0 !border-0 !bg-transparent !p-0 !text-[14px] !font-bold" /><span className="text-[11px] font-bold text-[#64748B]">M</span></span></label>
+                <span aria-hidden className="text-[#CBD5E1]">—</span>
+                <label className="flex-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"><span className="block text-[9.5px] font-extrabold uppercase tracking-[.12em] text-[#94A3B8]">{tr("maximumWord")}</span>
+                  <span className="flex items-baseline gap-1"><span className="text-[11px] font-bold text-[#64748B]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("maximumWord")} value={maxBudget ? Math.round(maxBudget / 1e6) : ""} placeholder={String(amountCapM)} onChange={(e) => setMaxBudget(Math.max(minBudget / 1e6, Math.min(+e.target.value || 0, amountCapM)) * 1e6)} className="mono !mt-0 !min-h-0 !border-0 !bg-transparent !p-0 !text-[14px] !font-bold" /><span className="text-[11px] font-bold text-[#64748B]">M</span></span></label>
+              </div>
+              <div className="tp-dual mt-1.5" dir="ltr">
+                <span className="track" />
+                <span className="fill" style={{ left: `${(minBudget / 1e6 / amountCapM) * 100}%`, right: `${100 - ((maxBudget ? maxBudget / 1e6 : amountCapM) / amountCapM) * 100}%` }} />
+                <input type="range" min={0} max={amountCapM} step={1} aria-label={tr("minimumWord")} value={Math.round(minBudget / 1e6)} onChange={(e) => setMinBudget(Math.min(+e.target.value, maxBudget ? maxBudget / 1e6 : amountCapM) * 1e6)} />
+                <input type="range" min={0} max={amountCapM} step={1} aria-label={tr("maximumWord")} value={maxBudget ? Math.round(maxBudget / 1e6) : amountCapM} onChange={(e) => { const v = +e.target.value; setMaxBudget(v >= amountCapM ? 0 : Math.max(v, minBudget / 1e6) * 1e6); }} />
+              </div>
+              <div className="mono flex justify-between text-[10.5px] font-semibold text-[#94A3B8]" dir="ltr"><span>0</span><span>{Math.round(amountCapM / 4)}M</span><span>{Math.round(amountCapM / 2)}M</span><span>{amountCapM}M+</span></div>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {([[0, 10e6, `${tr("underWord")} 10M`], [10e6, 50e6, "10–50M"], [50e6, 100e6, "50–100M"], [100e6, 0, "100M+"]] as [number, number, string][]).map(([lo, hi, label]) => (
+                  <button key={label} type="button" aria-pressed={amountBand(lo, hi)} data-on={amountBand(lo, hi)} className="tp-fchip" onClick={() => setAmountBand(lo, hi)}>{label}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("provinceWord")}</span></p>
+              <button type="button" aria-pressed={!provincesSel.length} data-on={!provincesSel.length} className="tp-check" onClick={() => { setProvincesSel([]); setDistrictsSel([]); }}>
+                <span className="box" aria-hidden>{!provincesSel.length ? "✓" : ""}</span>{tr("allProvinces")}<span className="cnt mono">{tenders.length}</span></button>
+              {["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((pr) => (
+                <button key={pr} type="button" aria-pressed={provincesSel.includes(pr)} data-on={provincesSel.includes(pr)} className="tp-check" onClick={() => toggleIn(provincesSel, setProvincesSel, pr)}>
+                  <span className="box" aria-hidden>{provincesSel.includes(pr) ? "✓" : ""}</span>{pr}<span className="cnt mono">{countOf((t) => t.province === pr)}</span></button>
+              ))}
+            </div>
+
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("district")}</span></p>
+              <input type="search" value={districtQuery} onChange={(e) => setDistrictQuery(e.target.value)} placeholder={tr("searchDistrict")} aria-label={tr("searchDistrict")} className="!mt-0 !min-h-[40px] !rounded-xl !bg-[#F8FAFC] !text-[13px]" />
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {districts.filter((d) => d.toLowerCase().includes(districtQuery.toLowerCase())).map((d) => (
+                  <button key={d} type="button" aria-pressed={districtsSel.includes(d)} data-on={districtsSel.includes(d)} className="tp-fchip" onClick={() => toggleIn(districtsSel, setDistrictsSel, d)}>{d}<span className="cnt mono">{countOf((t) => t.district === d)}</span></button>
+                ))}
+                {!districts.filter((d) => d.toLowerCase().includes(districtQuery.toLowerCase())).length && <p className="text-[12.5px] text-[#94A3B8]">{tr("noMatch")}</p>}
+              </div>
+            </div>
+
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("department")}</span>{deptSel.length > 0 && <b>{deptSel.length}</b>}</p>
+              <span className="relative block">
+                <input type="search" value={deptQuery} onChange={(e) => setDeptQuery(e.target.value)} placeholder={tr("searchDepartment")} aria-label={tr("searchDepartment")} className="!mt-0 !min-h-[40px] !rounded-xl !bg-[#F8FAFC] !pe-9 !text-[13px]" />
+                {deptQuery && <button type="button" aria-label={tr("clearWord")} onClick={() => setDeptQuery("")} className="absolute end-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-lg text-[#64748B] hover:bg-slate-100">×</button>}
+              </span>
+              <div className="mt-1.5">
+                {departments.filter((d) => d.toLowerCase().includes(deptQuery.toLowerCase())).slice(0, showAllDepts || deptQuery ? undefined : 4).map((d) => (
+                  <button key={d} type="button" aria-pressed={deptSel.includes(d)} data-on={deptSel.includes(d)} className="tp-check" onClick={() => toggleIn(deptSel, setDeptSel, d)}>
+                    <span className="box" aria-hidden>{deptSel.includes(d) ? "✓" : ""}</span><span className="min-w-0 truncate">{d}</span><span className="cnt mono">{countOf((t) => t.department === d)}</span></button>
+                ))}
+                {!departments.filter((d) => d.toLowerCase().includes(deptQuery.toLowerCase())).length && <p className="py-1 text-[12.5px] text-[#94A3B8]">{tr("noMatch")}</p>}
+              </div>
+              {departments.length > 4 && !deptQuery && (
+                <button type="button" aria-expanded={showAllDepts} className="mt-1 min-h-9 text-[13px] font-bold text-[#1A6FD4] hover:underline" onClick={() => setShowAllDepts(!showAllDepts)}>{showAllDepts ? tr("showLessWord") : `${tr("showAllDepartments")} ↓`}</button>
+              )}
+            </div>
+
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("workCategory")}</span></p>
+              <div className="flex flex-wrap gap-1.5">
+                {workCategories.map((c) => (
+                  <button key={c} type="button" aria-pressed={catSel.includes(c)} data-on={catSel.includes(c)} className="tp-fchip" onClick={() => toggleIn(catSel, setCatSel, c)}>{c}<span className="cnt mono">{countOf((t) => t.category === c)}</span></button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("sourceWord")}</span></p>
+              <div className="flex flex-wrap gap-1.5">
+                {sourceOptions.map((src) => (
+                  <button key={src} type="button" aria-pressed={sourcesSel.includes(src)} data-on={sourcesSel.includes(src)} className="tp-fchip" onClick={() => toggleIn(sourcesSel, setSourcesSel, src)}>{src}<span className="cnt mono">{countOf((t) => t.source === src)}</span></button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("pecCatCode")}</span></p>
+              <div className="flex flex-wrap gap-1.5">
+                {["C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"].map((c) => (
+                  <button key={c} type="button" aria-pressed={pecSel.includes(c)} data-on={pecSel.includes(c)} className="tp-fchip mono" onClick={() => toggleIn(pecSel, setPecSel, c)}>{c}</button>
+                ))}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {codes.map((c) => (
+                  <button key={c} type="button" aria-pressed={codesSel.includes(c)} data-on={codesSel.includes(c)} className="tp-fchip mono" onClick={() => toggleIn(codesSel, setCodesSel, c)}>{c}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("dateFilter")}</span></p>
+              <div className="tp-seg" role="group" aria-label={tr("dateFilter")}>
+                {[["7d", "7d"], ["14d", "14d"], ["30d", "30d"], ["any", tr("all")]].map(([v, label]) => (
+                  <button key={v} type="button" aria-pressed={datePreset === v} data-on={datePreset === v} onClick={() => setDatePreset(v)}>{label}</button>
+                ))}
+              </div>
+              <div className="relative mt-2.5">
                 <button type="button" aria-haspopup="dialog" aria-expanded={calOpen} onClick={() => setCalOpen(!calOpen)}
-                  className="mt-1 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 text-left text-[13px] font-semibold text-[#102B3F] transition hover:border-[#087F65]">
-                  <span className="mono truncate">{dateFrom || dateTo ? `${dateFrom || "…"} — ${dateTo || "…"}` : tr("anyDate")}</span>
+                  className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-start text-[13px] font-semibold text-[#102B3F] transition hover:border-[#087F65]">
+                  <span className="mono truncate">{dateFrom || dateTo ? `${dateFrom || "…"} — ${dateTo || "…"}` : `${tr("pickDates")} · ${calMonth.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`}</span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#087F65" strokeWidth="2" aria-hidden><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
                 </button>
                 {calOpen && <>
                   <button type="button" aria-label={tr("close")} className="fixed inset-0 z-[55] cursor-default bg-transparent" onClick={() => setCalOpen(false)} />
-                  <div role="dialog" aria-label={tr("deadlineTimeline")} className="tp-cal-pop" onKeyDown={(e) => { if (e.key === "Escape") setCalOpen(false); }}>
+                  <div role="dialog" aria-label={tr("deadlineTimeline")} className="tp-cal-pop !start-0 !end-auto" onKeyDown={(e) => { if (e.key === "Escape") setCalOpen(false); }}>
                     <div className="mb-2 flex items-center justify-between">
                       <button type="button" aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-slate-100" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}>‹</button>
                       <b className="text-[14px] text-[#102B3F]">{calMonth.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</b>
@@ -559,11 +687,6 @@ export default function DashboardClient() {
                         </button>;
                       })}
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold text-[#64748B]">
-                      <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#EF4444]"/>{tr("groupWeek")}</span>
-                      <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#059669]"/>{tr("groupNextWeek")}</span>
-                      <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#6366F1]"/>{tr("groupLater")}</span>
-                    </div>
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       <label className="text-[11px]">{tr("fromDate")}<input type="date" className="!min-h-10 !rounded-lg" value={dateFrom} max={dateTo||undefined} onChange={(e)=>setDateFrom(e.target.value)} /></label>
                       <label className="text-[11px]">{tr("toDate")}<input type="date" className="!min-h-10 !rounded-lg" value={dateTo} min={dateFrom||undefined} onChange={(e)=>setDateTo(e.target.value)} /></label>
@@ -575,13 +698,53 @@ export default function DashboardClient() {
                   </div>
                 </>}
               </div>
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
+                <label className="text-[11px] font-bold text-[#64748B]">{tr("year")}<select className="!min-h-[40px] !rounded-xl !bg-[#F8FAFC] !text-[13px]" value={dateYear} onChange={(e)=>setDateYear(e.target.value)}>{years.map(y=><option key={y} value={y}>{y==="All"?tr("allYears"):y}</option>)}</select></label>
+                <label className="text-[11px] font-bold text-[#64748B]">{tr("month")}<select className="!min-h-[40px] !rounded-xl !bg-[#F8FAFC] !text-[13px]" value={dateMonth} onChange={(e)=>setDateMonth(e.target.value)}><option value="All">{tr("allMonths")}</option>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
+              </div>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#64748B]">
-              <span aria-live="polite"><b className="mono text-[#102B3F]">{visibleList.length}</b> {tr("results")}{visibleList.length>0 && <> · {tr("showing")} <span className="mono">{(safePage-1)*pageSize+1}–{Math.min(safePage*pageSize,visibleList.length)}</span></>}</span>
-              {(query||datePreset!=="any"||dateYear!=="All"||dateMonth!=="All"||dateFrom||dateTo) && <button type="button" className="min-h-9 rounded-full px-3 font-bold text-[#087F65] hover:bg-[#ECFDF5]" onClick={()=>{setQuery("");setDatePreset("any");setDateYear("All");setDateMonth("All");setDateFrom("");setDateTo("");}}>{tr("clearSearchDate")}</button>}
+
+            <div className="tp-rail-sec">
+              <p className="tp-rail-label"><span>{tr("statusWord")}</span></p>
+              <div className="flex flex-wrap gap-1.5">
+                {["New", "Closing Soon", "Extended", "Closed"].map((st) => (
+                  <button key={st} type="button" aria-pressed={statusSel.includes(st)} data-on={statusSel.includes(st)} className="tp-fchip" onClick={() => toggleIn(statusSel, setStatusSel, st)}>{st}<span className="cnt mono">{countOf((t) => (t.status === "Corrigendum Updated" ? "Extended" : t.status) === st)}</span></button>
+                ))}
+              </div>
+              <div className="mt-3 space-y-1">
+                <button type="button" role="switch" aria-checked={corrigendumOnly} className="flex min-h-11 w-full items-center justify-between gap-3 text-[13.5px] font-medium text-[#334155]" onClick={() => setCorrigendumOnly(!corrigendumOnly)}>
+                  {tr("corrigendumOnly")}<span className="tp-switch" data-on={corrigendumOnly} aria-hidden /></button>
+                <button type="button" role="switch" aria-checked={minMatch >= 80} className="flex min-h-11 w-full items-center justify-between gap-3 text-[13.5px] font-medium text-[#334155]" onClick={() => setMinMatch(minMatch >= 80 ? 0 : 80)}>
+                  {tr("ai80Only")}<span className="tp-switch" data-on={minMatch >= 80} aria-hidden /></button>
+              </div>
             </div>
-          </div>
-          </>}
+
+            <div className="tp-rail-sec !border-b-0">
+              <button type="button" className="min-h-12 w-full rounded-full bg-[#087F65] text-[14.5px] font-bold text-white shadow-[0_8px_18px_rgba(8,127,101,.28)] transition hover:bg-[#066B55]"
+                onClick={() => { setRailOpen(false); document.getElementById("all-tenders")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+                {tr("showTenders")} · <span className="mono">{visibleList.length}</span></button>
+              <button type="button" className="mt-2 min-h-12 w-full rounded-full border border-[#E2E8F0] bg-white text-[14px] font-bold text-[#102B3F] transition hover:border-[#B91C1C] hover:text-[#B91C1C]" onClick={clearAllFilters}>{tr("clearAllFilters")}</button>
+            </div>
+          </aside>
+          )}
+          <div className="min-w-0">
+          {tenderTab === "all" && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#EDF2F5] px-3 py-2.5 sm:px-4 lg:border-t-0">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5" aria-live="polite">
+                {filterTokens.length ? filterTokens.map(([label, clear]) => (
+                  <span key={label} className="tp-token">{label}<button type="button" aria-label={`${tr("clearWord")} ${label}`} onClick={clear}>×</button></span>
+                )) : <span className="text-[12.5px] font-semibold text-[#94A3B8]"><b className="mono text-[#102B3F]">{visibleList.length}</b> {tr("results")}</span>}
+                {filterTokens.length > 0 && <span className="text-[12.5px] font-semibold text-[#94A3B8]"><b className="mono text-[#102B3F]">{visibleList.length}</b> {tr("results")}</span>}
+              </div>
+              <div className="flex items-center gap-1 text-[12.5px] text-[#64748B]" role="group" aria-label={tr("sortWord")}>
+                <span className="me-0.5 font-bold">{tr("sortWord")}:</span>
+                {([["closing", tr("sortClosing")], ["amount", tr("sortAmount")], ["match", tr("sortMatch")], ["newest", tr("sortNewest")]] as const).map(([v, label], i) => (
+                  <span key={v} className="flex items-center gap-1">{i > 0 && <span aria-hidden className="text-[#CBD5E1]">·</span>}
+                    <button type="button" aria-pressed={sortBy === v} onClick={() => setSortBy(v)} className={`min-h-9 rounded-full px-2 font-semibold transition ${sortBy === v ? "font-extrabold text-[#102B3F] underline decoration-[#087F65] decoration-2 underline-offset-4" : "hover:text-[#087F65]"}`}>{label}{sortBy === v ? " ↓" : ""}</button></span>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="grid gap-2.5 p-3 md:hidden">
             {pagedList.flatMap(({ t, score }, idx) => {
               const g = urgencyOf(daysLeftOf(t.closing, now)).key;
@@ -672,27 +835,10 @@ export default function DashboardClient() {
             </div>
             <span className="mono text-[12px] text-[#64748B]">{tr("page")} {safePage}/{totalPages}</span>
           </nav>
+          </div>
+          </div>
         </section>
         </div>
-        {tenderTab === "all" && (
-        <div className="card p-4 mt-4" aria-label="Tender filters">
-          <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 className="font-bold">Tender Filters</h2><p className="text-xs text-muted">Source, province, PEC and budget — live filtering. Use the header search icon for keyword search.</p></div>
-          <button className="btn-ghost !py-1.5" onClick={() => { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); setDatePreset("any"); setDateYear("All"); setDateMonth("All"); setDateFrom(""); setDateTo(""); }}>Reset filters</button></div>
-          {query && <p className="mb-2.5 flex flex-wrap items-center gap-2 text-[13px]"><span className="rounded-full bg-[#ECFDF5] px-3 py-1 font-semibold text-[#087F65]">Search: “{query}”</span><button type="button" className="font-semibold text-[#64748B] underline-offset-2 hover:underline" onClick={() => setQuery("")}>Clear</button></p>}
-          <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-5">
-          <label>Source<select value={source} onChange={(e) => setSource(e.target.value)}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</select></label>
-          <label>Province<select value={province} onChange={(e) => { setProvince(e.target.value); setDistrict("All"); }}>{["All", "Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((x) => <option key={x}>{x}</option>)}</select></label>
-          <label>{tr("district")}<select value={district} onChange={(e) => setDistrict(e.target.value)}>{districts.map((x) => <option key={x}>{x}</option>)}</select></label>
-          <label>PEC category<select value={pec} onChange={(e) => setPec(e.target.value)}>{["All", "C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"].map((x) => <option key={x}>{x}</option>)}</select></label>
-          <label>PEC code<select value={code} onChange={(e) => setCode(e.target.value)}>{codes.map((x) => <option key={x}>{x}</option>)}</select></label>
-          <label>Status<select value={status} onChange={(e) => setStatus(e.target.value as (typeof STATUSES)[number])}>{STATUSES.map((x) => <option key={x}>{x}</option>)}</select></label>
-          <label>Min budget PKR<input type="number" min={0} value={minBudget || ""} placeholder="0" onChange={(e) => setMinBudget(+e.target.value || 0)} /></label>
-          <label>Max budget PKR<input type="number" min={0} value={maxBudget || ""} placeholder="Any" onChange={(e) => setMaxBudget(+e.target.value || 0)} /></label>
-          <label>AI match<select aria-label="Minimum AI match score" value={minMatch} onChange={(e) => setMinMatch(Number(e.target.value))}>
-            <option value={0}>{tr("aiAny")}</option><option value={65}>{tr("ai65")}</option><option value={80}>{tr("ai80")}</option></select></label>
-          </div>
-        </div>
-        )}
         <p className="text-xs text-muted mt-2">AI match is calculated live from your saved PEC codes, districts and budget band{profile.pecCodes?.length ? "" : " — set your profile on the Alerts page, otherwise a baseline score is used"}.</p>
         {added && <p className="text-sm font-semibold mt-2" style={{ color: "#087F65" }}>{added} <Link className="underline" href="/dashboard/bid-room">Open Bid Room</Link></p>}
 
