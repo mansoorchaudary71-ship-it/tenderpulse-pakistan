@@ -6,6 +6,7 @@ import { apiPath, PROFILE_KEY } from "@/lib/match";
 import { loadAlertPrefs, storeAlertPrefs, inQuietHours, type AlertPrefs } from "@/lib/alert-prefs";
 import { buildDigestPreview, digestShareText, digestTenderLine, digestReminderState, loadDigestReminder, storeDigestReminder, markDigestDone, pktDate, type DigestPreview } from "@/lib/digest";
 import { fmtPKR } from "@/lib/data";
+import { syncDigestReminderAlert } from "@/lib/notifications";
 
 export default function AlertsClient() {
   const { demo, user, accessToken } = useAuth();
@@ -32,7 +33,10 @@ export default function AlertsClient() {
     try { setSaved(JSON.parse(localStorage.getItem(PROFILE_KEY) || "null")); } catch { /* noop */ }
     setPrefs(loadAlertPrefs());
     setDigest(buildDigestPreview()); refreshReminder();
-  }, []);
+    /* Due reminder also lands as one deduped in-app notification. */
+    syncDigestReminderAlert({ demo, userId: user?.id }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo, user?.id]);
 
   async function submit(e: any) {
     e.preventDefault();

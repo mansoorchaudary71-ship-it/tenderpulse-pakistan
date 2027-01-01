@@ -223,7 +223,32 @@ WhatsApp Business API · automated payment gateway (Phase 2).
   /admin) + red banner in Admin takedown section. Targets, not
   guarantees. No schema change needed for tranche 9.
 
+## Tranche 10 built (2027-01-01, same day)
+- PEC limits CSV import/export (Admin → PEC category limits): columns
+  `category,limit_pkr,no_limit,source_url,effective_from,note`, shared
+  quoted-field parser (`parseCsvTable`), unknown/duplicate categories
+  and bad figures reported + skipped, import stages in the editor only
+  until Save; Export CSV/Excel + CSV template. Verified rule unchanged
+  (limit/no-limit + official source), nothing invented.
+- Winner analytics department drilldown (dashboard award panel): each
+  verified winner expands to per-department wins/share/total/average/
+  latest + the verified award rows with official-notice links;
+  drilldown CSV export. Unverified winners never appear.
+- Digest reminder in-app notification: once today's digest time (PKT)
+  passes and the digest is not copied/shared/snoozed, one deduped
+  notification per PKT date (`digest-reminder:YYYY-MM-DD`, href
+  Alerts) via `syncAllAlerts` + Alerts page. In-app only — nothing
+  sent until Resend/WhatsApp.
+- Duplicate-group rename/merge groups (Admin): assigned groups listed
+  by group with members; rename relabels all members, merge moves all
+  members into another existing group; browser store +
+  `duplicate_group_id` sync. Records stay published, never merged.
+- Takedown SLA breach digest in admin freshness panel: ack/decision
+  breach counts row + copyable plain-text digest (breaches, open,
+  oldest open) in Freshness & accuracy. Targets, not guarantees.
+  No schema change needed for tranche 10.
+
 ## Next possible without those
-PEC limits CSV import/export · winner analytics department drilldown ·
-digest reminder in-app notification · duplicate-group rename/merge
-groups · takedown SLA breach digest in admin freshness panel.
+PEC limits/codes verified-entry audit log · winner drilldown by
+province · digest reminder snooze from notification · duplicate-group
+history/audit trail · SLA digest scheduled copy reminder.

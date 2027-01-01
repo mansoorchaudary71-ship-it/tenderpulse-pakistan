@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { awardTracking, fmtPKR, type Tender } from "@/lib/data";
-import { awardVerified, awardAnalytics, winnerAnalytics, awardsForDepartment, type AwardResult } from "@/lib/awards";
+import { awardVerified, awardAnalytics, winnerAnalytics, winnerDepartmentDrilldown, awardsForDepartment, type AwardResult } from "@/lib/awards";
 import { StatusBadge } from "@/components/Intelligence";
 import { exportCsv, exportExcel } from "@/lib/exports";
 
@@ -107,9 +108,13 @@ const winnerRows = (rows: ReturnType<typeof winnerAnalytics>) => rows.map((w) =>
   Note: "Source-verified award notices only",
 }));
 
-/** Award history by winner: verified notices only, honest empty state. */
+/** Award history by winner: verified notices only, honest empty state.
+    Each winner expands into a department drilldown (per-department
+    wins/total/average + the verified award rows behind them). */
 export function WinnerAnalytics({ awards }: { awards: AwardResult[] }) {
   const rows = winnerAnalytics(awards);
+  const [openWinner, setOpenWinner] = useState("");
+  const drill = openWinner ? winnerDepartmentDrilldown(awards, openWinner) : null;
   return (
     <div className="mt-4 rounded-card border border-line bg-slate-50 p-4" aria-label="Award history by winner">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -122,7 +127,7 @@ export function WinnerAnalytics({ awards }: { awards: AwardResult[] }) {
       </div>
       {rows.length ? (
         <div className="overflow-x-auto mt-2"><table>
-          <thead><tr><th>Winner</th><th>Verified wins</th><th>Share</th><th>Verified total</th><th>Average award</th><th>Departments</th><th>Latest</th></tr></thead>
+          <thead><tr><th>Winner</th><th>Verified wins</th><th>Share</th><th>Verified total</th><th>Average award</th><th>Departments</th><th>Latest</th><th>Drilldown</th></tr></thead>
           <tbody>{rows.map((w) => (
             <tr key={w.winner}>
               <td><b>{w.winner}</b></td>
@@ -131,9 +136,47 @@ export function WinnerAnalytics({ awards }: { awards: AwardResult[] }) {
               <td className="mono">{w.averageAwardPkr != null ? fmtPKR(w.averageAwardPkr) : "—"}</td>
               <td>{w.departments.join(", ") || "—"}</td>
               <td className="mono">{w.latestAwardedOn || "—"}</td>
+              <td><button type="button" className="btn-ghost !py-1 text-xs" aria-expanded={openWinner === w.winner}
+                onClick={() => setOpenWinner(openWinner === w.winner ? "" : w.winner)}>
+                {openWinner === w.winner ? "Hide departments" : "Departments"}</button></td>
             </tr>))}
           </tbody></table></div>
       ) : <p className="mt-2 text-sm text-muted">No source-verified winner recorded yet — winners appear here only from official award notices.</p>}
+      {drill && (
+        <div className="mt-3 rounded-xl border border-line bg-white p-3" aria-label={`Department drilldown for ${openWinner}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-bold">{openWinner} — by department (verified)</h4>
+            <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => exportCsv(
+              `tenderpulse-winner-${openWinner.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-departments`,
+              drill.departments.map((d) => ({
+                Winner: openWinner, Department: d.department, VerifiedWins: d.wins,
+                ShareOfWinnerWinsPct: d.shareOfWinnerWins, VerifiedTotalPkr: d.totalAwardedPkr || "",
+                AverageAwardPkr: d.averageAwardPkr ?? "", LatestAwardedOn: d.latestAwardedOn,
+                Note: "Source-verified award notices only",
+              })))}>Export drilldown CSV</button>
+          </div>
+          <div className="overflow-x-auto mt-2"><table>
+            <thead><tr><th>Department</th><th>Wins</th><th>Share of winner</th><th>Verified total</th><th>Average award</th><th>Latest</th></tr></thead>
+            <tbody>{drill.departments.map((d) => (
+              <tr key={d.department}>
+                <td><b>{d.department}</b></td>
+                <td className="mono">{d.wins}</td><td className="mono">{d.shareOfWinnerWins}%</td>
+                <td className="mono">{d.totalAwardedPkr > 0 ? fmtPKR(d.totalAwardedPkr) : "Not in notice"}</td>
+                <td className="mono">{d.averageAwardPkr != null ? fmtPKR(d.averageAwardPkr) : "—"}</td>
+                <td className="mono">{d.latestAwardedOn || "—"}</td>
+              </tr>))}
+            </tbody></table></div>
+          <ul className="mt-2 space-y-1 text-sm">
+            {drill.rows.slice(0, 10).map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line px-2 py-1.5">
+                <span className="min-w-0 flex-1"><b>{a.tenderTitle}</b>
+                  <span className="block text-xs text-muted">{a.department || "Department not recorded"}{a.awardedOn ? ` · ${a.awardedOn}` : ""}{a.amount ? ` · ${fmtPKR(Number(a.amount))}` : ""}</span></span>
+                <a className="py-1 text-xs font-semibold text-[#087F65] underline" href={a.sourceUrl} target="_blank" rel="noopener noreferrer">Official notice ↗</a>
+              </li>))}
+          </ul>
+          {drill.rows.length > 10 && <p className="mt-1 text-xs text-muted">Showing latest 10 of <span className="mono">{drill.rows.length}</span> verified awards.</p>}
+        </div>
+      )}
       <p className="mt-2 text-xs text-muted">Only winners named in a cited official notice are counted — unverified rows never enter this table.</p>
     </div>
   );

@@ -110,3 +110,35 @@ export function winnerAnalytics(awards: AwardResult[]): WinnerAwardStats[] {
     };
   }).sort((a, b) => b.wins - a.wins || b.totalAwardedPkr - a.totalAwardedPkr);
 }
+
+/** Winner → department drilldown: for one verified winner, per-department
+    wins/total/average/latest plus the underlying verified award rows.
+    Unverified rows never enter, same rule as winnerAnalytics. */
+export type WinnerDepartmentStats = {
+  department: string; wins: number; totalAwardedPkr: number;
+  averageAwardPkr: number | null; latestAwardedOn: string;
+  shareOfWinnerWins: number;
+};
+export function winnerDepartmentDrilldown(awards: AwardResult[], winner: string): {
+  departments: WinnerDepartmentStats[]; rows: AwardResult[];
+} {
+  const rows = awards
+    .filter((a) => awardVerified(a) && norm(a.winner) === norm(winner) && a.winner.trim())
+    .sort((a, b) => (b.awardedOn || "").localeCompare(a.awardedOn || ""));
+  const byDept = new Map<string, AwardResult[]>();
+  for (const a of rows) {
+    const key = a.department.trim() || "Department not recorded";
+    byDept.set(key, [...(byDept.get(key) || []), a]);
+  }
+  const departments = [...byDept.entries()].map(([department, deptRows]) => {
+    const amounts = deptRows.map((a) => Number(a.amount)).filter((n) => n > 0);
+    const total = amounts.reduce((x, y) => x + y, 0);
+    return {
+      department, wins: deptRows.length, totalAwardedPkr: total,
+      averageAwardPkr: amounts.length ? Math.round(total / amounts.length) : null,
+      latestAwardedOn: deptRows.map((a) => a.awardedOn).filter(Boolean).sort().slice(-1)[0] || "",
+      shareOfWinnerWins: rows.length ? Math.round(deptRows.length / rows.length * 100) : 0,
+    };
+  }).sort((a, b) => b.wins - a.wins || b.totalAwardedPkr - a.totalAwardedPkr);
+  return { departments, rows };
+}

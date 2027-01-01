@@ -86,3 +86,22 @@ export function takedownSlaBreaches(rows: TakedownRequest[], now = new Date()) {
     return out;
   });
 }
+
+/** SLA breach digest for the admin freshness panel: one plain-text
+    summary of current breaches (copyable). Targets, not guarantees;
+    measured from the requests on record only. */
+export function takedownSlaDigest(rows: TakedownRequest[], now = new Date()) {
+  const breaches = takedownSlaBreaches(rows, now);
+  const ageing = takedownAgeingReport(rows, now);
+  const ack = breaches.filter((b) => b.kind === "ack");
+  const decision = breaches.filter((b) => b.kind === "decision");
+  const lines = breaches.map((b) =>
+    `- ${b.request.reference} · ${b.kind === "ack" ? "acknowledgement" : "decision"} overdue · ${b.ageBusinessDays} business days · ${b.request.tenderTitle}`);
+  const text = [
+    `Takedown SLA digest — ${breaches.length} breach(es) (${ack.length} acknowledgement, ${decision.length} decision), ${ageing.open} open request(s), oldest open ${ageing.oldestOpenBusinessDays} business days.`,
+    `Targets (not guarantees): acknowledgement ${TAKEDOWN_SLA.acknowledgeBusinessDays} business days, decision ${TAKEDOWN_SLA.decisionBusinessDays} business days.`,
+    ...(lines.length ? lines : ["- No SLA breaches on record."]),
+  ].join("\n");
+  return { breaches, ackOverdue: ack.length, decisionOverdue: decision.length,
+    open: ageing.open, oldestOpenBusinessDays: ageing.oldestOpenBusinessDays, text };
+}

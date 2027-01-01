@@ -56,7 +56,8 @@ export const pecCodeCsvRows = (rows: PecCodeEntry[]) => rows.map((r) => ({
   source_url: r.sourceUrl, effective_from: r.effectiveFrom, note: r.note,
   verified: pecCodeVerified(r) ? "yes" : "no",
 }));
-export function parsePecCodesCsv(text: string): { rows: PecCodeEntry[]; errors: string[] } {
+/** Quoted-field CSV table parser shared by PEC codes/limits import. */
+export function parseCsvTable(text: string): string[][] {
   const src = text.replace(/^\uFEFF/, "");
   const table: string[][] = []; let row: string[] = [], cell = "", quoted = false;
   for (let i = 0; i < src.length; i++) {
@@ -68,6 +69,10 @@ export function parsePecCodesCsv(text: string): { rows: PecCodeEntry[]; errors: 
     else cell += c;
   }
   row.push(cell); if (row.some((x) => x.trim())) table.push(row);
+  return table;
+}
+export function parsePecCodesCsv(text: string): { rows: PecCodeEntry[]; errors: string[] } {
+  const table = parseCsvTable(text);
   if (!table.length) return { rows: [], errors: ["CSV is empty."] };
   const head = table[0].map((h) => h.trim().toLowerCase().replace(/[\s-]+/g, "_"));
   const idx = (names: string[]) => head.findIndex((h) => names.includes(h));

@@ -4,7 +4,7 @@ import { tenders, type Tender } from "@/lib/data";
 import { loadTracked } from "@/lib/tracking";
 import { loadAllSavedSearchScopes, storeSavedSearches, matchesSavedSearch } from "@/lib/saved-searches";
 import { loadProfile, matchScore } from "@/lib/match";
-import { loadAlertPrefs, alertGate, markAlertBatch } from "@/lib/alert-prefs";
+import { loadAlertPrefs, alertGate, markAlertBatch, pktMinutes } from "@/lib/alert-prefs";
 import { takedownSlaBreaches, TAKEDOWN_KEY, type TakedownRequest } from "@/lib/takedown";
 
 /* In-app alert generation (SRS §8): tracked-organization alerts +
@@ -163,8 +163,9 @@ export async function syncSavedSearchAlerts(opts: { demo: boolean; userId?: stri
 export async function syncAllAlerts(opts: { demo: boolean; userId?: string | null }): Promise<AlertSyncResult> {
   const tracked = await persist(opts, trackedAlertCandidates());
   const saved = await syncSavedSearchAlerts(opts);
+  const reminder = await syncDigestReminderAlert(opts).catch(() => []);
   return {
-    created: [...tracked.created, ...saved.created],
+    created: [...tracked.created, ...saved.created, ...reminder],
     held: tracked.held + saved.held,
     heldReason: saved.heldReason || tracked.heldReason,
   };
@@ -205,4 +206,54 @@ export async function syncTakedownSlaAlerts(
     kind: c.kind, dedupe_key: c.dedupeKey, href: c.href,
   })));
   return fresh;
+}
+
+/** Digest-copy reminder as an in-app notification: once today's digest
+    time (PKT) passes and today's digest is not copied/shared/snoozed,
+    one deduped notification per PKT date points to Alerts. In-app
+    only — email/WhatsApp delivery still waits for Resend/WhatsApp.
+    (Reads the reminder store directly; lib/digest imports this file,
+    so importing it back would cycle.) */
+export function digestReminderCandidate(now = new Date()): AppNotification | null {
+  let r = { enabled: true, lastDonePktDate: "", snoozedPktDate: "" };
+  try { r = { ...r, ...JSON.parse(localStorage.getItem("tp-digest-reminder") || "{}") }; } catch { /* defaults */ }
+  if (!r.enabled) return null;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  if (r.lastDonePktDate === today || r.snoozedPktDate === today) return null;
+  const prefs = loadAlertPrefs();
+  const [h, m] = String(prefs.digestTime || "12:00").split(":").map(Number);
+  const dueAt = (Number.isFinite(h) ? h : 12) * 60 + (Number.isFinite(m) ? m : 0);
+  if (pktMinutes(now) < dueAt) return null;
+  return {
+    id: `digest-reminder-${today}`, kind: "digest_reminder", urgent: false,
+    dedupeKey: `digest-reminder:${today}`,
+    title: "Daily digest copy reminder",
+    body: `Today's digest (scheduled ${prefs.digestTime || "12:00"} PKT) has not been copied or shared yet. Open Alerts to copy/share it — delivery by email/WhatsApp starts once Resend/WhatsApp keys connect.`,
+    read: false, href: "/dashboard/alerts", created_at: new Date().toISOString(),
+  };
+}
+export async function syncDigestReminderAlert(
+  opts: { demo: boolean; userId?: string | null },
+): Promise<AppNotification[]> {
+  const candidate = digestReminderCandidate();
+  if (!candidate) return [];
+  /* Not held by quiet hours/frequency: it fires at the user's own
+     scheduled digest time, once per day, deduped. */
+  if (opts.demo) {
+    let existing: AppNotification[] = [];
+    try { existing = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { existing = []; }
+    if (!Array.isArray(existing)) existing = [];
+    if (existing.some((n) => (n.dedupeKey || n.id) === candidate.dedupeKey)) return [];
+    try { localStorage.setItem(KEY, JSON.stringify([candidate, ...existing])); } catch { /* ignore */ }
+    return [candidate];
+  }
+  const sb = getSupabase(); if (!sb || !opts.userId) return [];
+  const { data: existing } = await sb.from("notifications")
+    .select("dedupe_key").eq("user_id", opts.userId).eq("dedupe_key", candidate.dedupeKey);
+  if (existing?.length) return [];
+  const { error } = await sb.from("notifications").insert({
+    user_id: opts.userId, title: candidate.title, body: candidate.body,
+    kind: candidate.kind, dedupe_key: candidate.dedupeKey, href: candidate.href,
+  });
+  return error ? [] : [candidate];
 }

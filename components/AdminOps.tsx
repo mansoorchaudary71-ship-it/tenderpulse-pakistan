@@ -6,10 +6,10 @@ import { demoGet, demoSet } from "@/lib/demo-store";
 import { exportCsv, exportExcel } from "@/lib/exports";
 import { tenders, type Tender } from "@/lib/data";
 import { duplicateScore, liveDuplicatePairs, tenderCandidate } from "@/lib/duplicates";
-import { TAKEDOWN_KEY, takedownAgeingReport, takedownSlaBreaches, type TakedownRequest, type TakedownStatus } from "@/lib/takedown";
+import { TAKEDOWN_KEY, takedownAgeingReport, takedownSlaBreaches, takedownSlaDigest, type TakedownRequest, type TakedownStatus } from "@/lib/takedown";
 import { syncTakedownSlaAlerts } from "@/lib/notifications";
 import { loadPecCodesLocal, storePecCodesLocal, pecCodeVerified, emptyPecCode, pecCodeCsvRows, parsePecCodesCsv, mergePecCodeImport, type PecCodeEntry } from "@/lib/pec-codes";
-import { loadPecLimitsLocal, storePecLimitsLocal, pecLimitVerified, type PecLimit } from "@/lib/pec-limits";
+import { loadPecLimitsLocal, storePecLimitsLocal, pecLimitVerified, pecLimitCsvRows, parsePecLimitsCsv, mergePecLimitImport, type PecLimit } from "@/lib/pec-limits";
 
 /* Admin operations (SRS §9): source registry, moderation queue with manual
    tender entry, coupons. Browser store in demo; Supabase tables
@@ -66,6 +66,8 @@ export default function AdminOps() {
   const [pecCodeRows, setPecCodeRows] = useState<PecCodeEntry[]>([]);
   const [bulkSel, setBulkSel] = useState<string[]>([]);
   const [bulkGroup, setBulkGroup] = useState("");
+  const [groupRename, setGroupRename] = useState<Record<string, string>>({});
+  const [groupMergeInto, setGroupMergeInto] = useState<Record<string, string>>({});
   const [slaNotified, setSlaNotified] = useState(0);
 
   useEffect(() => {
@@ -182,6 +184,7 @@ export default function AdminOps() {
     ["Queue pending / approved / rejected", `${queueBy("pending")} / ${queueBy("approved")} / ${queueBy("rejected")}`],
     ["Queue matches vs live tenders", String(queueLiveMatchesCount)],
     ["Takedown open / actioned", `${takedowns.filter((r) => r.status === "received" || r.status === "under_review").length} / ${takedowns.filter((r) => r.status === "actioned").length}`],
+    ["Takedown SLA breaches (ack / decision)", `${takedownSlaDigest(takedowns).ackOverdue} / ${takedownSlaDigest(takedowns).decisionOverdue}`],
     ["Sources enabled", `${sources.filter((x) => x.enabled).length} / ${sources.length}`],
     ["Agents enabled", `${agents.filter((x) => x.enabled).length} / ${agents.length}`],
     ["Last agent run", agentLogs[0] ? `${agentLogs[0].agent} · ${agentLogs[0].status} · ${agentLogs[0].created_at.slice(0, 16).replace("T", " ")}` : "No live runs recorded yet"],
@@ -372,6 +375,42 @@ export default function AdminOps() {
       setMsg(error ? `PEC limits saved in this browser; database sync failed: ${error.message}`
         : "PEC limits saved. Only rows with an official source link show a figure on Tools.");
     } else setMsg("PEC limits saved in this browser. Only rows with an official source link show a figure on Tools — the rest stay check PEC.");
+  }
+
+  /* PEC limits CSV import: stages rows in the editor only — admin
+     reviews then clicks Save PEC limits. Verified rule unchanged. */
+  async function importPecLimits(file: File) {
+    const text = await file.text();
+    const { rows, errors } = parsePecLimitsCsv(text);
+    if (!rows.length) { setMsg(`PEC limits import failed: ${errors.join(" ") || "no rows found."}`); return; }
+    const merged = mergePecLimitImport(pecLimits, rows);
+    setPecLimits(merged.rows);
+    setMsg(`PEC limits CSV staged: ${merged.updated} categor${merged.updated === 1 ? "y" : "ies"} updated in the editor — review, then Save PEC limits.${errors.length ? " Notes: " + errors.join(" ") : ""}`);
+  }
+
+  /* Duplicate-group rename / merge groups: renaming a group relabels
+     every member; merging moves all members of one group into another
+     existing group. Grouping only — tenders stay published, nothing
+     is merged or deleted as records. */
+  async function renameDupGroup(oldGroup: string, newGroupRaw: string) {
+    const newGroup = newGroupRaw.trim();
+    if (!newGroup) { setMsg("Enter a new group name first."); return; }
+    if (newGroup === oldGroup) { setMsg(`Group is already named ${oldGroup}.`); return; }
+    const memberIds = Object.entries(dupGroups).filter(([, g]) => g === oldGroup).map(([id]) => id);
+    if (!memberIds.length) { setMsg(`No tenders in group ${oldGroup}.`); return; }
+    const next = { ...dupGroups }; memberIds.forEach((id) => { next[id] = newGroup; });
+    setDupGroups(next); demoSet("tp-admin-dup-groups", next);
+    const merging = Object.values(dupGroups).includes(newGroup);
+    if (!demo && user) {
+      const uuidIds = memberIds.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+      if (uuidIds.length) {
+        const { error } = await getSupabase()!.from("tenders").update({ duplicate_group_id: newGroup }).in("id", uuidIds);
+        setMsg(error ? `Group ${oldGroup} ${merging ? "merged into" : "renamed to"} ${newGroup} in this browser (${memberIds.length} tenders); database sync failed: ${error.message}`
+          : `Group ${oldGroup} ${merging ? "merged into" : "renamed to"} ${newGroup} — ${memberIds.length} tender(s) relabelled, all stay published.`);
+        return;
+      }
+    }
+    setMsg(`Group ${oldGroup} ${merging ? "merged into" : "renamed to"} ${newGroup} in this browser — ${memberIds.length} tender(s) relabelled, all stay published, nothing merged or deleted as records.`);
   }
 
   /* PEC codes verified entry: names come from the official PEC list the
@@ -592,18 +631,44 @@ export default function AdminOps() {
         </div>
         {Object.keys(dupGroups).length > 0 && (
           <div className="mt-3">
-            <h4 className="text-sm font-bold">Assigned duplicate groups</h4>
-            <ul className="mt-2 space-y-1 text-sm">
-              {Object.entries(dupGroups).map(([id, group]) => {
-                const t = tenders.find((x) => x.id === id);
-                return (<li key={id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3">
-                  <span className="badge bg-indigo-50 text-indigo2 mono">{group}</span>
-                  <span className="min-w-0 flex-1"><b>{t?.title || id}</b> <span className="mono text-xs text-muted">{id}</span></span>
-                  <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => t && clearDupGroup(t)}>Remove from group</button>
-                </li>);
+            <h4 className="text-sm font-bold">Assigned duplicate groups — rename / merge groups</h4>
+            <div className="mt-2 space-y-2">
+              {[...new Set(Object.values(dupGroups))].sort().map((group) => {
+                const members = Object.entries(dupGroups).filter(([, g]) => g === group).map(([id]) => id);
+                const otherGroups = [...new Set(Object.values(dupGroups))].filter((g) => g !== group).sort();
+                return (
+                  <div key={group} className="rounded-xl border border-line p-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="badge bg-indigo-50 text-indigo2 mono">{group}</span>
+                      <span className="text-xs text-muted"><span className="mono">{members.length}</span> tender(s)</span>
+                      <input aria-label={`Rename group ${group}`} placeholder="New group name" className="max-w-56 !py-1 text-xs"
+                        value={groupRename[group] || ""} onChange={(e) => setGroupRename({ ...groupRename, [group]: e.target.value })} />
+                      <button type="button" className="btn-ghost !py-1 text-xs"
+                        onClick={() => renameDupGroup(group, groupRename[group] || "")}>Rename group</button>
+                      {otherGroups.length > 0 && (<>
+                        <select aria-label={`Merge group ${group} into`} className="!w-auto !py-1 text-xs"
+                          value={groupMergeInto[group] || ""} onChange={(e) => setGroupMergeInto({ ...groupMergeInto, [group]: e.target.value })}>
+                          <option value="">Merge into group…</option>
+                          {otherGroups.map((g) => <option key={g} value={g}>{g}</option>)}
+                        </select>
+                        <button type="button" className="btn-ghost !py-1 text-xs" disabled={!groupMergeInto[group]}
+                          onClick={() => renameDupGroup(group, groupMergeInto[group])}>Merge groups</button>
+                      </>)}
+                    </div>
+                    <ul className="mt-2 space-y-1 text-sm">
+                      {members.map((id) => {
+                        const t = tenders.find((x) => x.id === id);
+                        return (<li key={id} className="flex flex-wrap items-center gap-2">
+                          <span className="min-w-0 flex-1"><b>{t?.title || id}</b> <span className="mono text-xs text-muted">{id}</span></span>
+                          <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => t && clearDupGroup(t)}>Remove from group</button>
+                        </li>);
+                      })}
+                    </ul>
+                  </div>
+                );
               })}
-            </ul>
-            <p className="mt-2 text-xs text-muted">Grouping never unpublishes or merges a tender — it only marks records for the merge decision.</p>
+            </div>
+            <p className="mt-2 text-xs text-muted">Renaming/merging groups only relabels members. Grouping never unpublishes or merges a tender record — it only marks records for the merge decision.</p>
           </div>
         )}
       </section>
@@ -633,7 +698,19 @@ export default function AdminOps() {
             </div>
           ))}
         </div>
-        <button type="button" className="btn mt-3" onClick={savePecLimits}>Save PEC limits</button>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <label className="btn-ghost cursor-pointer">
+            Import CSV
+            <input type="file" accept=".csv,text/csv" className="sr-only" aria-label="Import PEC limits CSV"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) importPecLimits(f); e.target.value = ""; }} />
+          </label>
+          <button type="button" className="btn-ghost" onClick={() => exportCsv("tenderpulse-pec-limits", pecLimitCsvRows(pecLimits))}>Export CSV</button>
+          <button type="button" className="btn-ghost" onClick={() => exportExcel("tenderpulse-pec-limits", "PEC category limits", pecLimitCsvRows(pecLimits))}>Excel</button>
+          <button type="button" className="btn-ghost" onClick={() => exportCsv("tenderpulse-pec-limits-template",
+            pecLimits.map((r) => ({ category: r.category, limit_pkr: "", no_limit: "no", source_url: "", effective_from: "", note: "" })))}>CSV template</button>
+          <button type="button" className="btn" onClick={savePecLimits}>Save PEC limits</button>
+        </div>
+        <p className="mt-2 text-xs text-muted">CSV columns: <span className="mono">category,limit_pkr,no_limit,source_url,effective_from,note</span>. Import stages rows in this editor only — review, then Save. A figure shows on Tools only with limit/no-limit + official source link.</p>
       </section>
 
       <section className="card p-5">
@@ -832,6 +909,18 @@ export default function AdminOps() {
             {agentLogs.map((l, i) => <li key={i}><span className="mono">{l.created_at.slice(0, 16).replace("T", " ")}</span> · {l.agent} · {l.status} · {l.message}</li>)}
           </ul>
         )}
+        {(() => { const digest = takedownSlaDigest(takedowns); return (
+          <div className={`mt-3 rounded-xl border p-3 ${digest.breaches.length ? "border-red-200 bg-red-50" : "border-line bg-slate-50"}`}
+            aria-label="Takedown SLA breach digest">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-bold">Takedown SLA breach digest</h3>
+              <button type="button" className="btn-ghost !py-1 text-xs"
+                onClick={async () => { try { await navigator.clipboard.writeText(digest.text); setMsg("SLA digest copied."); } catch { setMsg("Copy failed in this browser — select the digest text manually."); } }}>
+                Copy digest</button>
+            </div>
+            <pre className="mt-2 whitespace-pre-wrap text-xs text-muted">{digest.text}</pre>
+            <p className="mt-1 text-xs text-muted">Targets, not guarantees. Breaches also create deduped in-app admin notifications; nothing is emailed until Resend connects.</p>
+          </div>); })()}
       </section>
 
       <section className="card p-5">
