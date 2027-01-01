@@ -1188,3 +1188,73 @@ aside nav a .ml-auto.grid{background:rgba(255,255,255,.16)!important;color:#fff!
 @keyframes tpSectionOpen{0%{box-shadow:0 0 0 0 rgba(37,99,235,.55)}100%{box-shadow:0 0 0 14px rgba(37,99,235,0)}}
 .tp-section-open{animation:tpSectionOpen 1.1s ease-out 2;border-radius:18px}
 @media(prefers-reduced-motion:reduce){.tp-section-open{animation:none;outline:2px solid #2563EB;outline-offset:2px}}
+/* Filter press targets */
+.tp-drib-pill{height:44px;touch-action:manipulation}
+.tp-token button{width:28px;height:28px}
+.tp-drib-gridpill,.tp-drib-tagrow{touch-action:manipulation}
+/* Filter sheet must never exceed viewport: Apply stays on screen */
+.tp-drib-sheet{max-height:92dvh}
+.tp-drib-sheethead,.tp-drib-sheetfoot{flex:0 0 auto}
+.tp-drib-sheetbody{min-height:0;flex:1 1 auto}
+@media(min-width:640px){.tp-drib-sheet{max-height:88dvh}}
+
+/* ===== Elegant Charcoal & Champagne Gold (bhai theme, adapted) ===== */
+:root{
+  --tp-bg:#F6F7FA; --tp-card:#fff; --tp-charcoal:#20232B; --tp-gold:#C99535;
+  --tp-champagne:#E8D6AD; --tp-muted:#788092; --tp-border:#E9EAF0;
+  --tp-gold-light:#F9F4E9; --tp-shadow:0 18px 40px -28px rgba(32,35,43,.28);
+  --tp-radius:18px;
+}
+body{background:var(--tp-bg);color:var(--tp-charcoal)}
+.card,.tp-card{background:var(--tp-card);border:1px solid var(--tp-border);border-radius:var(--tp-radius);box-shadow:var(--tp-shadow)}
+.tp-welcome{background:linear-gradient(105deg,#FFFDF7 0%,#F9F4E9 55%,#F3EAD3 100%);border:1px solid var(--tp-champagne);border-radius:var(--tp-radius);box-shadow:var(--tp-shadow);min-height:176px}
+.tp-welcome::before{background:radial-gradient(rgba(201,149,53,.16) 1px,transparent 1.4px);background-size:18px 18px}
+.tp-welcome-title{font-size:34px;font-weight:700;line-height:1.08;letter-spacing:-.03em;color:var(--tp-charcoal)}
+@media(min-width:640px){.tp-welcome-title{font-size:38px}}
+.tp-greet-art{opacity:.42;filter:grayscale(.55) sepia(.5) hue-rotate(-12deg) saturate(.8)}
+.tp-greet-chip{border-color:var(--tp-champagne);background:rgba(255,255,255,.72);color:var(--tp-charcoal);backdrop-filter:none}
+.tp-greet-cta{background:var(--tp-charcoal);color:#fff}
+.tp-ai-panel{border:1px solid var(--tp-gold);background:rgba(255,255,255,.66);border-radius:14px;padding:12px 14px;max-width:640px}
+.tp-ai-icon{display:grid;place-items:center;width:30px;height:30px;flex:0 0 auto;border-radius:999px;border:1px solid var(--tp-gold);color:var(--tp-gold);background:var(--tp-gold-light);font-size:15px}
+.tp-tabs{gap:8px}
+.tp-tab{border:1px solid var(--tp-border)}
+.tp-tab.active{background:#252B36;color:#fff;border-color:#252B36}
+.tp-kpi{border-radius:16px}
+.tp-gold-button{background:var(--tp-gold);color:#fff;border-radius:999px;font-weight:700;min-height:44px;padding:10px 20px;transition:transform .18s,box-shadow .18s}
+.tp-gold-button:hover{transform:translateY(-1px);box-shadow:0 12px 24px -14px rgba(201,149,53,.7)}
+.tp-sidebar{background:#20232B!important}
+.tp-range button[data-on="true"]{background:#252B36;color:#fff}
+:focus-visible{outline:2px solid var(--tp-gold);outline-offset:2px}
+.tp-section-open{animation-name:tpSectionOpenGold}
+@keyframes tpSectionOpenGold{0%{box-shadow:0 0 0 0 rgba(201,149,53,.55)}100%{box-shadow:0 0 0 14px rgba(201,149,53,0)}}
+@media(max-width:640px){
+  .tp-welcome{min-height:0}
+  .tp-welcome-title{font-size:28px}
+  .tp-tabs{overflow-x:auto;flex-wrap:nowrap}
+  .tp-ai-panel{padding:10px 12px}
+}
+
+/* Video 7-prompt method, screened for enterprise SaaS:
+   1 design-system lock: charcoal / ivory-white / gold core, Mona + Nastaleeq
+     (+ JetBrains Mono numbers), one spacing scale below.
+   2 8-point grid: 8/16/24/32/48/64.
+   3 type scale: 34/28 headline, 20 section, 15 body, 13 label, 11 micro.
+   4 60-30-10: light bg/white 60, charcoal 30, gold 10 (accents/CTAs only).
+   5 hero depth: existing VelocityTilt (CSS transform) on KPI cards, desktop
+     pointer only; no Three.js (CWV) — rejected heavy 3D.
+   6 scroll reveal: existing pop-in CSS animations; no GSAP dependency added.
+   7 micro-interactions: hover lift + press scale below, success = tick/active. */
+:root{
+  --tp-s1:8px; --tp-s2:16px; --tp-s3:24px; --tp-s4:32px; --tp-s6:48px; --tp-s8:64px;
+  --tp-fs-headline:34px; --tp-fs-section:20px; --tp-fs-body:15px; --tp-fs-label:13px; --tp-fs-micro:11px;
+}
+.tp-tab,.tp-drib-pill,.tp-drib-gridpill,.tp-drib-tagrow,.btn-primary,.btn-ghost,.tp-gold-button,.tp-greet-cta,.tp-drib-apply{
+  transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease}
+@media(hover:hover){
+  .tp-tab:hover,.tp-drib-pill:hover,.tp-gold-button:hover,.tp-greet-cta:hover,.tp-drib-apply:hover{transform:translateY(-1px)}
+}
+.tp-tab:active,.tp-drib-pill:active,.tp-drib-gridpill:active,.tp-drib-tagrow:active,.btn-primary:active,.btn-ghost:active,.tp-gold-button:active,.tp-drib-apply:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){
+  .tp-tab,.tp-drib-pill,.tp-drib-gridpill,.tp-drib-tagrow,.btn-primary,.btn-ghost,.tp-gold-button,.tp-greet-cta,.tp-drib-apply{transition:none}
+  .tp-tab:hover,.tp-drib-pill:hover,.tp-gold-button:hover,.tp-greet-cta:hover,.tp-drib-apply:hover{transform:none}
+}
