@@ -4,6 +4,7 @@ import {getSupabase} from "@/lib/supabase/client";
 import {loadProfile,matchScore} from "@/lib/match";import {fmtPKR,tenders} from "@/lib/data";import {useLanguage,type DictKey} from "@/lib/i18n";
 import {CorrigendumBadge,MatchBadge,statusClass} from "@/components/Intelligence";
 import {GlideTabs,HoldToConfirm} from "@/components/Transitions";
+import {exportCsv,exportExcel,exportPrintPdf} from "@/lib/exports";
 
 // BuildingConnected / PlanHub pattern: kanban + list bid pipeline with document
 // readiness checklists, team task assignments and vendor/subcontractor quote tracking.
@@ -80,6 +81,11 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,u
   return <div>
     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
       <p className="text-sm text-muted">{tr("bidIntro")}</p>
+      <span className="flex gap-1.5">
+        <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!items.length} onClick={()=>exportCsv("tenderpulse-bid-room",items.map(i=>{const x=tenderOf(i.id);return{ID:x.id,Title:x.title,Department:x.department,Stage:i.stage,"Docs ready %":readiness(i),"Estimated (PKR)":x.estimatedCost,Closing:x.closing,Tasks:i.tasks.map(k=>`${k.done?"[x]":"[ ]"} ${k.label} (${k.owner})`).join("; "),Quotes:i.quotes.map(q=>`${q.vendor}: ${q.amount||q.status}`).join("; "),Note:i.note};}))}>CSV</button>
+        <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!items.length} onClick={()=>exportExcel("tenderpulse-bid-room","Bid Room",items.map(i=>{const x=tenderOf(i.id);return{ID:x.id,Title:x.title,Department:x.department,Stage:i.stage,"Docs ready %":readiness(i),"Estimated (PKR)":x.estimatedCost,Closing:x.closing,Note:i.note};}))}>Excel</button>
+        <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!items.length} onClick={()=>exportPrintPdf("Bid Room — TenderPulse Pakistan",items.map(i=>{const x=tenderOf(i.id);return{ID:x.id,Title:x.title,Stage:i.stage,"Docs ready %":readiness(i),Closing:x.closing};}))}>PDF</button>
+      </span>
       <GlideTabs label="Bid Room view" value={view} onChange={setView} options={[{value:"kanban",label:tr("kanban")},{value:"list",label:tr("list")}]} />
     </div>
     {view==="kanban"

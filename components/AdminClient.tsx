@@ -5,6 +5,7 @@ import { apiPath } from "@/lib/match";
 import { useAuth } from "@/components/AuthProvider";
 import { getSupabase } from "@/lib/supabase/client";
 import { tenders as sampleTenders } from "@/lib/data";
+import AdminOps from "@/components/AdminOps";
 
 type Row = { id: string; plan: string; method: string; reference?: string; amount?: number; status: string; email?: string; receipt_url?: string | null };
 
@@ -15,10 +16,10 @@ export default function AdminClient() {
   const [logs, setLogs] = useState<any[]>([]);
   const [logMsg, setLogMsg] = useState("");
   async function loadLogs() {
-    if (demo) { setLogMsg("agent_logs Supabase keys ke baad yahan ayenge. Agents local run par skip reason print karte hain."); return; }
+    if (demo) { setLogMsg("Agent logs will appear here once Supabase keys are connected. On local runs, agents print their skip reason."); return; }
     const sb = getSupabase(); if (!sb) return;
     const { data, error } = await sb.from("agent_logs").select("agent,status,message,created_at").order("created_at", { ascending: false }).limit(30);
-    if (error) setLogMsg("Logs load nahi huay: " + error.message); else { setLogs(data || []); setLogMsg(data?.length ? "" : "Abhi koi agent log nahi hai."); }
+    if (error) setLogMsg("Could not load logs: " + error.message); else { setLogs(data || []); setLogMsg(data?.length ? "" : "No agent logs yet."); }
   }
 
   const load = useCallback(async () => {
@@ -31,7 +32,7 @@ export default function AdminClient() {
     const { data, error } = await sb.from("payment_proofs")
       .select("id,plan,method,reference,amount,status,receipt_url,created_at")
       .order("created_at", { ascending: false }).limit(50);
-    if (error) setMsg("Payment proofs load nahi huay: " + error.message + " (admin role check karein)");
+    if (error) setMsg("Could not load payment proofs: " + error.message + " (check the admin role)");
     else setRows(data || []);
   }, [demo]);
   useEffect(() => { load(); }, [load]);
@@ -43,7 +44,7 @@ export default function AdminClient() {
       const demoRows: Row[] = JSON.parse(localStorage.getItem("tp-demo-proofs") || "[]");
       localStorage.setItem("tp-demo-proofs", JSON.stringify(demoRows.map(x => x.id === row.id ? { ...x, status } : x)));
       if (status === "approved") localStorage.setItem("tp-demo-subscription", JSON.stringify({ plan: row.plan, status: "active", current_period_end: new Date(Date.now() + 30 * 864e5).toISOString() }));
-      setMsg(`${row.id} ${status} ho gaya (sirf is browser mein).`);
+      setMsg(`${row.id} marked ${status} (in this browser only).`);
       return;
     }
     const token = await accessToken();
@@ -61,8 +62,8 @@ export default function AdminClient() {
       if (status === "approved") {
         localStorage.setItem("tp-demo-subscription", JSON.stringify({ plan: row.plan, status: "active", current_period_end: new Date(Date.now() + 30 * 864e5).toISOString() }));
       }
-      setMsg(`${row.id} ${status} ho gaya (sirf is browser mein).`);
-    } else setMsg(`${row.id} ${status}.` + (status === "approved" ? " User ki subscription 30 din active kar di gayi hai." : ""));
+      setMsg(`${row.id} marked ${status} (in this browser only).`);
+    } else setMsg(`${row.id} ${status}.` + (status === "approved" ? " The user's subscription has been activated for 30 days." : ""));
   }
 
   async function viewReceipt(row: Row) {
@@ -94,14 +95,14 @@ export default function AdminClient() {
               </tr>
             ))}</tbody>
           </table></div>
-          {!rows.length && <p className="text-sm text-muted mt-3">Abhi koi payment proof nahi hai.</p>}
+          {!rows.length && <p className="text-sm text-muted mt-3">No payment proofs yet.</p>}
         </section>
         <section className="card p-5">
           <h2 className="font-bold">AI-parsed tenders &amp; agent runs</h2>
-          <p className="text-muted text-sm mt-2">Agents: portal_scout, epaper_cropper, civil_analyst, client_concierge — daily 11:15 AM PKT + every 4 hours. Keys na hon to har agent saaf skip log karta hai, fake data nahi banta.</p>
+          <p className="text-muted text-sm mt-2">Agents: portal_scout, epaper_cropper, civil_analyst, client_concierge — daily 11:15 AM PKT + every 4 hours. Without keys, each agent logs a clean skip and no fake data is created.</p>
           <div className="flex flex-col gap-2 mt-3 sm:flex-row sm:flex-wrap">
             <a className="btn text-center" target="_blank" rel="noopener noreferrer" href="https://github.com/mansoorchaudary71-ship-it/tenderpulse-pakistan/actions/workflows/daily-tender-agents.yml">Run agents (GitHub Actions)</a>
-            <button className="btn-ghost" onClick={loadLogs}>Agent logs dekhein</button>
+            <button className="btn-ghost" onClick={loadLogs}>View agent logs</button>
           </div>
           {logs.length > 0 && <div className="overflow-x-auto mt-3"><table>
             <thead><tr><th>Agent</th><th>Status</th><th>Message</th><th>Time</th></tr></thead>
@@ -113,15 +114,16 @@ export default function AdminClient() {
             <thead><tr><th>ID</th><th>Title</th><th>Source</th><th>Closing</th></tr></thead>
             <tbody>{sampleTenders.map(t => <tr key={t.id}><td className="mono">{t.id}</td><td>{t.title}</td><td>{t.source}</td><td className="mono">{new Date(t.closing).toLocaleDateString("en-PK")}</td></tr>)}</tbody>
           </table></div>
-          <p className="text-xs text-muted mt-2">Tenders Supabase tenders table mein edit hote hain (admin RLS policy lagi hai).</p>
+          <p className="text-xs text-muted mt-2">Tenders are edited in the Supabase tenders table (admin RLS policy applies).</p>
         </section>
       </div>
+      <div className="xl:col-span-2"><AdminOps /></div>
       <aside className="card p-4 h-fit">
         <h2 className="font-bold">System health</h2>
         <ul className="text-sm text-muted space-y-2 mt-3">
           <li>● App: {demo ? "Preview" : "live mode"}</li>
           <li>● Supabase Auth/DB: {demo ? "keys required (owner)" : "connected"}</li>
-          <li>● Payment accounts: env se set karein</li>
+          <li>● Payment accounts: set via environment variables</li>
           <li>● Gemini: key required</li>
           <li>● Resend: key required</li>
         </ul>

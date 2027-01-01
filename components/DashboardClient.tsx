@@ -7,6 +7,10 @@ import { AwardTracking, CorrigendumBadge, DepartmentAnalytics, MatchBadge, Ranke
 import heroImg from "@/public/hero-pakistan.svg";
 import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
 import { GlideTabs, VelocityTilt } from "@/components/Transitions";
+import { exportCsv, exportExcel, exportJson, exportPrintPdf, type ExportRow } from "@/lib/exports";
+import { loadSavedSearches, storeSavedSearches, summarizeFilters, type SavedSearch, type TenderFilters } from "@/lib/saved-searches";
+import { useAuth } from "@/components/AuthProvider";
+import { getSupabase } from "@/lib/supabase/client";
 
 
 
@@ -291,6 +295,10 @@ type SheetKey = "all" | "category" | "department" | "province" | "district" | "a
 
 export default function DashboardClient() {
   const { t: tr } = useLanguage();
+  const { user, demo } = useAuth();
+  const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
+  const [saveName, setSaveName] = useState("");
+  const [saveMsg, setSaveMsg] = useState("");
   const [sourcesSel, setSourcesSel] = useState<string[]>([]);
   const [provincesSel, setProvincesSel] = useState<string[]>([]);
   const [districtsSel, setDistrictsSel] = useState<string[]>([]);
@@ -335,6 +343,7 @@ export default function DashboardClient() {
       const saved = JSON.parse(localStorage.getItem("tp-bidroom") || "[]");
       setBidCount(Array.isArray(saved) ? saved.length : 0);
     } catch { /* storage unavailable */ }
+    setSavedSearches(loadSavedSearches());
     if (window.location.hash === "#all-tenders") setTenderTab("all");
     const onHash = () => { if (window.location.hash === "#all-tenders") setTenderTab("all"); };
     window.addEventListener("hashchange", onHash);
@@ -462,6 +471,50 @@ export default function DashboardClient() {
     a.href = url; a.download = `${t.id}-summary.txt`; a.click();
     URL.revokeObjectURL(url);
   }
+
+  const currentFilters = (): TenderFilters => ({
+    query, sources: sourcesSel, provinces: provincesSel, districts: districtsSel,
+    departments: deptSel, categories: catSel, pec: pecSel, codes: codesSel,
+    statuses: statusSel, corrigendumOnly, minBudget, maxBudget, minMatch,
+    datePreset, dateYear, dateMonth, dateFrom, dateTo, sortBy,
+  });
+  function applySavedSearch(s: SavedSearch) {
+    const f = s.filters;
+    setQuery(f.query || ""); setSourcesSel(f.sources || []); setProvincesSel(f.provinces || []);
+    setDistrictsSel(f.districts || []); setDeptSel(f.departments || []); setCatSel(f.categories || []);
+    setPecSel(f.pec || []); setCodesSel(f.codes || []); setStatusSel(f.statuses || []);
+    setCorrigendumOnly(!!f.corrigendumOnly); setMinBudget(f.minBudget || 0); setMaxBudget(f.maxBudget || 0);
+    setMinMatch(f.minMatch || 0); setDatePreset(f.datePreset || "any"); setDateYear(f.dateYear || "All");
+    setDateMonth(f.dateMonth || "All"); setDateFrom(f.dateFrom || ""); setDateTo(f.dateTo || "");
+    if (["closing", "amount", "match", "newest"].includes(f.sortBy)) setSortBy(f.sortBy as typeof sortBy);
+    setTenderTab("all"); setSaveMsg(`Applied saved search “${s.name}”.`);
+  }
+  async function saveCurrentSearch() {
+    const name = saveName.trim() || summarizeFilters(currentFilters()).slice(0, 60);
+    const entry: SavedSearch = { id: `ss-${Date.now()}`, name, filters: currentFilters(), createdAt: new Date().toISOString() };
+    const next = [entry, ...savedSearches.filter((s) => s.name.toLowerCase() !== name.toLowerCase())];
+    setSavedSearches(next); storeSavedSearches(next); setSaveName("");
+    if (!demo && user) {
+      const { error } = await getSupabase()!.from("saved_searches")
+        .upsert({ user_id: user.id, name, filters: entry.filters }, { onConflict: "user_id,name" });
+      setSaveMsg(error ? `Saved in this browser; database sync failed: ${error.message}` : `Saved search “${name}” to your account.`);
+    } else setSaveMsg(`Saved search “${name}” in this browser.`);
+  }
+  async function deleteSavedSearch(s: SavedSearch) {
+    const next = savedSearches.filter((x) => x.id !== s.id);
+    setSavedSearches(next); storeSavedSearches(next);
+    if (!demo && user) await getSupabase()!.from("saved_searches").delete().eq("user_id", user.id).eq("name", s.name);
+    setSaveMsg(`Deleted saved search “${s.name}”.`);
+  }
+  const exportRows = (): ExportRow[] => visibleList.map(({ t, score }) => ({
+    ID: t.id, Title: t.title, "Title (Urdu)": t.titleUrdu, Department: t.department,
+    District: t.district, Province: t.province, Source: t.source, Category: t.category,
+    "PEC category": t.pecCategory, "PEC codes": t.pecCodes.join(" "),
+    "Estimated cost (PKR)": t.estimatedCost, "CDR %": t.cdrPercent,
+    "CDR amount (PKR)": Math.round(t.estimatedCost * t.cdrPercent / 100),
+    "Tender fee (PKR)": t.tenderFee, Closing: t.closing, Opening: t.opening,
+    Status: t.status, "AI match %": score,
+  }));
 
   useEffect(() => {
     if (!sheet) return;
@@ -732,6 +785,34 @@ export default function DashboardClient() {
                     <button type="button" aria-pressed={sortBy === v} onClick={() => setSortBy(v)} className={`min-h-9 rounded-full px-2 font-semibold transition ${sortBy === v ? "font-extrabold text-[#102B3F] underline decoration-[#087F65] decoration-2 underline-offset-4" : "hover:text-[#087F65]"}`}>{label}{sortBy === v ? " ↓" : ""}</button></span>
                 ))}
               </div>
+            </div>
+          )}
+          {tenderTab === "all" && (
+            <div className="border-t border-[#EDF2F5] px-3 py-2.5 sm:px-4">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[12.5px] font-bold text-[#64748B]">{tr("savedSearches")}:</span>
+                <input aria-label={tr("saveSearch")} className="!w-44 !py-1.5 text-[12.5px]" placeholder={tr("saveSearch")}
+                  value={saveName} onChange={(e) => setSaveName(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") saveCurrentSearch(); }} />
+                <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={saveCurrentSearch}>{tr("saveSearch")}</button>
+                <span className="mx-1 hidden h-5 w-px bg-[#E2E8F0] sm:block" aria-hidden />
+                <span className="text-[12.5px] font-bold text-[#64748B]">{tr("exportWord")} ({visibleList.length}):</span>
+                <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!visibleList.length} onClick={() => exportCsv("tenderpulse-tenders", exportRows())}>CSV</button>
+                <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!visibleList.length} onClick={() => exportExcel("tenderpulse-tenders", "All Tenders", exportRows())}>Excel</button>
+                <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!visibleList.length} onClick={() => exportJson("tenderpulse-tenders", exportRows())}>JSON</button>
+                <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!visibleList.length} onClick={() => exportPrintPdf("All Tenders — TenderPulse Pakistan", exportRows())}>PDF</button>
+              </div>
+              {savedSearches.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {savedSearches.map((s) => (
+                    <span key={s.id} className="tp-token" title={summarizeFilters(s.filters)}>
+                      <button type="button" className="font-semibold" onClick={() => applySavedSearch(s)}>{s.name}</button>
+                      <button type="button" aria-label={`Delete saved search ${s.name}`} onClick={() => deleteSavedSearch(s)}>×</button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {saveMsg && <p className="mt-1.5 text-[12px] font-semibold text-[#087F65]" role="status">{saveMsg}</p>}
             </div>
           )}
           <div className="grid gap-2.5 p-3 md:hidden">

@@ -150,3 +150,90 @@ create index if not exists tenders_closing_idx on tenders(closing_at);
 create index if not exists tenders_province_idx on tenders(province);
 create index if not exists corrigendums_tender_idx on corrigendums(tender_id);
 create index if not exists payment_proofs_status_idx on payment_proofs(status);
+
+-- ===== SRS checklist tranche (2027-01-01): Vault / Saved Searches / Admin Ops / Teams =====
+-- Re-runnable like the rest of this file. Owner re-runs schema.sql once in
+-- Supabase SQL Editor to create these; app works in browser store until then.
+create table if not exists compliance_documents(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id) on delete cascade,
+  doc_type text not null, title text, reference text,
+  issue_date date, expiry_date date,
+  file_name text, file_size bigint, storage_path text, note text,
+  created_at timestamptz default now(), updated_at timestamptz default now());
+create table if not exists saved_searches(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id) on delete cascade,
+  name text not null, filters jsonb not null default '{}'::jsonb,
+  created_at timestamptz default now(), unique(user_id,name));
+create table if not exists organizations(
+  id uuid primary key default gen_random_uuid(),
+  name text not null, owner_id uuid references profiles(id),
+  created_at timestamptz default now());
+create table if not exists organization_members(
+  organization_id uuid references organizations(id) on delete cascade,
+  user_id uuid references profiles(id) on delete cascade,
+  role text check(role in ('owner','admin','member','billing','content_reviewer')) default 'member',
+  created_at timestamptz default now(), primary key(organization_id,user_id));
+create table if not exists source_registry(
+  id text primary key, name text not null, kind text, url text,
+  enabled boolean default false, note text, updated_at timestamptz default now());
+create table if not exists moderation_queue(
+  id uuid primary key default gen_random_uuid(),
+  title text not null, department text, province text, closing_at date,
+  source text, note text, status text check(status in ('pending','approved','rejected')) default 'pending',
+  submitted_by uuid references profiles(id), reviewed_by uuid references profiles(id),
+  reviewed_at timestamptz, created_at timestamptz default now());
+create table if not exists coupons(
+  id uuid primary key default gen_random_uuid(),
+  code text unique not null, percent_off int check(percent_off between 1 and 90),
+  active boolean default true, note text, created_at timestamptz default now());
+alter table compliance_documents enable row level security;
+alter table saved_searches enable row level security;
+alter table organizations enable row level security;
+alter table organization_members enable row level security;
+alter table source_registry enable row level security;
+alter table moderation_queue enable row level security;
+alter table coupons enable row level security;
+drop policy if exists "own vault docs" on compliance_documents;
+create policy "own vault docs" on compliance_documents for all
+  using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists "own saved searches" on saved_searches;
+create policy "own saved searches" on saved_searches for all
+  using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists "org members read" on organizations;
+create policy "org members read" on organizations for select
+  using(owner_id=auth.uid() or exists(select 1 from organization_members m
+    where m.organization_id=id and m.user_id=auth.uid()));
+drop policy if exists "org owner write" on organizations;
+create policy "org owner write" on organizations for all
+  using(owner_id=auth.uid()) with check(owner_id=auth.uid());
+drop policy if exists "own membership read" on organization_members;
+create policy "own membership read" on organization_members for select using(auth.uid()=user_id);
+drop policy if exists "admin sources" on source_registry;
+create policy "admin sources" on source_registry for all using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "admin moderation" on moderation_queue;
+create policy "admin moderation" on moderation_queue for all using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "submit lead" on moderation_queue;
+create policy "submit lead" on moderation_queue for insert to authenticated with check(submitted_by=auth.uid());
+drop policy if exists "admin coupons" on coupons;
+create policy "admin coupons" on coupons for all using(public.is_admin()) with check(public.is_admin());
+-- Expanded staff roles (SRS §5): billing manager / content reviewer / super admin
+alter table profiles drop constraint if exists profiles_role_check;
+alter table profiles add constraint profiles_role_check
+  check(role in ('user','subscriber','admin','billing','content_reviewer','super_admin'));
+-- Private compliance vault bucket (signed URLs only, own folder)
+insert into storage.buckets(id,name,public) values('compliance-vault','compliance-vault',false)
+  on conflict(id) do nothing;
+drop policy if exists "own vault upload" on storage.objects;
+create policy "own vault upload" on storage.objects for insert to authenticated
+  with check(bucket_id='compliance-vault' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists "own vault read" on storage.objects;
+create policy "own vault read" on storage.objects for select to authenticated
+  using(bucket_id='compliance-vault' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists "own vault delete" on storage.objects;
+create policy "own vault delete" on storage.objects for delete to authenticated
+  using(bucket_id='compliance-vault' and (storage.foldername(name))[1]=auth.uid()::text);
+create index if not exists compliance_expiry_idx on compliance_documents(user_id,expiry_date);
+create index if not exists saved_searches_user_idx on saved_searches(user_id);
+create index if not exists moderation_status_idx on moderation_queue(status,created_at);

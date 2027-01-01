@@ -38,6 +38,7 @@ const paths: Record<string, React.ReactNode> = {
   close: <path d="M18 6 6 18M6 6l12 12" />,
   plus: <path d="M12 5v14M5 12h14" />,
   chevron: <path d="m6 9 6 6 6-6" />,
+  vault: <><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z" /><path d="m9 11.5 2 2 4-4.5" /></>,
   crown: <path d="m3 8 4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z" />,
 };
 function Icon({ name, size = 19 }: { name: string; size?: number }) {
@@ -57,6 +58,7 @@ const groups: { heading: string; items: Item[] }[] = [
     { icon: "bidroom", label: "sideBidRoom", href: "/dashboard/bid-room" },
     { icon: "tools", label: "sideTools", href: "/dashboard/tools" },
     { icon: "alerts", label: "sideAlerts", href: "/dashboard/alerts" },
+    { icon: "vault", label: "sideVault", href: "/dashboard/vault" },
   ]},
   { heading: "Account", items: [
     { icon: "onboarding", label: "sideOnboarding", href: "/dashboard/onboarding" },

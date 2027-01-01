@@ -56,13 +56,13 @@ export default function PricingClient() {
       const trial = { plan: plan.id, status: "trialing", trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString() };
       localStorage.setItem("tp-demo-subscription", JSON.stringify(trial));
       await refreshSubscription();
-      setTrialDone(true); setMsg("Trial activate ho gaya (sirf is browser mein). Dashboard kholein.");
+      setTrialDone(true); setMsg("Trial activated (in this browser only). Open the dashboard.");
       return;
     }
     const token = await accessToken();
     const r = await fetch(apiPath("/api/trial"), { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     const j = await r.json().catch(() => ({}));
-    if (r.ok) setTrialDone(true); setMsg(r.ok ? "7-day free trial activate ho gaya hai." : (j.error || "Trial activate nahi hua."));
+    if (r.ok) setTrialDone(true); setMsg(r.ok ? "Your 7-day free trial is now active." : (j.error || "Trial could not be activated."));
     await refreshSubscription();
   }
 
@@ -74,7 +74,7 @@ export default function PricingClient() {
       status: "pending", email: user?.email,
     });
     localStorage.setItem("tp-demo-proofs", JSON.stringify(rows));
-    setMsg("Payment proof is browser mein save ho gaya, admin page par approve karke flow test karein. Asal receipt Supabase keys ke baad upload hoga.");
+    setMsg("Payment proof saved in this browser; approve it on the admin page to test the flow. Live receipt upload will work once Supabase keys are connected.");
   }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -96,8 +96,8 @@ export default function PricingClient() {
       const j = r ? await r.json().catch(() => ({})) : {};
       if (r?.ok) {
         if (j.demo) saveDemoProof(f);
-        else setMsg("Receipt submit ho gaya hai. Admin verify karega, phir subscription active ho jayegi.");
-      } else setMsg(j.error || "Submission failed — reference check karke retry karein.");
+        else setMsg("Receipt submitted. Your subscription will activate after admin verification.");
+      } else setMsg(j.error || "Submission failed — check the reference and try again.");
     } finally { setBusy(false); }
   }
 
@@ -105,7 +105,7 @@ export default function PricingClient() {
     <div>
       {subscription && (
         <p className="card mb-4 p-4 text-sm">
-          Aapki subscription: <b>{subscription.plan}</b> — {subscription.status}
+          Your subscription: <b>{subscription.plan}</b> — {subscription.status}
           {subscription.trial_ends_at ? ` (trial ends ${new Date(subscription.trial_ends_at).toLocaleDateString("en-PK")})` : ""}
         </p>
       )}
@@ -125,7 +125,7 @@ export default function PricingClient() {
               </p>
             </div>
             <span className="w-full rounded-2xl border border-amber-200 bg-[#FFF4E5] px-3 py-2 text-[11px] font-bold leading-snug text-[#B45309] sm:w-auto sm:rounded-full sm:py-1">
-              Launch placeholder — final pricing owner confirm karega
+              Launch placeholder — final pricing to be confirmed by the owner
             </span>
           </div>
 
@@ -216,8 +216,8 @@ export default function PricingClient() {
           </VelocityTilt>
           {msg && !payOpen && <p className="mt-4 text-sm font-semibold text-[#087F65]">{msg}</p>}
           <p className="mt-4 text-[12px] leading-relaxed text-[#64748B]">
-            Prices are launch placeholders — final pricing owner confirm karega before charging. Payment Raast / JazzCash / EasyPaisa / bank se manual hai; receipt admin verify karta hai.
-            {!user && <> Pehle <Link className="font-bold text-[#087F65]" href="/signup">account banayein</Link>.</>}
+            Prices are launch placeholders — final pricing will be confirmed by the owner before charging. Payment is manual via Raast / JazzCash / EasyPaisa / bank; an admin verifies each receipt.
+            {!user && <> First, <Link className="font-bold text-[#087F65]" href="/signup">create an account</Link>.</>}
           </p>
         </div>
       </section>
@@ -238,7 +238,7 @@ export default function PricingClient() {
             <h3 className="text-lg font-bold leading-snug">Pay for {plan.name} <span className="tabular-data block text-[#087F65] sm:inline">{pkr(total)}</span></h3>
             <p className="mt-1 text-[13px] text-[#64748B]">
               {plan.name} plan — <span className="mono">{pkr(price)}</span>/month, billed {cycle}
-              {cycle === "annual" ? " (12 months)" : ""}. Placeholder pricing — final pricing owner confirm karega.
+              {cycle === "annual" ? " (12 months)" : ""}. Placeholder pricing — final pricing to be confirmed by the owner.
             </p>
             <div className="mt-4 space-y-3">
               <div>
@@ -252,8 +252,8 @@ export default function PricingClient() {
               </div>
               <p className="rounded-md border border-line bg-canvas p-3 text-sm">
                 {payDetails[method]
-                  ? <>Is par payment bhejein: <b className="mono">{payDetails[method]}</b></>
-                  : <>Payment account details owner ki taraf se abhi set nahi hain — payment bhejne se pehle WhatsApp par confirm karein. Koi number yahan invent nahi kiya gaya.</>}
+                  ? <>Send payment to: <b className="mono">{payDetails[method]}</b></>
+                  : <>Payment account details have not been set by the owner yet — please confirm on WhatsApp before sending payment. No number has been invented here.</>}
               </p>
               <div><label>Transaction reference</label><input name="reference" required minLength={4} /></div>
               <div>

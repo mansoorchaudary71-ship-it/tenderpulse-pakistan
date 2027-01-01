@@ -48,7 +48,7 @@ export function OnboardingClient() {
     <ol className="flex gap-2 mb-4" aria-label="Onboarding progress">{steps.map((s, i) =>
       <li key={s} aria-current={step === i ? "step" : undefined} className={`badge !py-1.5 !px-3 ${step >= i ? "bg-emerald2 text-white" : "bg-white"}`}>{i + 1}. {s}</li>)}</ol>
     <div className="card p-6 space-y-4">
-      {step === 0 && <><h2 className="font-bold text-lg">Aapki firm</h2>
+      {step === 0 && <><h2 className="font-bold text-lg">Your firm</h2>
         <div><label htmlFor="co">Company / firm name</label><input id="co" value={company} onChange={e => setCompany(e.target.value)} placeholder="ABC Construction (Pvt) Ltd" /></div>
         <div><label htmlFor="wa">WhatsApp number (for alerts)</label><input id="wa" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+923001234567" inputMode="tel" /></div></>}
       {step === 1 && <><h2 className="font-bold text-lg">PEC category and specialization</h2>
@@ -251,7 +251,7 @@ export function SupportClient() {
       <button className="btn">Submit ticket</button>
     </form>
     <div className="space-y-2">
-      <h2 className="font-bold">Mere tickets</h2>
+      <h2 className="font-bold">My tickets</h2>
       {!rows.length && <EmptyState title="No tickets yet" text="If you have an issue, create a ticket or message us on WhatsApp." />}
       {rows.map(r => <article key={r.id} className="card p-4">
         <h3 className="font-bold text-sm">{r.subject} <span className={`badge ${statusClass(r.status)}`}>{r.status}</span></h3>
