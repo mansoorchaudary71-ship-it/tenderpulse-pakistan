@@ -46,7 +46,10 @@ const seedPlans: PlanConfig[] = [
 const seedSources: Source[] = [
   { id: "src-punjab-ppra", name: "Punjab PPRA", kind: "Portal", url: "http://eproc.punjab.gov.pk/ActiveTenders.aspx", enabled: true, note: "Owner decision: proceed without permission; no permission or explicit prohibition found. Public metadata only, attribution/original link, auto-publish with approved audit record; admin can remove later." },
   { id: "src-federal-ppra-epads", name: "Federal PPRA EPADS", kind: "Portal", url: "https://epads.gov.pk/", enabled: true, note: "Official public Open Opportunities listing. Fallback after Punjab PPRA; one capped request, max 100 rows, public metadata only, attribution/original link, auto-publish with approved audit record; admin can remove later. No permission is claimed." },
-  { id: "src-newspapers", name: "Newspapers (Jang/Dawn/Nawaiwaqt/Express)", kind: "E-paper", url: "", enabled: false, note: "Publisher terms + attribution required." },
+  { id: "src-jang-epaper", name: "Jang e-paper", kind: "E-paper", url: "https://jang.com.pk/", enabled: false, note: "Automated collection/republication permission not verified; publisher permission required." },
+  { id: "src-dawn-epaper", name: "Dawn e-paper", kind: "E-paper", url: "https://epaper.dawn.com/", enabled: false, note: "Dawn terms prohibit republication without prior written permission." },
+  { id: "src-nawaiwaqt-epaper", name: "Nawaiwaqt e-paper", kind: "E-paper", url: "https://www.nawaiwaqt.com.pk/", enabled: false, note: "Automated collection/republication permission not verified; publisher permission required." },
+  { id: "src-express-epaper", name: "Express e-paper", kind: "E-paper", url: "https://www.express.com.pk/", enabled: false, note: "Express material may not be redistributed or derived from; written permission required." },
 ];
 
 export default function AdminOps() {
@@ -78,7 +81,9 @@ export default function AdminOps() {
   const [slaCopy, setSlaCopy] = useState(() => demoGet("tp-sla-digest-copy", { lastCopiedPktDate: "", snoozedPktDate: "" }));
 
   useEffect(() => {
-    setSources(demoGet<Source[]>("tp-admin-sources", seedSources));
+    const storedSources = demoGet<Source[]>("tp-admin-sources", seedSources);
+    setSources([...seedSources.map((seed) => storedSources.find((x) => x.id === seed.id) || seed),
+      ...storedSources.filter((x) => !seedSources.some((seed) => seed.id === x.id) && x.id !== "src-newspapers")]);
     setQueue(demoGet<QueueItem[]>("tp-admin-queue", []));
     setCoupons(demoGet<Coupon[]>("tp-admin-coupons", []));
     setAgents(demoGet<AgentControl[]>("tp-admin-agents", seedAgents));

@@ -72,3 +72,19 @@ Payment account details · final pricing · domain + Hostinger Node deploy
 EPADS workflow-run row-count verification.
 Until deploy lands, preview login/trial/payment/alerts remain browser-demo;
 official portal rows auto-publish; manual/public leads remain moderation-only.
+
+## Remaining-requirements tranche (2027-01-01)
+Code-complete and env-gated: PEC official limits/codes seeded; delivery
+opt-ins + Resend/WhatsApp concierge with dedupe; invite email route;
+gateway webhook; e-paper permission gate + private cutouts; analyst
+moderation routing; health readiness booleans. See OPERATIONS.md.
+Still owner-only: Hostinger/domain, final pricing, payment details,
+Resend domain/from, WhatsApp account/template, gateway merchant,
+newspaper permission, Google consent verification, admin role/MFA,
+live security/freshness measurement. Re-run supabase/schema.sql after
+this tranche (PEC seeds, opt-in columns, delivery/gateway tables,
+e-paper registry rows, private cutouts bucket).
+EPADS audit fix: re-run the final "EPADS audit upsert fix" section of
+supabase/schema.sql in Supabase, then dispatch Daily Tender Agents once;
+verify tenders stays 100 (no duplicates) and moderation_queue approved
+audit rows become 100. Until then audit backfill is not live-fixed.

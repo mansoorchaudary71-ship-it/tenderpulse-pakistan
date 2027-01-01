@@ -49,3 +49,11 @@ Security headers + CSP, Zod validation, rate limiting, Supabase RLS, role model 
 
 ## SaaS completeness (2026-12-31)
 Onboarding (`/dashboard/onboarding`), settings/profile + password + notification prefs, subscription management (plan/trial countdown/cancel), invoices/receipts with download, notifications centre, support tickets, analytics hooks (GA4/Plausible env-gated, no ID = no calls), loading/error/empty states, skip-link/focus-visible/reduced-motion accessibility, noindex dashboard pages, robots disallow, HSTS/COOP/CSP security headers. Demo-labelled in browser until Supabase keys are set; support_tickets + notifications tables with RLS in schema.
+
+## Delivery, gateway and e-paper readiness
+Email/WhatsApp alerts require explicit user opt-in plus Resend domain or
+WhatsApp Business template env; team invites email through Resend when a
+verified sending domain exists; JazzCash/EasyPaisa automation uses the
+signed `/api/payments/webhook` contract after merchant onboarding;
+newspaper e-paper sources stay disabled until publisher permission.
+Official PEC limits/codes are seeded from PEC sources. See OPERATIONS.md.

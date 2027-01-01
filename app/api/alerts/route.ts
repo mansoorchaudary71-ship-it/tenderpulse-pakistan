@@ -19,6 +19,9 @@ export async function POST(req: Request) {
     districts: d.districts, min_value: d.minValue, max_value: d.maxValue, pec_codes: d.pecCodes,
     quiet_enabled: d.quietEnabled, quiet_start: d.quietStart, quiet_end: d.quietEnd,
     frequency: d.frequency, timezone: "Asia/Karachi",
+    email_opt_in: d.emailOptIn, whatsapp_opt_in: d.whatsappOptIn,
+    email_opted_at: d.emailOptIn ? new Date().toISOString() : null,
+    whatsapp_opted_at: d.whatsappOptIn ? new Date().toISOString() : null,
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true, stored: true });

@@ -79,3 +79,39 @@ def guard(agent):
         return True
     log(agent, "stopped", "Stopped by admin kill switch (agent_controls / AGENT_KILL env). No work done.")
     return False
+
+def supabase_insert(table, row):
+    """Insert one row and return it. Unique conflicts return (None, 'duplicate')."""
+    url, key = env("SUPABASE_URL") or env("NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY")
+    if not (url and key):
+        return None, "SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY missing"
+    req = urllib.request.Request(
+        f"{url.rstrip('/')}/rest/v1/{table}",
+        data=json.dumps(row).encode(),
+        headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                 "Prefer": "return=representation"},
+        method="POST")
+    try:
+        rows = json.loads(urllib.request.urlopen(req, timeout=30).read() or b"[]")
+        return (rows[0] if rows else {}), None
+    except urllib.error.HTTPError as e:
+        body = e.read()[:300].decode("utf-8", "replace")
+        return None, "duplicate" if e.code == 409 or "23505" in body else f"HTTP {e.code}: {body}"
+    except Exception as e:
+        return None, str(e)
+
+def supabase_update(table, query, patch):
+    url, key = env("SUPABASE_URL") or env("NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY")
+    if not (url and key):
+        return "SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY missing"
+    req = urllib.request.Request(
+        f"{url.rstrip('/')}/rest/v1/{table}?{query}",
+        data=json.dumps(patch).encode(),
+        headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                 "Prefer": "return=minimal"},
+        method="PATCH")
+    try:
+        urllib.request.urlopen(req, timeout=30).read()
+        return None
+    except Exception as e:
+        return str(e)

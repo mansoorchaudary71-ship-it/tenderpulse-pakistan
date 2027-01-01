@@ -2,20 +2,28 @@
 import { getSupabase } from "@/lib/supabase/client";
 import { demoGet, demoSet } from "@/lib/demo-store";
 
-/* PEC category financial limits (SRS §7): values are NEVER invented in
-   code. An admin enters each limit from the official PEC list with its
-   source URL + effective date (Admin → PEC limits); only then does the
-   Tools page show a figure. Until entry, every category honestly reads
-   "check PEC". Demo = admin browser store; live = pec_category_limits
-   (public read, admin write). */
+/* PEC category financial limits (SRS §7), seeded only from the official
+   PEC Pakistani firms page checked 2027-01-01. The page labels the limits
+   in million rupees; values below are converted to PKR. An admin may
+   update them from a newer official PEC source. Demo = admin browser
+   store; live = pec_category_limits (public read, admin write). */
 export type PecLimit = {
   category: string; limitPkr: number | null; noLimit: boolean;
   sourceUrl: string; effectiveFrom: string; note: string;
 };
 export const PEC_CATEGORIES = ["C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"];
 export const PEC_LIMITS_KEY = "tp-admin-pec-limits";
+export const PEC_LIMITS_SOURCE_URL =
+  "https://www.pec.org.pk/firm-registration/pakistani-constructor-operator-firms/pakistani-firms-fee/";
+const OFFICIAL_LIMITS: Record<string, number | null> = {
+  "C-A": null, "C-B": 4_000_000_000, "C-1": 2_500_000_000,
+  "C-2": 1_000_000_000, "C-3": 500_000_000, "C-4": 200_000_000,
+  "C-5": 65_000_000, "C-6": 25_000_000,
+};
 export const emptyPecLimits = (): PecLimit[] => PEC_CATEGORIES.map((category) => ({
-  category, limitPkr: null, noLimit: false, sourceUrl: "", effectiveFrom: "", note: "",
+  category, limitPkr: OFFICIAL_LIMITS[category], noLimit: category === "C-A",
+  sourceUrl: PEC_LIMITS_SOURCE_URL, effectiveFrom: "",
+  note: "Official PEC limit of construction cost of project; checked 2027-01-01.",
 }));
 /** A limit counts as verified only with a figure (or explicit no-limit)
     AND an official source link — same rule as award winners. */
@@ -24,7 +32,10 @@ export const pecLimitVerified = (p: PecLimit) =>
 
 export function loadPecLimitsLocal(): PecLimit[] {
   const stored = demoGet<PecLimit[]>(PEC_LIMITS_KEY, []);
-  return emptyPecLimits().map((e) => ({ ...e, ...(stored.find((s) => s.category === e.category) || {}) }));
+  return emptyPecLimits().map((e) => {
+    const hit = stored.find((s) => s.category === e.category);
+    return hit && pecLimitVerified(hit) ? { ...e, ...hit } : e;
+  });
 }
 export function storePecLimitsLocal(rows: PecLimit[]) { demoSet(PEC_LIMITS_KEY, rows); }
 
@@ -38,11 +49,13 @@ export async function loadPecLimits(demo: boolean): Promise<PecLimit[]> {
   if (!data?.length) return local;
   return emptyPecLimits().map((e) => {
     const r: any = data.find((x: any) => x.category === e.category);
-    return r ? {
+    if (!r) return e;
+    const live = {
       category: e.category, limitPkr: r.limit_pkr != null ? Number(r.limit_pkr) : null,
       noLimit: !!r.no_limit, sourceUrl: r.source_url || "",
       effectiveFrom: r.effective_from || "", note: r.note || "",
-    } : e;
+    };
+    return pecLimitVerified(live) ? live : e;
   });
 }
 

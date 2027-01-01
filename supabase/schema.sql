@@ -579,8 +579,11 @@ alter table moderation_queue add constraint moderation_verification_check
 alter table moderation_queue drop constraint if exists moderation_confidence_check;
 alter table moderation_queue add constraint moderation_confidence_check
   check(confidence_score is null or confidence_score between 0 and 100);
+-- Full (non-partial) unique index: PostgREST on_conflict=source,external_id
+-- cannot infer a partial index (Postgres 42P10). NULL external_id rows
+-- (manual/public leads) remain distinct and are never deduplicated.
 create unique index if not exists moderation_source_external_idx
-  on moderation_queue(source,external_id) where external_id is not null;
+  on moderation_queue(source,external_id);
 create unique index if not exists moderation_source_url_idx
   on moderation_queue(source,source_url) where source_url is not null and external_id is null;
 create index if not exists moderation_pending_source_idx
@@ -596,3 +599,119 @@ insert into source_registry(id,name,kind,url,enabled,note) values
    'Official public Open Opportunities (Procurements) listing verified 2027-01-01. Fallback/additional source after Punjab PPRA: one capped listing request per run, max 100 rows, public metadata only, Federal jurisdiction with province null unless stated, attribution/original link, no contact data, auto-publish with approved audit record; admin can remove later. No permission is claimed.')
 on conflict(id) do update set name=excluded.name,kind=excluded.kind,url=excluded.url,
   enabled=excluded.enabled,note=excluded.note,updated_at=now();
+
+-- ===== SRS remaining-requirements tranche (2027-01-01) =====
+-- Official PEC seeds: limits from PEC Pakistani firms page (million Rs
+-- converted to PKR); codes from Registration Policy Annex-E1 amended
+-- up to 2024-06-28. Insert-only so admin updates are never overwritten.
+insert into pec_category_limits(category,limit_pkr,no_limit,source_url,effective_from,note) values
+  ('C-A',null,true,'https://www.pec.org.pk/firm-registration/pakistani-constructor-operator-firms/pakistani-firms-fee/',null,'Official PEC limit of construction cost of project; checked 2027-01-01.'),
+  ('C-B',4000000000,false,'https://www.pec.org.pk/firm-registration/pakistani-constructor-operator-firms/pakistani-firms-fee/',null,'Official PEC limit: up to 4000 million Rs; checked 2027-01-01.'),
+  ('C-1',2500000000,false,'https://www.pec.org.pk/firm-registration/pakistani-constructor-operator-firms/pakistani-firms-fee/',null,'Official PEC limit: up to 2500 million Rs; checked 2027-01-01.'),
+  ('C-2',1000000000,false,'https://www.pec.org.pk/firm-registration/pakistani-constructor-operator-firms/pakistani-firms-fee/',null,'Official PEC limit: up to 1000 million Rs; checked 2027-01-01.'),
+  ('C-3',500000000,false,'https://www.pec.org.pk/firm-registration/pakistani-constructor-operator-firms/pakistani-firms-fee/',null,'Official PEC limit: up to 500 million Rs; checked 2027-01-01.'),
+  ('C-4',200000000,false,'https://www.pec.org.pk/firm-registration/pakistani-constructor-operator-firms/pakistani-firms-fee/',null,'Official PEC limit: up to 200 million Rs; checked 2027-01-01.')
+on conflict(category) do nothing;
+insert into pec_category_limits(category,limit_pkr,no_limit,source_url,effective_from,note) values
+  ('C-5',65000000,false,'https://www.pec.org.pk/firm-registration/pakistani-constructor-operator-firms/pakistani-firms-fee/',null,'Official PEC limit: up to 65 million Rs; checked 2027-01-01.'),
+  ('C-6',25000000,false,'https://www.pec.org.pk/firm-registration/pakistani-constructor-operator-firms/pakistani-firms-fee/',null,'Official PEC limit: up to 25 million Rs; checked 2027-01-01.')
+on conflict(category) do nothing;
+insert into pec_codes(code,name,description,source_url,effective_from,note) values
+  ('CE01','Road and Pavement, Drainage & Retaining Structure, Signcraft Installation','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE02','Bridge Structures, Piling','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE03','Marine Structures, Dredging, Underwater Works','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE04','Dams/Water Retaining Structures, Irrigation & Flood Control Systems','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE05','Offshore Works','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE06','Tunneling and Underpinning','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE07','Railways Tracks','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE08','Oil and Gas Pipe Lines','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE09','Sewerage Works and Water Supply','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE10','General Civil Engineering Works','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('CE11','Any work not covered in the above description of works','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('BC01','Prefabricated Buildings and Steel Framed Buildings and Industrial Plants','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('BC02','Restoration and Conservation','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('BC03','High Rise Buildings (Ground plus 04 Storeys)','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('BC04','Any work not covered in the above description of works','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('ME01','HVAC','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('ME02','Fire Prevention and Protection System','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('ME03','Lifts and Escalators, Compressor Generators','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('ME04','Building Automation System','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('ME05','Workshop, Mill, Quarry System','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('ME06','Specialized Fabrication and Treatment','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('ME07','Any work not covered in the above description of works','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE01','Sound System','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE02','Security, Safety Surveillance System','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE03','Building Automation System and Energy Generation System','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE04','Low Voltage Installation','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE05','High Voltage Installation','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE06','Specialized Lighting System','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE07','Telecommunication Installation','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE08','External Telecommunication Works','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE09','IT & Software Engineering','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE10','Miscellaneous Specialized Electrical Works','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.'),
+  ('EE11','Any work not covered in the above description of works','','https://www.pec.org.pk/wp-content/uploads/2024/09/Updated-Registration-Policy-July-30-2024.pdf','2024-06-28','PEC Registration Policy 2017 Annex-E1; checked 2027-01-01.')
+on conflict(code) do nothing;
+
+-- Explicit delivery opt-ins + idempotent delivery audit (SRS §8).
+alter table alert_preferences add column if not exists email_opt_in boolean default false;
+alter table alert_preferences add column if not exists whatsapp_opt_in boolean default false;
+alter table alert_preferences add column if not exists email_opted_at timestamptz;
+alter table alert_preferences add column if not exists whatsapp_opted_at timestamptz;
+alter table alert_preferences add column if not exists last_digest_sent_at timestamptz;
+alter table alert_preferences add column if not exists last_whatsapp_sent_at timestamptz;
+create table if not exists delivery_events(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id), channel text check(channel in ('email','whatsapp')),
+  dedupe_key text unique not null, status text check(status in ('pending','sent','failed','skipped')) default 'pending',
+  provider_id text, error text, created_at timestamptz default now(), updated_at timestamptz default now());
+alter table delivery_events enable row level security;
+drop policy if exists "own delivery events" on delivery_events;
+create policy "own delivery events" on delivery_events for select using(auth.uid()=user_id);
+drop policy if exists "admin delivery events" on delivery_events;
+create policy "admin delivery events" on delivery_events for select using(public.is_admin());
+create index if not exists delivery_events_user_idx on delivery_events(user_id,created_at desc);
+
+-- Automated gateway webhook idempotency (SRS Phase 2). Merchant
+-- credentials remain owner-only; no gateway is claimed live.
+create table if not exists payment_gateway_events(
+  id uuid primary key default gen_random_uuid(),
+  provider text check(provider in ('jazzcash','easypaisa')),
+  event_id text not null, reference text, user_id uuid references profiles(id),
+  plan text, billing_cycle text, amount numeric, status text,
+  raw_payload jsonb default '{}'::jsonb, processed_at timestamptz,
+  created_at timestamptz default now(), unique(provider,event_id));
+alter table payment_gateway_events enable row level security;
+drop policy if exists "admin gateway events" on payment_gateway_events;
+create policy "admin gateway events" on payment_gateway_events for select using(public.is_admin());
+alter table subscriptions add column if not exists billing_cycle text;
+alter table subscriptions add column if not exists gateway_provider text;
+alter table subscriptions add column if not exists gateway_reference text;
+
+-- E-paper sources stay disabled: Dawn/Express terms prohibit
+-- republication without written permission; Jang/Nawaiwaqt permission
+-- was not verified. Registry records official entry points + terms state.
+insert into source_registry(id,name,kind,url,enabled,note) values
+  ('src-jang-epaper','Jang e-paper','E-paper','https://jang.com.pk/',false,'Official Jang site. Automated collection/republication permission not verified; enable only after publisher terms/permission and EPAPER_TERMS_CONFIRMED=1.'),
+  ('src-dawn-epaper','Dawn e-paper','E-paper','https://epaper.dawn.com/',false,'Dawn terms prohibit copying/republication except personal non-commercial use without prior written permission. Disabled until written permission.'),
+  ('src-nawaiwaqt-epaper','Nawaiwaqt e-paper','E-paper','https://www.nawaiwaqt.com.pk/',false,'Official Nawaiwaqt site. Automated collection/republication permission not verified; enable only after publisher terms/permission and EPAPER_TERMS_CONFIRMED=1.'),
+  ('src-express-epaper','Express e-paper','E-paper','https://www.express.com.pk/',false,'Express pages state material may not be published, broadcast, rewritten, redistributed or derived from. Disabled until written permission.')
+on conflict(id) do update set name=excluded.name,kind=excluded.kind,url=excluded.url,enabled=false,note=excluded.note,updated_at=now();
+-- Newspaper pages are private proof, never a public bucket.
+insert into storage.buckets(id,name,public) values('tender-cutouts','tender-cutouts',false)
+  on conflict(id) do update set public=false;
+
+
+-- ===== EPADS audit upsert fix (2027-01-01) =====
+-- Run #2 auto-published 100 EPADS tenders but moderation_queue audit rows
+-- failed with Postgres 42P10: ON CONFLICT (source,external_id) cannot infer
+-- the partial unique index. Replace it with a full unique constraint.
+-- Manual/public leads keep external_id NULL; Postgres treats NULLs as
+-- distinct, so multiple manual leads are preserved. Admin-rejected rows
+-- keep their (source,external_id) and Portal Scout still skips them, so
+-- removed tenders are not resurrected.
+drop index if exists moderation_source_external_idx;
+do $$ begin
+  alter table moderation_queue
+    add constraint moderation_source_external_key unique(source,external_id);
+exception when duplicate_object then null;
+end $$;

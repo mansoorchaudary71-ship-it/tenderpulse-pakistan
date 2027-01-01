@@ -358,3 +358,17 @@ least the deploy + first source run are verified.
 (only if polish continues) PEC audit filter by kind/key · winner
 province map strip · digest snooze duration options · group history
 per-tender timeline · SLA reminder notification.
+
+## Remaining-requirements tranche (2027-01-01, after EPADS)
+- [x] Official PEC category limits seeded (C-A no limit; C-B PKR 4,000,000,000; C-1 2,500,000,000; C-2 1,000,000,000; C-3 500,000,000; C-4 200,000,000; C-5 65,000,000; C-6 25,000,000) from PEC Pakistani firms page, checked 2027-01-01; admin updates never overwritten.
+- [x] Official PEC specialization codes seeded: 33 codes CE01–CE11, BC01–BC04, ME01–ME07, EE01–EE11 from Registration Policy Annex-E1 (amended 2024-06-28). Wrong preview code names corrected.
+- [x] Explicit email/WhatsApp opt-in in Alerts UI/API/schema; saving a number alone is not consent.
+- [x] Client Concierge enforces opt-in, Asia/Karachi quiet hours, instant/daily/weekly frequency + digest time, urgent ≤48h quiet bypass, Resend idempotency + escaped HTML/text, WhatsApp Cloud API template send, delivery_events dedupe; no personal numbers printed.
+- [x] Team invite email route `/api/invites/send`: org-admin + pending token-hash verified, Resend gated by verified domain/from; copy-link fallback remains honest.
+- [x] Payment gateway webhook `/api/payments/webhook`: HMAC-SHA256 signature, plan_config amount check, provider event idempotency, 30/365-day activation only on success. Merchant credentials remain owner-only.
+- [x] E-paper readiness: Jang/Dawn/Nawaiwaqt/Express registry rows disabled with terms state; Dawn/Express republication prohibited without written permission, Jang/Nawaiwaqt permission unverified. Cropper requires EPAPER_TERMS_CONFIRMED=1 + official hosts + image/PDF; cutouts bucket private.
+- [x] Civil Analyst extraction now queues to moderation pending_review with source/confidence metadata; newspaper/manual rows never auto-publish. Official portal auto-publish unchanged.
+- [x] `/api/health` readiness booleans for digest-from, WhatsApp, gateway webhook, e-paper terms.
+- [x] OPERATIONS.md runbook: admin role/MFA, Google consent verification, Resend domain, WhatsApp template, gateway merchant, newspaper permission, PEC sources, freshness/security measurement.
+- [ ] Owner-blocked: Hostinger/domain deploy, final pricing, payment account details, Resend sending domain/from, WhatsApp Business account/template, gateway merchant credentials, newspaper publisher permission, Google consent verification, admin signup role + MFA enrolment, live pentest/uptime/p95/accuracy measurement.
+- EPADS run #2 (2027-01-01): Punjab PPRA timed out again; EPADS parsed and auto-published 100 live tenders (Supabase tenders=100, all Federal PPRA EPADS). Approved audit rows failed (moderation_queue=0, Postgres 42P10 partial-index mismatch). Fix in code/schema: full unique constraint `moderation_source_external_key(source,external_id)`, manual NULL external_id leads preserved, admin-rejected no-resurrection unchanged, regression test added. NOT live-fixed until parent re-runs the "EPADS audit upsert fix" schema section in Supabase and dispatches Daily Tender Agents once to backfill 100 audit rows without duplicating tenders.

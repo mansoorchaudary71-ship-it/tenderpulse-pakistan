@@ -14,7 +14,7 @@ const ROLES: OrgRole[] = ["admin", "member", "billing", "content_reviewer"];
 
 /** Organizations / multi-seat team (SRS §5). */
 export default function TeamClient() {
-  const { user, demo, subscription } = useAuth();
+  const { user, demo, subscription, accessToken } = useAuth();
   const [org, setOrg] = useState<Organization | null>(null);
   const [name, setName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -56,7 +56,7 @@ export default function TeamClient() {
     const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 864e5).toISOString();
     const next = { ...org!, members: [...org!.members, { email, role: inviteRole, status: "invited" as const, joinedAt: new Date().toISOString(), inviteToken: token, inviteExpiresAt: expiresAt }] };
     save(next, demo
-      ? `Invite recorded for ${email} in this browser. Email delivery activates once Resend is connected — no email has been sent yet.`
+      ? `Invite recorded for ${email} in this browser. No email has been sent in this browser preview; use Copy invite link.`
       : `Invite recorded for ${email}. Syncing…`);
     setInviteEmail("");
     if (!demo && user) {
@@ -67,9 +67,19 @@ export default function TeamClient() {
         .upsert({ organization_id: existing.id, email, role: inviteRole, invited_by: user.id,
           token_hash: await hashInviteToken(token), expires_at: expiresAt, status: "pending" },
           { onConflict: "organization_id,email" });
-      setMsg(error
-        ? `Invite kept in this browser; database sync failed: ${error.message}`
-        : `Invite recorded for ${email}. Email delivery activates once Resend is connected.`);
+      if (error) {
+        setMsg(`Invite kept in this browser; database sync failed: ${error.message}`);
+        return;
+      }
+      const jwt = await accessToken().catch(() => null);
+      const sent = jwt ? await fetch("/api/invites/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwt}` },
+        body: JSON.stringify({ organizationId: existing.id, email, token }),
+      }).then((r) => r.json()).catch(() => null) : null;
+      setMsg(sent?.sent
+        ? `Invite email sent to ${email}.`
+        : `Invite recorded for ${email}. ${sent?.note || "Share the invite link directly; email delivery is not configured yet."}`);
     }
   }
 

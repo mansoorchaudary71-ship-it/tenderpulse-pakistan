@@ -52,6 +52,8 @@ export default function AlertsClient() {
       quietEnabled: f.get("quietEnabled") === "on",
       quietStart: String(f.get("quietStart") || "22:00"),
       quietEnd: String(f.get("quietEnd") || "07:00"),
+      emailOptIn: f.get("emailOptIn") === "on",
+      whatsappOptIn: f.get("whatsappOptIn") === "on",
       frequency: (["instant", "daily", "weekly"].includes(String(f.get("frequency")))
         ? String(f.get("frequency")) : "instant") as AlertPrefs["frequency"],
     };
@@ -71,6 +73,9 @@ export default function AlertsClient() {
         districts: body.districts, min_value: body.minValue, max_value: body.maxValue, pec_codes: body.pecCodes,
         quiet_enabled: body.quietEnabled, quiet_start: body.quietStart, quiet_end: body.quietEnd,
         frequency: body.frequency, timezone: "Asia/Karachi",
+        email_opt_in: body.emailOptIn, whatsapp_opt_in: body.whatsappOptIn,
+        email_opted_at: body.emailOptIn ? new Date().toISOString() : null,
+        whatsapp_opted_at: body.whatsappOptIn ? new Date().toISOString() : null,
       });
       await sb!.from("profiles").update({ pec_category: body.pecCategory }).eq("id", user.id);
       setMsg(error ? "Saved locally; Supabase: " + error.message : "Preferences saved to Supabase. AI match will now be calculated from these.");
@@ -104,13 +109,25 @@ export default function AlertsClient() {
         <div><label>Min project PKR</label><input name="minValue" type="number" min={0} defaultValue={saved?.minValue ?? 0} /></div>
         <div><label>Max project PKR</label><input name="maxValue" type="number" min={0} defaultValue={saved?.maxValue ?? 100000000} /></div>
       </div>
+      <fieldset className="rounded-xl border border-line p-4 space-y-2">
+        <legend className="px-1 text-sm font-bold">Delivery consent</legend>
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" name="emailOptIn" className="!w-auto" defaultChecked={!!saved?.emailOptIn} />
+          Send my tender digest by email when Resend is connected
+        </label>
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" name="whatsappOptIn" className="!w-auto" defaultChecked={!!saved?.whatsappOptIn} />
+          Send high-match and deadline alerts to my WhatsApp when WhatsApp Business is connected
+        </label>
+        <p className="text-xs text-muted">Both channels stay off unless you tick them. Saving a number alone is not consent.</p>
+      </fieldset>
       <div><label>PEC codes</label><input name="pecCodes" placeholder="CE01, CE02, EE04" defaultValue={(saved?.pecCodes || []).join(", ")} /></div>
       <fieldset key={prefs ? "prefs-loaded" : "prefs-loading"} className="rounded-xl border border-line p-4 space-y-3">
         <legend className="px-1 text-sm font-bold">Quiet hours &amp; frequency</legend>
         <p className="text-xs text-muted">
           Non-urgent in-app alerts are held during quiet hours and batched by frequency —
           held alerts are generated later, never lost. A tender closing within 48 hours
-          always comes through. Email/WhatsApp delivery joins once Resend/WhatsApp connect.
+          always comes through. Email/WhatsApp delivery joins once Resend/WhatsApp connect and only for channels you opted into.
           {prefs?.quietEnabled && inQuietHours(prefs) && <b className="text-amber-700"> Quiet hours are active right now (PKT).</b>}
         </p>
         <label className="flex items-center gap-2 text-sm font-semibold">

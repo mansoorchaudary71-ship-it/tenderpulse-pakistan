@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/lib/i18n";
-import { pecCodes, fmtPKR } from "@/lib/data";
+import { fmtPKR } from "@/lib/data";
 import { useAuth } from "@/components/AuthProvider";
 import { loadPecLimits, pecLimitVerified, type PecLimit } from "@/lib/pec-limits";
 import { loadPecCodes, pecCodeVerified, type PecCodeEntry } from "@/lib/pec-codes";
@@ -61,8 +61,7 @@ export default function ToolsClient() {
   ];
   const codes = useMemo(() => {
     const entered = new Map(enteredCodes.map((e) => [e.code, e]));
-    const all = pecCodes.map((c) => ({ ...c, entry: entered.get(c.code) }));
-    for (const e of enteredCodes) if (!all.some((c) => c.code === e.code)) all.push({ code: e.code, name: "", entry: e });
+    const all = enteredCodes.map((e) => ({ code: e.code, name: e.name, entry: e }));
     return all.filter((c) => (c.code + c.name + (c.entry?.name || "") + (c.entry?.description || ""))
       .toLowerCase().includes(q.toLowerCase()));
   }, [q, enteredCodes]);
@@ -99,7 +98,7 @@ export default function ToolsClient() {
             {myLimit.effectiveFrom && <span className="mono text-xs text-muted"> effective {myLimit.effectiveFrom}</span>}
           </p>
         )}
-        <p className="text-xs text-muted mt-2">{t("toolsVerify")} PEC financial limits are not invented here; a figure appears only after an admin enters it from the official PEC list with its source.</p>
+        <p className="text-xs text-muted mt-2">{t("toolsVerify")} PEC financial limits are seeded from the official PEC page and linked to that source; always confirm the current rules before bidding.</p>
       </section>
 
       <section id="boq" className="card p-5 scroll-mt-24">
@@ -173,7 +172,7 @@ export default function ToolsClient() {
             ))}</tbody></table></div>
         </div>
         {!codes.length && <p className="text-sm text-muted mt-3">No code matched this search — try CE01, CE09 or EE04.</p>}
-        <p className="text-xs text-muted mt-2">Code names are not invented here; a name shows as verified only after an admin enters it from the official PEC list with its source.</p>
+        <p className="text-xs text-muted mt-2">Code names are seeded from Annex-E1 of the official PEC Registration Policy, amended up to 28 June 2024, and linked to that source.</p>
       </section>
     </div>
   );

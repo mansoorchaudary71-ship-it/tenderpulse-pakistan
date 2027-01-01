@@ -45,6 +45,8 @@ export const alertSchema = z.object({
   quietStart: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default("22:00"),
   quietEnd: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default("07:00"),
   frequency: z.enum(["instant", "daily", "weekly"]).default("instant"),
+  emailOptIn: z.boolean().default(false),
+  whatsappOptIn: z.boolean().default(false),
 }).strict().refine((d) => d.maxValue === 0 || d.maxValue >= d.minValue, { message: "maxValue below minValue" });
 
 export const takedownSchema = z.object({

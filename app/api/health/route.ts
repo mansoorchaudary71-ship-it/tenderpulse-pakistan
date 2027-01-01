@@ -9,7 +9,10 @@ export async function GET(){
     configured:{supabase,serviceRole:service,adminEmail:has("ADMIN_EMAIL"),
       payments:{raast:has("NEXT_PUBLIC_PAY_RAAST"),jazzcash:has("NEXT_PUBLIC_PAY_JAZZCASH"),
         easypaisa:has("NEXT_PUBLIC_PAY_EASYPAISA"),bank:has("NEXT_PUBLIC_PAY_BANK")},
-      gemini:has("GEMINI_API_KEY"),resend:has("RESEND_API_KEY"),
+      gemini:has("GEMINI_API_KEY"),resend:has("RESEND_API_KEY"),digestFrom:has("DIGEST_FROM_EMAIL"),
+      whatsapp:has("WHATSAPP_ACCESS_TOKEN")&&has("WHATSAPP_PHONE_NUMBER_ID")&&has("WHATSAPP_TEMPLATE_NAME"),
+      paymentGatewayWebhook:has("PAYMENT_GATEWAY_WEBHOOK_SECRET"),
+      epaperTermsConfirmed:process.env.EPAPER_TERMS_CONFIRMED==="1",
       analytics:has("NEXT_PUBLIC_GA_ID")||has("NEXT_PUBLIC_PLAUSIBLE_DOMAIN"),siteUrl:has("NEXT_PUBLIC_SITE_URL")},
     liveReady:supabase&&service&&!demo},{headers:{"Cache-Control":"no-store"}});
 }
