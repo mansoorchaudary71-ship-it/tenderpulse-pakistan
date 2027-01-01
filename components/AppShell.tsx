@@ -119,6 +119,9 @@ export default function AppShell({ title, children }: { title: string; children:
     href === "/dashboard" ? pathname === href || pathname === "/"
     : href === "/" ? false
     : pathname === href || pathname.startsWith(href + "/");
+  // Pressing any nav tab must open that section: never leave the mobile
+  // drawer or profile menu covering the page after navigation.
+  useEffect(() => { setDrawer(false); setProfile(false); }, [pathname]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName || "")) {
@@ -147,7 +150,7 @@ export default function AppShell({ title, children }: { title: string; children:
 
       {/* New Bid */}
       <div className="shrink-0 px-3 pb-1.5">
-        <Magnetic className="block"><Link href="/dashboard/bid-room" aria-label={t("newBid")}
+        <Magnetic className="block"><Link href="/dashboard/bid-room" aria-label={t("newBid")} onClick={() => setDrawer(false)}
           className="flex items-center justify-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(8,127,101,.55)] transition hover:brightness-110 active:scale-[.99]"
           style={{ background: "linear-gradient(135deg,#0A8A6C,#087F65)" }}>
           <Icon name="plus" size={17} />
@@ -165,7 +168,7 @@ export default function AppShell({ title, children }: { title: string; children:
                 const active = isActive(item.href);
                 return (
                   <li key={item.href}>
-                    <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)}
+                    <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)} onClick={() => setDrawer(false)}
                       className={`flex items-center gap-3 rounded-[10px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "font-semibold text-[#14201A]" : "text-[#52667A] hover:text-[#16283A]"}`}
                       style={active ? { background: "#FFFFFF", boxShadow: "0 1px 2px rgba(20,32,26,.06), 0 6px 16px -10px rgba(20,32,26,.25), inset 0 0 0 1px rgba(20,32,26,.04)" } : undefined}>
                       <span className={active ? "text-[#087F65]" : "text-[#7C8B82]"}><Icon name={item.icon} size={16} /></span>
@@ -196,7 +199,7 @@ export default function AppShell({ title, children }: { title: string; children:
           <div className="relative">
             <p className="flex items-center gap-2 text-[14px] font-bold text-[#102B3F]"><span className="grid h-7 w-7 place-items-center rounded-full bg-[#102B3F] text-[#FACC15]"><Icon name="crown" size={15} /></span>Upgrade to Pro</p>
             <p className={`mt-1.5 leading-relaxed text-[#475569] ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug [@media(max-height:640px)]:hidden"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
-            <Link href="/pricing" className={`group flex items-center justify-between rounded-full bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-[#102B3F] shadow-[0_10px_22px_-12px_rgba(15,23,42,.5)] transition hover:-translate-y-0.5 ${compactable ? "mt-3.5" : "mt-2"}`}>
+            <Link href="/pricing" onClick={() => setDrawer(false)} className={`group flex items-center justify-between rounded-full bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-[#102B3F] shadow-[0_10px_22px_-12px_rgba(15,23,42,.5)] transition hover:-translate-y-0.5 ${compactable ? "mt-3.5" : "mt-2"}`}>
               Upgrade now
               <span className="grid h-7 w-7 place-items-center rounded-full bg-[#102B3F] text-white transition group-hover:translate-x-0.5" aria-hidden>→</span>
             </Link>
@@ -291,16 +294,16 @@ export default function AppShell({ title, children }: { title: string; children:
                     <div className="py-1.5 md:hidden"><LanguageToggle /></div>
                     {user ? (
                       <>
-                        <Link role="menuitem" href="/dashboard/settings" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sideSettings")}</Link>
-                        <Link role="menuitem" href="/dashboard/subscription" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sideSubscription")}</Link>
-                        <Link role="menuitem" href="/" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sidePublic")}</Link>
+                        <Link role="menuitem" href="/dashboard/settings" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sideSettings")}</Link>
+                        <Link role="menuitem" href="/dashboard/subscription" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sideSubscription")}</Link>
+                        <Link role="menuitem" href="/" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sidePublic")}</Link>
                         <button role="menuitem" type="button" onClick={() => { setProfile(false); signOut(); }}
                           className="block w-full rounded-[8px] px-3 py-2 text-left text-[13.5px] font-medium text-[#DC2626] hover:bg-red-50">Logout</button>
                       </>
                     ) : (
                       <>
-                        <Link role="menuitem" href="/login" className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">Login</Link>
-                        <Link role="menuitem" href="/signup" className="mt-1 block rounded-[8px] px-3 py-2.5 text-center text-[13.5px] font-semibold text-white" style={{ background: EMERALD }}>7-Day Free Trial</Link>
+                        <Link role="menuitem" href="/login" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">Login</Link>
+                        <Link role="menuitem" href="/signup" onClick={() => setProfile(false)} className="mt-1 block rounded-[8px] px-3 py-2.5 text-center text-[13.5px] font-semibold text-white" style={{ background: EMERALD }}>7-Day Free Trial</Link>
                       </>
                     )}
                   </div>
