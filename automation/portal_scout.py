@@ -1,25 +1,40 @@
-"""Agent 1 — Portal Scout (first real source: Punjab PPRA).
+"""Agent 1 — Portal Scout (Punjab PPRA + Federal PPRA EPADS fallback).
 
 Owner decision (2027-01-01): proceed without permission because verification
 found no published permission and no explicit prohibition. This code does
 not claim permission exists. It reads one public listing page per configured
 source per run, extracts factual metadata only, attributes the official
-source with an original link, and stores rows in moderation_queue as
-pending_review. It never auto-publishes, logs in, bypasses CAPTCHA/403/429,
-or bulk-downloads bidding documents/PDFs.
+source with an original link, and auto-publishes official-source rows to
+live tenders with an approved moderation_queue audit record. No admin
+approval step blocks publication. Admin-rejected/merged audit rows are
+skipped so later runs do not resurrect removed tenders. It never logs in,
+bypasses CAPTCHA/403/429, or bulk-downloads bidding documents/PDFs.
 
-Default when PORTAL_URLS is absent:
+Defaults when PORTAL_URLS is absent, in order:
   Punjab PPRA=http://eproc.punjab.gov.pk/ActiveTenders.aspx
+  Federal PPRA EPADS=https://epads.gov.pk/
+The EPADS homepage is its public server-rendered "Open Opportunities
+(Procurements)" listing. Workflow run #1 timed out on Punjab from GitHub
+Actions and stored 0 rows; Punjab remains scheduled first and a timeout or
+block on one source never prevents the next source from running.
 PORTAL_URLS may override with Name=URL entries or disable with off/none.
 """
 import hashlib, html, re, sys, urllib.error
 from datetime import datetime, timezone
 from html.parser import HTMLParser
-from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
-from common import env, fetch, guard, log, supabase_upsert
+from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit, urlunsplit
+from common import env, fetch, guard, log, supabase_select, supabase_upsert
 
-DEFAULT_SOURCES = [("Punjab PPRA", "http://eproc.punjab.gov.pk/ActiveTenders.aspx")]
+DEFAULT_SOURCES = [
+    ("Punjab PPRA", "http://eproc.punjab.gov.pk/ActiveTenders.aspx"),
+    ("Federal PPRA EPADS", "https://epads.gov.pk/"),
+]
 MAX_ROWS_PER_SOURCE = 500
+MAX_ROWS_BY_SOURCE = {"Federal PPRA EPADS": 100}
+MAX_BYTES_BY_SOURCE = {"Federal PPRA EPADS": 6_000_000}
+EPADS_CATEGORIES = (
+    "Non-Consultancy Services", "Consultancy Services", "Works", "Goods",
+)
 BLOCKED_STATUSES = {401, 403, 429}
 HEADER_ALIASES = {
     "title": ("tender title", "title", "subject", "description", "tender name", "name of work", "work name", "procurement title"),
@@ -146,7 +161,8 @@ def _confidence(record):
     return min(score, 95)
 
 def _record(source, base_url, title, department="", district="", closing="", opening="",
-            published="", category="", status="", reference="", href=""):
+            published="", category="", status="", reference="", href="", province=None,
+            external_id="", jurisdiction="", procedure=""):
     title = clean_text(title)[:300]
     if len(title) < 8:
         return None
@@ -155,20 +171,88 @@ def _record(source, base_url, title, department="", district="", closing="", ope
     closing_iso = parse_date(closing)
     record = {
         "title": title, "department": clean_text(department)[:200] or None,
-        "province": "Punjab" if source == "Punjab PPRA" else None,
+        "province": province if province is not None else ("Punjab" if source == "Punjab PPRA" else None),
         "district": clean_text(district)[:120] or None,
         "closing_at": closing_iso[:10] if closing_iso else None,
+        "closing_datetime": (closing_iso if closing_iso and "T" in closing_iso
+                             else f"{closing_iso}T23:59:59+05:00" if closing_iso else None),
         "opening_at": parse_date(opening), "published_at": parse_date(published),
         "category": clean_text(category)[:120] or None, "source": source,
         "source_url": original_url, "reference": reference or None,
         "status_text": clean_text(status)[:80] or None,
+        "jurisdiction": clean_text(jurisdiction)[:80] or None,
+        "procedure": clean_text(procedure)[:160] or None,
+        "listing_url": canonical_url(base_url, base_url),
         "verification_status": "pending_review",
     }
-    record["external_id"] = stable_external_id(source, reference, original_url, title, record["department"] or "", record["closing_at"])
+    if (record["department"] and record["closing_at"] and record["reference"]
+            and record["source_url"] and record["source_url"] != record["listing_url"]):
+        record["verification_status"] = "verified"
+    record["external_id"] = clean_text(external_id)[:120] or stable_external_id(
+        source, reference, original_url, title, record["department"] or "", record["closing_at"])
     record["confidence_score"] = _confidence(record)
     return record
 
+def _labelled_date(text, label):
+    match = re.search(
+        rf"{label}\s*:?\s*((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+"
+        r"[A-Za-z]{3,9}\s+\d{1,2},\s+\d{4}\s+\d{1,2}:\d{2}\s*(?:AM|PM))",
+        text or "", re.I)
+    return match.group(1) if match else ""
+
+def parse_epads_listing(page_html, base_url, source="Federal PPRA EPADS"):
+    """Parse the official EPADS homepage procurement table.
+
+    Only listing metadata is read: title, organization/office, P-reference,
+    published/closing dates, category/procedure and the original detail URL.
+    Contact person/email/phone are neither present in this table nor stored.
+    Province is left null; the detail path establishes Federal jurisdiction.
+    """
+    parser = _TableParser(); parser.feed(page_html or "")
+    records = []
+    for row in parser.rows:
+        if len(row) < 4:
+            continue
+        title_cell = row[1]
+        detail_links = [link for link in title_cell["links"]
+                        if re.search(r"/opportunities/federal/procurements/\d+/?$", urlsplit(link["href"]).path)]
+        if not detail_links:
+            continue
+        link = detail_links[0]
+        title = clean_text(link["text"])
+        cell_text = clean_text(title_cell["text"])
+        reference_match = re.search(r"\b(P\d{5,})\b", cell_text)
+        if not title or not reference_match:
+            continue
+        reference = reference_match.group(1)
+        remainder = cell_text
+        if remainder.lower().startswith(title.lower()):
+            remainder = remainder[len(title):].strip()
+        department = remainder.split(reference, 1)[0].strip(" -|")
+        department = re.sub(r"\bGrievance Raised\b", "", department, flags=re.I).strip(" -|")
+        status_text = clean_text(row[2]["text"])
+        published = _labelled_date(status_text, "Published On")
+        closing = _labelled_date(status_text, "Closing On")
+        status = "Grievance Raised" if re.search(r"Grievance Raised", cell_text, re.I) else ""
+        if not closing and "Closing On" in status_text:
+            status = clean_text(status_text.split("Closing On", 1)[1].lstrip(" :"))[:80]
+        type_text = clean_text(row[3]["text"])
+        category = next((value for value in EPADS_CATEGORIES
+                         if type_text.lower().startswith(value.lower())), "")
+        procedure = type_text[len(category):].strip(" -|") if category else type_text
+        record = _record(
+            source, base_url, title, department=department, closing=closing,
+            published=published, category=category, status=status,
+            reference=reference, href=link["href"], province=None,
+            external_id=reference, jurisdiction="Federal", procedure=procedure)
+        if record:
+            records.append(record)
+    cap = MAX_ROWS_BY_SOURCE.get(source, MAX_ROWS_PER_SOURCE)
+    return list({r["external_id"]: r for r in records}.values())[:cap]
+
 def parse_listing(page_html, base_url, source="Punjab PPRA"):
+    if "EPADS" in source.upper() or urlsplit(base_url).netloc.lower() == "epads.gov.pk":
+        return parse_epads_listing(page_html, base_url, source)
     parser = _TableParser(); parser.feed(page_html or "")
     records, header_map = [], {}
     for row in parser.rows:
@@ -223,24 +307,72 @@ def configured_sources(raw=None):
             sources.append((name or "Configured portal", url))
     return sources
 
-def moderation_row(record, listing_url):
+def tender_row(record):
+    """Live auto-published tender row for an official-source record."""
+    scope_parts = [record.get("category"), record.get("procedure")]
+    return {
+        "id": record["external_id"], "source": record["source"],
+        "source_external_id": record["external_id"],
+        "province": record.get("province"), "district": record.get("district"),
+        "department": record.get("department"), "title": record["title"],
+        "category": record.get("category"),
+        "closing_at": record.get("closing_datetime"),
+        "opening_at": record.get("opening_at"),
+        "published_at": record.get("published_at"),
+        "status": record.get("status_text") or "New",
+        "scope": " · ".join(part for part in scope_parts if part) or None,
+        "raw_url": record["source_url"], "nit_number": record.get("reference"),
+        "confidence_score": record["confidence_score"],
+        "verification_status": record["verification_status"],
+        "is_sample": False,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+def moderation_row(record, listing_url=None):
+    """Approved audit record; official portal rows need no admin approval."""
+    listing_url = listing_url or record.get("listing_url")
     return {
         "title": record["title"], "department": record.get("department"),
         "province": record.get("province"), "district": record.get("district"),
         "closing_at": record.get("closing_at"), "opening_at": record.get("opening_at"),
         "published_at": record.get("published_at"), "category": record.get("category"),
         "source": record["source"], "source_url": record["source_url"],
-        "external_id": record["external_id"], "verification_status": "pending_review",
+        "external_id": record["external_id"],
+        "verification_status": record["verification_status"],
         "confidence_score": record["confidence_score"],
-        "note": f"Public listing metadata attributed to {record['source']}. Original: {record['source_url']}",
+        "status": "approved", "published_tender_id": record["external_id"],
+        "note": (f"Auto-published official-source metadata attributed to {record['source']}; "
+                 f"no admin approval required. Original: {record['source_url']}"),
         "raw_metadata": {"reference": record.get("reference"), "status_text": record.get("status_text"),
-                         "listing_url": listing_url, "attribution": record["source"], "parser": "portal_scout"},
-        # status omitted: insert defaults pending; re-run must not reset admin decision.
+                         "jurisdiction": record.get("jurisdiction"), "procedure": record.get("procedure"),
+                         "listing_url": listing_url, "attribution": record["source"],
+                         "auto_published": True,
+                         "parser": "portal_scout_epads" if "EPADS" in record["source"].upper() else "portal_scout"},
     }
+
+def blocked_audit_keys(records):
+    """Return {(source, external_id)} an admin rejected/merged, or error."""
+    if not records:
+        return set(), None
+    blocked = set()
+    # Chunk the IN list so a 100-row EPADS page stays a modest query.
+    for start in range(0, len(records), 50):
+        chunk = records[start:start + 50]
+        ids = ",".join(quote(record["external_id"], safe="") for record in chunk)
+        rows, error = supabase_select(
+            "moderation_queue",
+            f"select=source,external_id,status&external_id=in.({ids})")
+        if error:
+            return None, error
+        for row in rows or []:
+            if row.get("status") in ("rejected", "merged"):
+                blocked.add((row.get("source"), row.get("external_id")))
+    return blocked, None
 
 def run_source(source, url):
     try:
-        body, content_type = fetch(url, timeout=20, max_bytes=2_000_000)
+        body, content_type = fetch(
+            url, timeout=20, max_bytes=MAX_BYTES_BY_SOURCE.get(source, 2_000_000))
     except urllib.error.HTTPError as error:
         label = "blocked" if error.code in BLOCKED_STATUSES else "error"
         log("portal_scout", label, f"{source}: HTTP {error.code}; stopped without bypass or retry.")
@@ -253,22 +385,45 @@ def run_source(source, url):
         return []
     records = parse_listing(body.decode("utf-8", "ignore"), url, source)
     log("portal_scout", "ok", f"{source}: parsed {len(records)} public listing row(s) from one request to {url}")
-    return [moderation_row(record, url) for record in records]
+    return records
 
 def main():
     if not guard("portal_scout"): return 0
     sources = configured_sources()
     if not sources:
         log("portal_scout", "skipped", "PORTAL_URLS disables portal ingestion. No request made."); return 0
-    rows = []
+    records = []
     for source, url in sources:
-        rows.extend(run_source(source, url))
-    rows = list({row["external_id"]: row for row in rows}.values())
-    if not rows:
+        records.extend(run_source(source, url))
+    records = list({(r["source"], r["external_id"]): r for r in records}.values())
+    if not records:
         log("portal_scout", "skipped", "No public listing rows parsed/stored. No fake data inserted."); return 0
-    count, error = supabase_upsert("moderation_queue", rows, "source,external_id")
-    log("portal_scout", "ok" if count else "error",
-        f"Upserted {count} pending_review moderation row(s); admin approval required before publish." if count else f"Moderation rows not stored: {error}")
+    blocked, error = blocked_audit_keys(records)
+    if error:
+        log("portal_scout", "error",
+            f"Audit-status lookup failed; nothing auto-published to avoid resurrecting removed tenders: {error}")
+        return 0
+    publishable = [r for r in records if (r["source"], r["external_id"]) not in blocked]
+    skipped = len(records) - len(publishable)
+    if not publishable:
+        log("portal_scout", "skipped",
+            f"All {skipped} parsed row(s) were previously rejected/merged by admin; none republished.")
+        return 0
+    count, error = supabase_upsert(
+        "tenders", [tender_row(record) for record in publishable], "id")
+    if not count:
+        log("portal_scout", "error", f"Live tenders not auto-published: {error}")
+        return 0
+    audit_count, audit_error = supabase_upsert(
+        "moderation_queue", [moderation_row(record) for record in publishable],
+        "source,external_id")
+    if audit_error:
+        log("portal_scout", "error",
+            f"Auto-published {count} live tender(s), but audit rows failed: {audit_error}")
+        return 0
+    log("portal_scout", "ok",
+        f"Auto-published {count} live tender(s) with {audit_count} approved audit row(s); "
+        f"no admin approval required; skipped {skipped} admin-rejected/merged row(s).")
     return 0
 
 if __name__ == "__main__":

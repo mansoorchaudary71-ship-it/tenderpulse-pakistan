@@ -307,19 +307,52 @@ least the deploy + first source run are verified.
 - Parser extracts factual metadata only (title, department, district,
   category, published/opening/closing dates, reference, status, original
   URL), stable external ID, Punjab/source attribution, field-based
-  confidence and `pending_review`. Missing fields stay null.
-- Rows upsert into `moderation_queue` on `(source, external_id)` without
-  resetting admin decisions. Admin queue shows original-source link and
-  metadata; Approve publishes to `tenders` as verified with attribution,
-  Reject keeps the audit record. Nothing auto-publishes.
+  confidence and honest verification status (`verified` only when title,
+  department, closing date, reference and original detail URL parsed;
+  otherwise `pending_review` without blocking auto-publication). Missing
+  fields stay null.
+- Owner correction: official portal rows auto-publish to live `tenders`
+  on every run with no admin approval step. `moderation_queue` is the
+  approved audit record on `(source, external_id)`. Admin Remove deletes
+  the live tender and marks audit rejected; later runs skip
+  rejected/merged audit rows and do not resurrect them. Manual/public
+  submitted leads remain moderation-only.
 - Schema tranche adds moderation source/external/metadata columns and
   unique indexes plus the enabled Punjab PPRA source-registry row.
   Re-run `supabase/schema.sql` once before the first live workflow run.
 - Fixture tests: `automation/test_portal_scout.py` (synthetic ASP.NET-style
   table; no copied tender data).
-- Remaining verification: source reachability and parsed-row count from
-  GitHub Actions are unknown until the parent triggers/checks a live run;
-  Hostinger/domain remain deferred.
+- First-run verification: Punjab timed out from GitHub Actions with 0 rows;
+  EPADS fallback below addresses reachability. Hostinger/domain deferred.
+
+## Federal PPRA EPADS fallback (2027-01-01)
+- First live Portal Scout run: workflow succeeded overall, Punjab PPRA
+  `ActiveTenders.aspx` timed out from GitHub Actions, 0 rows stored and
+  `moderation_queue` remained empty. No bypass was attempted. Punjab stays
+  scheduled first/respectfully retrying.
+- Verified official fallback listing: `https://epads.gov.pk/` is EPADS'
+  public server-rendered “Open Opportunities (Procurements)” table. Rows
+  link to `/opportunities/federal/procurements/<id>` and show title,
+  organization/office, `P...` reference, Published On, Closing On and
+  category/procedure. EPMS detail pages were also verified public, but no
+  EPMS public listing/endpoint was established, so EPADS is the fallback.
+- EPADS terms page (`https://www.epads.gov.pk/terms-and-conditions`) is
+  vendor/procurement terms and contains no automated-reuse permission or
+  explicit scraping prohibition found in this check; `robots.txt` returned
+  404. No permission is claimed.
+- Portal Scout defaults are now Punjab PPRA first, then Federal PPRA EPADS.
+  One capped request per source, EPADS max 100 rows, timeout/block on one
+  source continues to the next, stable `P...` external ID, Federal
+  jurisdiction in raw metadata, province null unless stated, no contact
+  person/email/phone stored, attribution/original link, auto-published live tender + approved audit record,
+  dedupe on `(source, external_id)` without resetting admin status.
+- Blank `PORTAL_URLS` uses both defaults; non-blank replaces both;
+  `PORTAL_URLS=off` disables portal ingestion.
+- Schema/Admin source registry seed adds enabled
+  `src-federal-ppra-epads`. Parent must re-run schema section, dispatch the
+  workflow once, and inspect auto-published tender/audit counts. Expected
+  behaviour: Punjab may time out again, then EPADS should auto-publish up
+  to 100 live tenders if GitHub Actions can fetch the public listing.
 
 ## Next possible without those
 (only if polish continues) PEC audit filter by kind/key · winner

@@ -560,8 +560,8 @@ create index if not exists dup_group_history_created_idx
 -- ===== First real source (2027-01-01): Punjab PPRA public listings =====
 -- Owner decision: proceed without permission because verification found no
 -- published permission and no explicit prohibition. No permission is claimed.
--- Portal Scout stores factual public metadata in moderation_queue only;
--- admin approval publishes to tenders. Re-runnable.
+-- Portal Scout auto-publishes factual official-source metadata to tenders
+-- and stores an approved moderation_queue audit record. Re-runnable.
 alter table moderation_queue add column if not exists district text;
 alter table moderation_queue add column if not exists category text;
 alter table moderation_queue add column if not exists opening_at timestamptz;
@@ -591,6 +591,8 @@ create unique index if not exists tenders_source_external_idx
 create index if not exists tenders_raw_url_idx on tenders(raw_url);
 insert into source_registry(id,name,kind,url,enabled,note) values
   ('src-punjab-ppra','Punjab PPRA','Portal','http://eproc.punjab.gov.pk/ActiveTenders.aspx',true,
-   'Owner decision 2027-01-01: proceed without permission; no permission or explicit prohibition found. Public metadata only, attribution/original link, one listing request per run, admin review before publish.')
+   'Owner decision 2027-01-01: proceed without permission; no permission or explicit prohibition found. Public metadata only, attribution/original link, one listing request per run, auto-publish with approved audit record; admin can remove later. Workflow run #1 timed out from GitHub Actions and stored 0 rows; source remains scheduled first.'),
+  ('src-federal-ppra-epads','Federal PPRA EPADS','Portal','https://epads.gov.pk/',true,
+   'Official public Open Opportunities (Procurements) listing verified 2027-01-01. Fallback/additional source after Punjab PPRA: one capped listing request per run, max 100 rows, public metadata only, Federal jurisdiction with province null unless stated, attribution/original link, no contact data, auto-publish with approved audit record; admin can remove later. No permission is claimed.')
 on conflict(id) do update set name=excluded.name,kind=excluded.kind,url=excluded.url,
   enabled=excluded.enabled,note=excluded.note,updated_at=now();

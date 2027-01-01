@@ -16,10 +16,11 @@ import { loadPecLimitsLocal, storePecLimitsLocal, pecLimitVerified, pecLimitCsvR
 /* Admin operations (SRS §9): source registry, moderation queue with manual
    tender entry, coupons. Browser store in demo; Supabase tables
    source_registry / moderation_queue / coupons when signed in as admin.
-   Punjab PPRA is the first real source by owner decision (2027-01-01):
-   proceed without permission because no permission or explicit prohibition
-   was found; no permission is claimed. Portal Scout stores public metadata
-   here as pending_review and admin approval publishes to tenders. */
+   Punjab PPRA is first and Federal PPRA EPADS is the accessible fallback by
+   owner decision (2027-01-01): proceed without permission because no
+   permission or explicit prohibition was found; no permission is claimed.
+   Portal Scout auto-publishes official-source rows to tenders and stores an
+   approved audit record here; manual/public leads remain pending review. */
 type Source = { id: string; name: string; kind: string; url: string; enabled: boolean; note: string };
 type QueueItem = { id: string; title: string; department: string; province: string; closing: string; source: string; status: string; note: string; mergedInto?: string; duplicateOf?: string; district?: string; category?: string; opening?: string; published?: string; sourceUrl?: string; externalId?: string; verificationStatus?: string; confidenceScore?: number | null; rawMetadata?: Record<string, unknown>; publishedTenderId?: string };
 type Award = { id: string; tenderRef: string; tenderTitle: string; department: string; province: string; status: string; winner: string; amount: string; awardedOn: string; sourceUrl: string; note: string };
@@ -43,9 +44,8 @@ const seedPlans: PlanConfig[] = [
 ];
 
 const seedSources: Source[] = [
-  { id: "src-punjab-ppra", name: "Punjab PPRA", kind: "Portal", url: "http://eproc.punjab.gov.pk/ActiveTenders.aspx", enabled: true, note: "Owner decision: proceed without permission; no permission or explicit prohibition found. Public metadata only, attribution/original link, admin review before publish." },
-  { id: "src-federal-ppra", name: "Federal PPRA", kind: "Portal", url: "", enabled: false, note: "Verify official URL + terms before enabling." },
-  { id: "src-epads", name: "EPADS", kind: "Portal", url: "", enabled: false, note: "Verify official URL + terms before enabling." },
+  { id: "src-punjab-ppra", name: "Punjab PPRA", kind: "Portal", url: "http://eproc.punjab.gov.pk/ActiveTenders.aspx", enabled: true, note: "Owner decision: proceed without permission; no permission or explicit prohibition found. Public metadata only, attribution/original link, auto-publish with approved audit record; admin can remove later." },
+  { id: "src-federal-ppra-epads", name: "Federal PPRA EPADS", kind: "Portal", url: "https://epads.gov.pk/", enabled: true, note: "Official public Open Opportunities listing. Fallback after Punjab PPRA; one capped request, max 100 rows, public metadata only, attribution/original link, auto-publish with approved audit record; admin can remove later. No permission is claimed." },
   { id: "src-newspapers", name: "Newspapers (Jang/Dawn/Nawaiwaqt/Express)", kind: "E-paper", url: "", enabled: false, note: "Publisher terms + attribution required." },
 ];
 
@@ -190,7 +190,7 @@ export default function AdminOps() {
     ["Avg extraction confidence", avgConfidence === null ? "Not measured yet" : `${avgConfidence}%`],
     ["Closing within 7 days", String(closing7)],
     ["Past closing (stale)", String(stale)],
-    ["Queue pending / approved / rejected", `${queueBy("pending")} / ${queueBy("approved")} / ${queueBy("rejected")}`],
+    ["Queue pending / auto-published approved / rejected", `${queueBy("pending")} / ${queueBy("approved")} / ${queueBy("rejected")}`],
     ["Queue matches vs live tenders", String(queueLiveMatchesCount)],
     ["Takedown open / actioned", `${takedowns.filter((r) => r.status === "received" || r.status === "under_review").length} / ${takedowns.filter((r) => r.status === "actioned").length}`],
     ["Takedown SLA breaches (ack / decision)", `${takedownSlaDigest(takedowns).ackOverdue} / ${takedownSlaDigest(takedowns).decisionOverdue}`],
@@ -216,8 +216,15 @@ export default function AdminOps() {
   async function decide(item: QueueItem, status: "approved" | "rejected") {
     if (status === "rejected") {
       saveQueue(queue.map((q) => (q.id === item.id ? { ...q, status } : q)));
-      if (!demo && user) await getSupabase()!.from("moderation_queue").update({ status, reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", item.id);
-      setMsg("Rejected and kept in the queue record.");
+      if (!demo && user) {
+        const sb = getSupabase()!;
+        const tenderId = item.publishedTenderId || item.externalId;
+        if (tenderId) await sb.from("tenders").delete().eq("id", tenderId);
+        await sb.from("moderation_queue").update({ status, reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", item.id);
+      }
+      setMsg(item.publishedTenderId
+        ? "Removed from live tenders. The rejected audit record prevents Portal Scout from republishing it."
+        : "Rejected and kept in the queue record.");
       return;
     }
     if (demo || !user) {
@@ -571,7 +578,7 @@ export default function AdminOps() {
 
       <section className="card p-5">
         <h2 className="font-bold">Source registry</h2>
-        <p className="mt-1 text-sm text-muted">Punjab PPRA is enabled by owner decision without a permission claim. Portal Scout reads one public listing page per run and queues metadata here; nothing publishes without admin approval.</p>
+        <p className="mt-1 text-sm text-muted">Punjab PPRA runs first and Federal PPRA EPADS is the accessible fallback, enabled by owner decision without a permission claim. Portal Scout reads one public listing page per source per run and auto-publishes official-source metadata to live tenders and keeps an approved audit record here; no admin approval is needed. Manual/public leads still wait for review.</p>
         <div className="mt-3 space-y-2">
           {sources.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3">
@@ -593,7 +600,7 @@ export default function AdminOps() {
 
       <section className="card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-bold">Moderation queue &amp; manual tender entry</h2>
+          <h2 className="font-bold">Auto-published audit, moderation queue &amp; manual entry</h2>
           {queue.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
             onClick={() => exportCsv("tenderpulse-moderation-queue", queue.map((q) => ({ Title: q.title, Department: q.department, Province: q.province, District: q.district || "", Category: q.category || "", Closing: q.closing, Opening: q.opening || "", Published: q.published || "", Source: q.source, OriginalURL: q.sourceUrl || "", ExternalID: q.externalId || "", Verification: q.verificationStatus || "pending_review", Confidence: q.confidenceScore ?? "", Status: q.status, Note: q.note })))}>Export CSV</button>}
         </div>
@@ -609,7 +616,7 @@ export default function AdminOps() {
           <button className="btn sm:col-span-2">Add to review queue</button>
         </form>
         <div className="mt-3 space-y-2">
-          {!queue.length && <p className="text-sm text-muted">Queue is empty. Manual entries and user-submitted leads will wait here for review.</p>}
+          {!queue.length && <p className="text-sm text-muted">Queue is empty. Official portal rows will appear here as approved audit records after auto-publishing; manual entries and user-submitted leads wait here for review.</p>}
           {queue.map((q) => (
             <article key={q.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3">
               <div className="min-w-0 flex-1">
@@ -624,6 +631,9 @@ export default function AdminOps() {
                 <button type="button" className="btn !py-1 text-xs" onClick={() => decide(q, "approved")}>Approve</button>
                 <button type="button" className="btn-ghost !py-1 text-xs !text-crimson" onClick={() => decide(q, "rejected")}>Reject</button>
               </>}
+              {q.status === "approved" && (q.publishedTenderId || q.externalId) && (
+                <button type="button" className="btn-ghost !py-1 text-xs !text-crimson" onClick={() => decide(q, "rejected")}>Remove</button>
+              )}
             </article>
           ))}
         </div>
@@ -631,7 +641,7 @@ export default function AdminOps() {
 
       <section className="card p-5">
         <h2 className="font-bold">Duplicate merge</h2>
-        <p className="mt-1 text-sm text-muted">Likely duplicates in the queue are suggested by title, department and closing date. Merging keeps one record in review and marks the other merged — nothing is deleted or auto-published.</p>
+        <p className="mt-1 text-sm text-muted">Likely duplicates in the queue are suggested by title, department and closing date. Merging keeps one record in review and marks the other merged; merged official-source audit rows are not republished by Portal Scout.</p>
         {duplicatePairs.length > 0 && (
           <ul className="mt-3 space-y-1 text-sm">
             {duplicatePairs.slice(0, 6).map(({ a, b, score }) => (
