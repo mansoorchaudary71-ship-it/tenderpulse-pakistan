@@ -366,6 +366,7 @@ export default function DashboardClient() {
       const end = new Date(start);
       if (datePreset === "today") end.setDate(end.getDate() + 1);
       else if (datePreset === "7d") end.setDate(end.getDate() + 7);
+      else if (datePreset === "14d") end.setDate(end.getDate() + 14);
       else if (datePreset === "30d") end.setDate(end.getDate() + 30);
       else if (datePreset === "month") { end.setMonth(end.getMonth() + 1, 1); }
       else if (datePreset === "year") { end.setFullYear(end.getFullYear() + 1, 0, 1); }
@@ -494,6 +495,25 @@ export default function DashboardClient() {
             <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => setTenderTab(v as "latest" | "all")}
               options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
           </div>
+          <div className="tp-chips" role="group" aria-label="Quick filters">
+            {["All", "Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((pr) => (
+              <button key={pr} type="button" aria-pressed={province === pr} className="tp-chip" data-active={province === pr}
+                onClick={() => { setProvince(pr); setDistrict("All"); }}>
+                {pr === "All" ? tr("allProvinces") : pr}<span className="tp-chip-count">{pr === "All" ? tenders.length : tenders.filter((t) => t.province === pr).length}</span>
+              </button>
+            ))}
+            <span className="tp-chip-sep" aria-hidden />
+            {[["any", tr("anyDate")], ["7d", tr("next7")], ["14d", tr("next14")], ["30d", tr("next30")]].map(([v, label]) => (
+              <button key={v} type="button" aria-pressed={datePreset === v} className="tp-chip" data-active={datePreset === v} onClick={() => setDatePreset(v)}>{label}</button>
+            ))}
+            <span className="tp-chip-sep" aria-hidden />
+            {[[0, tr("aiAny")], [65, tr("ai65")], [80, tr("ai80")]].map(([v, label]) => (
+              <button key={v} type="button" aria-pressed={minMatch === v} className="tp-chip" data-active={minMatch === v} onClick={() => setMinMatch(Number(v))}>{label}</button>
+            ))}
+            {(province !== "All" || datePreset !== "any" || minMatch > 0) && (
+              <button type="button" className="tp-chip tp-chip-clear" onClick={() => { setProvince("All"); setDistrict("All"); setDatePreset("any"); setMinMatch(0); }}>× {tr("clearWord")}</button>
+            )}
+          </div>
           <div className="border-y border-[#E2E8F0] bg-[#F8FAFC] px-3 py-3 sm:px-4">
             <div className="grid gap-2.5 lg:grid-cols-[minmax(240px,1.5fr)_repeat(4,minmax(130px,1fr))]">
               <label className="text-[12px] font-bold text-[#475569]">{tr("searchTenders")}
@@ -503,7 +523,7 @@ export default function DashboardClient() {
                   {query && <button type="button" aria-label="Clear search" onClick={()=>setQuery("")} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-lg text-[#64748B] hover:bg-slate-100">×</button>}
                 </span>
               </label>
-              <label className="text-[12px] font-bold text-[#475569]">{tr("dateFilter")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={datePreset} onChange={(e)=>setDatePreset(e.target.value)}><option value="any">{tr("anyDate")}</option><option value="today">{tr("closingToday")}</option><option value="7d">{tr("next7")}</option><option value="30d">{tr("next30")}</option><option value="month">{tr("thisMonth")}</option><option value="year">{tr("thisYear")}</option></select></label>
+              <label className="text-[12px] font-bold text-[#475569]">{tr("dateFilter")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={datePreset} onChange={(e)=>setDatePreset(e.target.value)}><option value="any">{tr("anyDate")}</option><option value="today">{tr("closingToday")}</option><option value="7d">{tr("next7")}</option><option value="14d">{tr("next14")}</option><option value="30d">{tr("next30")}</option><option value="month">{tr("thisMonth")}</option><option value="year">{tr("thisYear")}</option></select></label>
               <label className="text-[12px] font-bold text-[#475569]">{tr("year")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={dateYear} onChange={(e)=>setDateYear(e.target.value)}>{years.map(y=><option key={y} value={y}>{y==="All"?tr("allYears"):y}</option>)}</select></label>
               <label className="text-[12px] font-bold text-[#475569]">{tr("month")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={dateMonth} onChange={(e)=>setDateMonth(e.target.value)}><option value="All">{tr("allMonths")}</option>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
               <div className="relative text-[12px] font-bold text-[#475569]">{tr("pickDates")}
@@ -569,7 +589,7 @@ export default function DashboardClient() {
                 ...(showGroup ? [<div key={`g-${g}`} className={`tp-group-row tp-group-${g} rounded-xl px-3 py-2 text-[13px] font-bold`} style={{ background: g==="week"?"#FFFBEB":g==="next"?"#ECFDF5":g==="closed"?"#FEF2F2":"#EEF2FF", color: g==="week"?"#92400E":g==="next"?"#065F46":g==="closed"?"#991B1B":"#3730A3", boxShadow: `inset 4px 0 0 ${g==="week"?"#F59E0B":g==="next"?"#059669":g==="closed"?"#DC2626":"#6366F1"}` }}>◷ {groupLabel(g)}<span className="tp-group-count">{groupCounts[g]} {groupCounts[g]===1?"tender":tr("tendersWord")}</span></div>] : []),
                 <article key={t.id} className="tp-mobile-tender">
                   <button className="block w-full text-left" onClick={() => { setSel(t); setZoom(1); }}>
-                    <span className="flex items-start justify-between gap-2"><b className="text-[14px] leading-snug text-[#102B3F]">{t.title.replace(/ \(preview listing\)$/,"")}</b><span className="shrink-0 rounded-md bg-[#E6F4EA] px-2 py-1 text-[12px] font-bold text-[#15803D]">{score}%</span></span>
+                    <span className="flex items-start justify-between gap-2"><b className="tp-link text-[14px] leading-snug">{t.title.replace(/ \(preview listing\)$/,"")}</b><span className={`tp-metric shrink-0 ${score>=80?"tp-metric-green":score>=65?"tp-metric-amber":"tp-metric-red"}`}>{score}%</span></span>
                     <span className="mt-1 block text-[12px] text-slate-500"><span className="mono">{t.id}</span> · {t.category} · {t.source}</span>
                     <span className="mt-0.5 block text-[12.5px] text-slate-500">{t.department} · {t.province}</span>
                   </button>
@@ -605,13 +625,13 @@ export default function DashboardClient() {
                     <td><span className="flex items-start gap-1.5">
                       <button type="button" aria-expanded={expanded} aria-label={tr("tenderDetails")} className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#64748B] hover:bg-[#ECFDF5] hover:text-[#087F65]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"}</button>
                       <span className="min-w-0">
-                        <button className="text-left font-semibold leading-snug hover:text-[#087F65]" style={{ color: "#102B3F" }} onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/,"")}</button>
-                        <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]"><span className="mono">{t.id}</span><span className="rounded-md bg-[#EEF2FF] px-1.5 py-0.5 font-semibold text-[#4338CA]">{t.category}</span><span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-semibold">{t.source}</span></span>
+                        <button className="tp-link text-left font-medium leading-snug" onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/,"")}</button>
+                        <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]"><span className="mono">{t.id}</span><span className="rounded-md bg-[#EEF2FF] px-1.5 py-0.5 font-semibold text-[#4338CA]">{t.category}</span><span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-semibold">{t.source}</span><span className="tp-metric tp-metric-blue !px-1.5 !py-0.5 !text-[10.5px]">PEC {t.pecCategory}</span></span>
                       </span></span></td>
-                    <td><button className="text-left font-medium leading-snug hover:text-[#087F65] hover:underline" onClick={() => setBuyer(t.department)}>{t.department}</button><span className="block text-[11.5px] text-[#64748B]">{t.district}, {t.province}</span></td>
+                    <td><button className="tp-link text-left font-normal leading-snug" onClick={() => setBuyer(t.department)}>{t.department}</button><span className="block text-[11.5px] text-[#64748B]">{t.district}, {t.province}</span></td>
                     <td className="mono whitespace-nowrap"><b className="text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</b><span className="block text-[11px] font-normal text-[#94A3B8]">{tr("estValue")}</span></td>
                     <td><DeadlineBar closing={t.closing} now={now} tr={tr} /></td>
-                    <td><span title={reasons.join(", ")} className="inline-grid h-11 w-11 place-items-center rounded-full text-[12px] font-extrabold text-[#15803D]" style={{ background: `conic-gradient(#16A34A ${score*3.6}deg, #E6F4EA 0deg)` }}><span className="grid h-9 w-9 place-items-center rounded-full bg-white">{score}%</span></span></td>
+                    <td><span title={reasons.join(", ")} className={`tp-metric ${score>=80?"tp-metric-green":score>=65?"tp-metric-amber":"tp-metric-red"}`}>{score}%</span></td>
                     <td><StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} /> <CorrigendumBadge tender={t} /></td>
                     <td className="whitespace-nowrap"><span className="flex gap-1">
                       <button aria-label={tr("viewFull")} title={tr("viewFull")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#087F65] hover:text-[#087F65]" onClick={() => { setSel(t); setZoom(1); }}>◉</button>
