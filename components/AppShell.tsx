@@ -54,23 +54,20 @@ function Icon({ name, size = 19 }: { name: string; size?: number }) {
 
 type Item = { icon: string; label: DictKey; href: string };
 const groups: { heading: string; items: Item[] }[] = [
-  { heading: "Workspace", items: [
+  { heading: "MAIN", items: [
     { icon: "command", label: "sideCommand", href: "/dashboard" },
-    { icon: "invoices", label: "sideAllTenders", href: "/#all-tenders" },
     { icon: "bidroom", label: "sideBidRoom", href: "/dashboard/bid-room" },
     { icon: "tools", label: "sideTools", href: "/dashboard/tools" },
     { icon: "alerts", label: "sideAlerts", href: "/dashboard/alerts" },
+  ]},
+  { heading: "SETTINGS", items: [
     { icon: "vault", label: "sideVault", href: "/dashboard/vault" },
     { icon: "team", label: "sideTeam", href: "/dashboard/team" },
     { icon: "tracking", label: "sideTracking", href: "/dashboard/tracking" },
-  ]},
-  { heading: "Account", items: [
     { icon: "onboarding", label: "sideOnboarding", href: "/dashboard/onboarding" },
     { icon: "notifications", label: "sideNotifications", href: "/dashboard/notifications" },
     { icon: "subscription", label: "sideSubscription", href: "/dashboard/subscription" },
     { icon: "invoices", label: "sideInvoices", href: "/dashboard/invoices" },
-  ]},
-  { heading: "System", items: [
     { icon: "settings", label: "sideSettings", href: "/dashboard/settings" },
     { icon: "support", label: "sideSupport", href: "/dashboard/support" },
     { icon: "admin", label: "sideAdmin", href: "/admin" },
@@ -88,6 +85,9 @@ export default function AppShell({ title, children }: { title: string; children:
   const [unread, setUnread] = useState(0);
   const [bidBadge, setBidBadge] = useState(0);
   const [dept, setDept] = useState("All Departments");
+  const [tendersOpen, setTendersOpen] = useState(true);
+  const [hash, setHash] = useState("");
+  useEffect(() => { const f=()=>setHash(window.location.hash); f(); window.addEventListener("hashchange",f); return ()=>window.removeEventListener("hashchange",f); }, []);
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setDrawer(false); setProfile(false); }, [pathname]);
@@ -143,19 +143,9 @@ export default function AppShell({ title, children }: { title: string; children:
           className={`tp-workspace-switch flex items-center gap-2.5 rounded-[12px] outline-none transition focus-visible:ring-2 focus-visible:ring-blue-600/40 ${compactable ? "justify-center lg:justify-start" : "justify-start"}`}>
           <span className="shrink-0"><LogoMark size={34} /></span>
           <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
-            <span className={`font-head block font-bold leading-tight text-[#16283A] ${compactable ? "text-[14.5px] leading-[1.15]" : "text-[14px]"}`}>{brand.name}</span>
-            <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-slate-500">{t("sideTagline")}</span></span><span aria-hidden className={`tp-switch-plus ${compactable ? "hidden lg:grid" : "grid"}`}>+</span>
+            <span className={`font-head block font-bold leading-tight text-[#16283A] ${compactable ? "text-[14.5px] leading-[1.15]" : "text-[14px]"}`}>TenderPulse</span>
+            <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-slate-500">Pakistan · Premium Depth</span></span><span aria-hidden className={`tp-switch-plus ${compactable ? "hidden lg:grid" : "grid"}`}>+</span>
         </Link>
-      </div>
-
-      {/* New Bid */}
-      <div className="shrink-0 px-3 pb-1.5">
-        <Magnetic className="block"><Link href="/dashboard/bid-room" aria-label={t("newBid")} onClick={() => setDrawer(false)}
-          className="flex items-center justify-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(37,99,235,.55)] transition hover:brightness-110 active:scale-[.99]"
-          style={{ background: "linear-gradient(135deg,#3B82F6,#2563EB)" }}>
-          <Icon name="plus" size={17} />
-          <span className={compactable ? "hidden lg:inline" : ""}>{t("newBid").replace(/^＋\s*/, "")}</span>
-        </Link></Magnetic>
       </div>
 
       {/* Grouped nav */}
@@ -170,7 +160,7 @@ export default function AppShell({ title, children }: { title: string; children:
                   <li key={item.href}>
                     <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)} onClick={() => setDrawer(false)}
                       className={`flex items-center gap-3 rounded-[10px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "font-semibold text-[#14201A]" : "text-[#52667A] hover:text-[#16283A]"}`}
-                      style={active ? { background: "#EFF6FF", boxShadow: "0 1px 2px rgba(20,32,26,.06), 0 6px 16px -10px rgba(20,32,26,.25), inset 0 0 0 1px rgba(20,32,26,.04)" } : undefined}>
+                      data-active={active}>
                       <span className={active ? "text-[#2563EB]" : "text-[#7C8B82]"}><Icon name={item.icon} size={16} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
                       {item.href === "/#all-tenders" && (<span className="ml-auto text-[11px] font-medium text-[#8A978E]">{tenders.length}</span>)}
@@ -182,6 +172,18 @@ export default function AppShell({ title, children }: { title: string; children:
                       )}
                       <span aria-hidden className={`tp-chev ${compactable ? "hidden lg:block" : ""} ${((item.href === "/dashboard/notifications" && unread > 0) || (item.href === "/dashboard/bid-room" && bidBadge > 0)) ? "" : "ml-auto"}`}>›</span>
                     </Link>
+                    {item.href === "/dashboard" && (<>
+                      <button type="button" aria-expanded={tendersOpen} onClick={() => setTendersOpen(!tendersOpen)} className={`tp-side-parent ${compactable ? "justify-center lg:justify-start" : ""}`}>
+                        <span className="text-[#DCE6FF]"><Icon name="invoices" size={16} /></span>
+                        <span className={compactable ? "hidden lg:inline" : ""}>Tenders</span>
+                        <span aria-hidden className={`ml-auto transition-transform ${tendersOpen ? "rotate-180" : ""} ${compactable ? "hidden lg:block" : ""}`}>⌄</span>
+                      </button>
+                      {tendersOpen && <ul className={`tp-submenu ${compactable ? "hidden lg:block" : ""}`}>
+                        <li><Link href="/#latest-tenders" onClick={() => setDrawer(false)} className={hash !== "#all-tenders" && (pathname === "/" || pathname === "/dashboard") ? "tp-sub-active" : ""}>{t("tabLatest")}</Link></li>
+                        <li><Link href="/#all-tenders" onClick={() => setDrawer(false)} className={hash === "#all-tenders" ? "tp-sub-active" : ""}>{t("sideAllTenders")}<span className="tp-side-count mono">{tenders.length}</span></Link></li>
+                        <li><Link href="/#all-tenders" onClick={() => setDrawer(false)}>{t("savedSearches")}</Link></li>
+                      </ul>}
+                    </>)}
                   </li>
                 );
               })}
@@ -245,7 +247,7 @@ export default function AppShell({ title, children }: { title: string; children:
 
       <div className="min-w-0 flex-1">
         {/* Top header */}
-        <header className="tp-navpanel sticky top-3 z-30 mx-3 mt-3 sm:mx-5">
+        <header className="tp-navpanel tp-g1a-header sticky top-3 z-30 mx-3 mt-3 sm:mx-5">
           <div className="flex min-h-[62px] items-center gap-2.5 px-3.5 py-2 sm:gap-3 sm:px-5 lg:h-[64px] lg:py-0">
             <button type="button" aria-label="Open navigation menu" aria-expanded={drawer} onClick={() => setDrawer(true)}
               className="tp-iconbtn shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 lg:hidden">

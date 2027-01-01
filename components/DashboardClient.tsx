@@ -8,7 +8,6 @@ import { AwardResultsPanel, AwardForTender, DepartmentAwards } from "@/component
 import { loadAwards, awardForTender, type AwardResult } from "@/lib/awards";
 import { syncAllAlerts } from "@/lib/notifications";
 import { matchesSavedSearch, duplicateGroupOf } from "@/lib/saved-searches";
-import heroImg from "@/public/hero-pakistan.svg";
 import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
 import { GlideTabs, VelocityTilt } from "@/components/Transitions";
 import { exportCsv, exportExcel, exportJson, exportPrintPdf, type ExportRow } from "@/lib/exports";
@@ -59,8 +58,7 @@ function PakistanMap() {
   );
 }
 
-function LineChart() {
-  const [range, setRange] = useState<7 | 30 | 90>(30);
+function LineChart({ range, setRange }: { range: 7 | 30 | 90; setRange: (r: 7 | 30 | 90) => void }) {
   const [active, setActive] = useState(7);
   const series: Record<number, number[]> = { 7: [3, 5, 4, 7, 6, 9, 8], 30: [2, 4, 3, 6, 5, 8, 7, 9, 8, 10], 90: [1, 3, 2, 4, 5, 4, 6, 7, 6, 8, 9, 10] }; // SAMPLE demo series, labelled in UI
   const pts = series[range];
@@ -344,6 +342,8 @@ export default function DashboardClient() {
   const [bidCount, setBidCount] = useState(0);
   const [added, setAdded] = useState("");
   const [tenderTab, setTenderTab] = useState<"latest" | "all">("latest");
+  const [chartRange, setChartRange] = useState<7 | 30 | 90>(30);
+  const [pastelTab, setPastelTab] = useState("Overview");
   const [cardView, setCardView] = useState(true);
   const [datePreset, setDatePreset] = useState("any");
   const [dateYear, setDateYear] = useState("All");
@@ -615,21 +615,43 @@ export default function DashboardClient() {
   return (
     <div>
       <div className="min-w-0">
-        <div className="tp-navpanel overflow-hidden p-3 sm:p-4"><section className="tp-hero tp-hero-premium relative min-h-[196px] overflow-hidden rounded-[18px] lg:h-[208px]">
-          <img src={heroImg.src} alt="Faisal Mosque, Pakistan flag and emerald 3D map of Pakistan" className="tp-hero-img absolute inset-0 h-full w-full object-cover object-[70%_30%]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,13,26,.96)_0%,rgba(7,13,26,.88)_34%,rgba(7,13,26,.35)_55%,rgba(7,13,26,.05)_75%)]" />
-          <span className="absolute right-3 top-3 z-10 rounded-full bg-white/85 px-2 py-0.5 text-[9px] font-bold tracking-[.12em] text-[#2563EB] shadow-sm backdrop-blur"></span>
-          <div className="hero-rise relative z-10 max-w-[560px] px-5 py-5 sm:px-7 lg:py-6">
-            <h2 className="text-[32px] font-bold leading-[1.08] tracking-[-.03em] text-white sm:text-[42px]">Good afternoon, <span style={{ color: "#60A5FA" }}>Mansoor</span></h2>
-            <p className="mt-2 max-w-[440px] text-[14.5px] leading-[1.55] text-[#C7CEDA]">Discover the latest tenders, monitor deadlines,<br className="hidden sm:block" /> and get AI-powered recommendations.</p>
-            <div className="mt-3.5 flex flex-wrap gap-2">
-              <Link className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-[18px] py-2 text-[13px] font-semibold text-white shadow-[0_4px_12px_rgba(37,99,235,.20)] transition hover:-translate-y-0.5 hover:bg-[#1E3A5F]" href="#all-tenders"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> Explore Tenders <span aria-hidden>→</span></Link>
-              <Link className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-[18px] py-2 text-[13px] font-semibold text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20" href="/dashboard/alerts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg> Create Alert</Link>
+        <div className="tp-g1a-top">
+        <section className="tp-greet" aria-label="Greeting">
+          <svg className="tp-greet-art" viewBox="0 0 520 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <defs><linearGradient id="tpSkyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1E3A8A"/><stop offset="1" stopColor="#172554"/></linearGradient></defs>
+            <circle cx="468" cy="42" r="27" fill="#FACC15"/><circle cx="468" cy="42" r="40" fill="#FDE68A" opacity=".28"/>
+            <g fill="#EFF6FF" opacity=".92"><ellipse cx="330" cy="42" rx="42" ry="13"/><ellipse cx="358" cy="34" rx="28" ry="11"/><ellipse cx="92" cy="30" rx="34" ry="10" opacity=".5"/></g>
+            <g stroke="#DBEAFE" strokeWidth="3" strokeLinecap="round"><path d="M382 190V28M382 28h92M474 28v34M382 52l58-24M382 76l92-48" fill="none"/></g>
+            <rect x="462" y="62" width="24" height="16" rx="3" fill="#F59E0B"/>
+            {[[238,92,42,98],[288,58,48,132],[344,82,44,108],[396,44,52,146],[456,76,46,114]].map(([x,y,w,h],i)=>(<g key={i}><rect x={x} y={y} width={w} height={h} rx="5" fill="url(#tpSkyB)"/>{[0,1,2,3,4].map(r=>[0,1].map(c=><rect key={r+"-"+c} x={x+9+c*18} y={y+14+r*20} width="8" height="10" rx="1.5" fill="#FDE68A" opacity={((r+c+i)%3)?".95":".35"}/>))}</g>))}
+            <path d="M210 178 C300 160 390 186 520 168" stroke="#7DD3FC" strokeWidth="3" fill="none" opacity=".8"/>
+          </svg>
+          <div className="relative z-10 max-w-[640px] px-5 py-5 sm:px-7 sm:py-6">
+            <p className="text-[14px] font-semibold text-blue-100">{(() => { const h = new Date(now).getHours(); return h < 12 ? "Good morning," : h < 17 ? "Good afternoon," : "Good evening,"; })()}</p>
+            <h2 className="mt-0.5 text-[30px] font-bold leading-[1.08] tracking-[-.03em] text-white sm:text-[38px]">Muhammad Mansoor Haidar</h2>
+            <p className="mt-1.5 text-[13.5px] text-blue-100">{new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · Your tender intelligence summary is ready.</p>
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              <span className="tp-greet-chip">● <span className="mono">{kpis[1][1]}</span>&nbsp;Active</span>
+              <span className="tp-greet-chip">◷ <span className="mono">{kpis[2][1]}</span>&nbsp;Closing soon</span>
+              <span className="tp-greet-chip">✦ <span className="mono">{kpis[3][1]}</span>&nbsp;Matched alerts</span>
+              <button type="button" className="tp-greet-cta" onClick={() => { setTenderTab("all"); setMinMatch(80); document.getElementById("all-tenders")?.scrollIntoView({ behavior: "smooth" }); }}>View matches →</button>
             </div>
           </div>
-          <p className="absolute bottom-5 right-6 z-10 hidden rounded-2xl bg-[#070D1A]/55 px-3.5 py-2 text-right text-[15px] backdrop-blur-md font-bold italic leading-[1.2] text-white md:block">Smarter Insights.<br/><span className="text-[#60A5FA]">Greater Opportunities.</span></p>
         </section>
-
+        <div className="tp-pastel-row" role="tablist" aria-label="Dashboard views">
+          {[["Overview","#2563EB","#fff"],["Latest Tenders","#DBEAFE","#1D4ED8"],["All Tenders","#D1FAE5","#047857"],["Analytics","#FEF3C7","#B45309"],["Reports","#EDE9FE","#6D28D9"]].map(([label,bg,fg])=>(
+            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} className="tp-pastel-tab" style={pastelTab===label?{background:"#2563EB",color:"#fff"}:{background:bg,color:fg}}
+              onClick={() => { setPastelTab(label);
+                if (label==="Latest Tenders") { setTenderTab("latest"); clearAllFilters(); document.getElementById("all-tenders")?.scrollIntoView({behavior:"smooth"}); }
+                else if (label==="All Tenders") { setTenderTab("all"); document.getElementById("all-tenders")?.scrollIntoView({behavior:"smooth"}); }
+                else if (label==="Analytics") document.getElementById("tp-analytics")?.scrollIntoView({behavior:"smooth"});
+                else if (label==="Reports") document.getElementById("tp-reports")?.scrollIntoView({behavior:"smooth"});
+                else window.scrollTo({top:0,behavior:"smooth"});
+              }}>{label}</button>))}
+          <span className="tp-range" role="group" aria-label="Chart range">
+            {([7,30,90] as const).map(r=><button key={r} type="button" aria-pressed={chartRange===r} data-on={chartRange===r} onClick={()=>setChartRange(r)}>{r}d</button>)}
+          </span>
+        </div>
         <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {kpis.map(([l, v, c, bg, icon, spark, desc], i) => (
             <VelocityTilt key={l} className={`card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4 ${i===2?"tp-warm":""}`} style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
@@ -638,7 +660,7 @@ export default function DashboardClient() {
                 <span className="min-w-0">
                   <span className="tp-kpi-num block font-bold leading-none"><CountUp value={v} /></span>
                   <span className="tp-kpi-label mt-1.5 block leading-tight">{l}</span>
-                  <span className="mt-1 block text-[11px] font-bold" style={{ color: c }}>↑ trend</span>
+                  <span className="mt-1 block text-[11.5px] font-bold" style={{ color: c }}>{["+2 this week","100% open","Within 7 days","92% top match"][i]}</span>
                 </span>
                 <svg viewBox="0 0 92 42" className="ml-auto hidden w-[86px] shrink-0 self-end min-[520px]:block" role="img" aria-label="Trend">
                   <defs><linearGradient id={`kpiFill${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={c} stopOpacity=".22"/><stop offset="100%" stopColor={c} stopOpacity="0"/></linearGradient></defs>
@@ -652,8 +674,8 @@ export default function DashboardClient() {
         </div></div>
 
         <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
-          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#2563EB]">▥</span>Tender Analytics</h2></div></div>
-            <LineChart /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#2563EB]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#1E3A5F]"/>Active Tenders</span></p></section>
+          <section id="tp-analytics" className="card tp-panel tp-dash-panel min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">New tenders · Matched</p></div></div>
+            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#2563EB]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#1E3A5F]"/>Active Tenders</span></p></section>
           <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#2563EB]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · taller slice = larger share</p></div></div>
             <div className="mt-2"><Doughnut rows={distributionRows} /></div></section>
           <section className="card tp-panel tp-dash-panel min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#2563EB]">⚡</span>Quick Actions</h2>
@@ -1056,7 +1078,7 @@ export default function DashboardClient() {
             display: fmtCompactPKR(vol), tip: `Total: ${fmtPKR(vol)} | Avg: ${fmtPKR(Math.round(vol / Math.max(1, v)))}`,
           }; })}
           footer="Source ranking updates after verified portal and newspaper ingestion." />
-        <DepartmentAnalytics />
+        <div id="tp-reports" className="scroll-mt-28"><DepartmentAnalytics /></div>
         <RegionalAnalytics />
         <div className="card p-4"><h2 className="font-bold">{tr("sources")}</h2>
           <p className="text-sm text-muted mt-2">Federal/Provincial PPRA · EPADS · Dawn · Jang · Nawaiwaqt · Express</p></div>

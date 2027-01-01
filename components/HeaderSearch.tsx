@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 */
 export default function HeaderSearch() {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -49,7 +49,7 @@ export default function HeaderSearch() {
   };
 
   return (
-    <div ref={wrapRef} className="relative h-11 w-11 shrink-0" onMouseEnter={hoverOpen} onMouseLeave={hoverClose}>
+    <div ref={wrapRef} className="relative h-11 min-w-[150px] flex-1 sm:max-w-[520px]">
       <form
         role="search"
         aria-label="Search tenders"
@@ -58,23 +58,20 @@ export default function HeaderSearch() {
           router.push("/dashboard?q=" + encodeURIComponent(q.trim()));
           setOpen(false);
         }}
-        className={`absolute right-0 top-0 z-50 flex h-11 items-center overflow-hidden rounded-full border bg-white transition-all duration-500 [transition-timing-function:cubic-bezier(.16,1.2,.3,1)] ${
-          open
-            ? "w-[min(440px,calc(100vw-24px))] max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-2.5 max-sm:w-auto border-[#2563EB] shadow-[0_18px_40px_-18px_rgba(37,99,235,.55)] ring-[3px] ring-emerald-100"
-            : "w-11 border-[#DCE5EC] shadow-sm hover:border-[#2563EB] hover:bg-[#EFF6FF]"
-        }`}
+className="tp-g1a-search flex h-11 w-full items-center overflow-hidden rounded-full border border-[#E7E7E9] bg-white shadow-[0_10px_28px_-20px_rgba(23,29,61,.45)] transition focus-within:border-[#BFDBFE] focus-within:ring-[3px] focus-within:ring-blue-100"
       >
         <button
           type="button"
           aria-label={open ? "Search tenders" : "Open tender search"}
           aria-expanded={open}
           onClick={() => (open ? inputRef.current?.focus() : setOpen(true))}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60"
+          className="hidden h-11 w-11 shrink-0 place-items-center rounded-full text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60"
         >
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
           </svg>
         </button>
+        <span className="hidden shrink-0 items-center gap-1 border-r border-[#E7E7E9] pl-4 pr-3 text-[13px] font-semibold text-[#0d0c22] md:flex">All Tenders <span aria-hidden>⌄</span></span>
         <input
           ref={inputRef}
           id="tp-header-search"
@@ -82,8 +79,8 @@ export default function HeaderSearch() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onFocus={() => setOpen(true)}
-          placeholder="Search tenders across Pakistan…"
-          tabIndex={open ? 0 : -1}
+          placeholder="Search tenders, departments, PEC codes…"
+          tabIndex={0}
           className={`min-w-0 flex-1 !border-0 !bg-transparent !p-0 !text-[16px] !shadow-none transition-opacity duration-300 focus:!outline-none focus:!ring-0 sm:!text-[14px] ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
         />
         {open && q && (
@@ -99,9 +96,9 @@ export default function HeaderSearch() {
         {open && (
           <button
             type="submit"
-            className="m-1 min-h-9 shrink-0 rounded-full bg-[#2563EB] px-4 text-[13.5px] font-semibold text-white transition hover:brightness-110 active:scale-[.98]"
+            aria-label="Search" className="m-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#2563EB] text-white transition hover:brightness-110 active:scale-[.98]"
           >
-            Search
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
           </button>
         )}
       </form>
