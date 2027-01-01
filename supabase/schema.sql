@@ -455,7 +455,7 @@ create index if not exists saved_searches_alerts_idx
 
 -- Duplicate detection against live tenders: queue item marked merged into
 -- a published tender (label keeps preview ids like TP-001 for audit).
-alter table moderation_queue add column if not exists duplicate_of_tender_id uuid
+alter table moderation_queue add column if not exists duplicate_of_tender_id text
   references tenders(id);
 alter table moderation_queue add column if not exists duplicate_of_label text;
 
