@@ -11,14 +11,22 @@ create table if not exists agent_logs(id uuid primary key default gen_random_uui
 alter table profiles enable row level security;alter table subscriptions enable row level security;alter table payment_proofs enable row level security;
 alter table tenders enable row level security;alter table corrigendums enable row level security;alter table bid_pipeline enable row level security;
 alter table alert_preferences enable row level security;alter table agent_logs enable row level security;
+drop policy if exists "own profile" on profiles;
 create policy "own profile" on profiles for all using(auth.uid()=id) with check(auth.uid()=id);
+drop policy if exists "own subs" on subscriptions;
 create policy "own subs" on subscriptions for select using(auth.uid()=user_id);
+drop policy if exists "own payments" on payment_proofs;
 create policy "own payments" on payment_proofs for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
 -- Public may read basic tender rows; gate cost/CDR in API/view for non-subscribers in production.
+drop policy if exists "read tenders" on tenders;
 create policy "read tenders" on tenders for select using(true);
+drop policy if exists "read corrigendums" on corrigendums;
 create policy "read corrigendums" on corrigendums for select using(true);
+drop policy if exists "own pipeline" on bid_pipeline;
 create policy "own pipeline" on bid_pipeline for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists "own alerts" on alert_preferences;
 create policy "own alerts" on alert_preferences for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists "admin logs" on agent_logs;
 create policy "admin logs" on agent_logs for select using(exists(select 1 from profiles where id=auth.uid() and role='admin'));
 
 -- ===== Login + payment integration (2026-12-31) =====
@@ -39,18 +47,23 @@ create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
 -- Admin access (role='admin' in profiles; set manually for owner)
+drop policy if exists "admin read profiles" on profiles;
 create policy "admin read profiles" on profiles for select
   using(exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin'));
+drop policy if exists "admin read payments" on payment_proofs;
 create policy "admin read payments" on payment_proofs for select
   using(exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin'));
+drop policy if exists "admin read subs" on subscriptions;
 create policy "admin read subs" on subscriptions for select
   using(exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin'));
 
 -- Private receipt storage
 insert into storage.buckets(id,name,public) values('payment-receipts','payment-receipts',false)
   on conflict(id) do nothing;
+drop policy if exists "own receipt upload" on storage.objects;
 create policy "own receipt upload" on storage.objects for insert to authenticated
   with check(bucket_id='payment-receipts' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists "own receipt read" on storage.objects;
 create policy "own receipt read" on storage.objects for select to authenticated
   using(bucket_id='payment-receipts' and ((storage.foldername(name))[1]=auth.uid()::text
     or exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin')));
@@ -62,8 +75,11 @@ create table if not exists support_tickets(id uuid primary key default gen_rando
 create table if not exists notifications(id uuid primary key default gen_random_uuid(),user_id uuid references profiles(id),title text,body text,read boolean default false,created_at timestamptz default now());
 alter table support_tickets enable row level security;
 alter table notifications enable row level security;
+drop policy if exists "own tickets" on support_tickets;
 create policy "own tickets" on support_tickets for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists "own notifications" on notifications;
 create policy "own notifications" on notifications for all using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists "admin read tickets" on support_tickets;
 create policy "admin read tickets" on support_tickets for select using(exists(select 1 from profiles p where p.id=auth.uid() and p.role='admin'));
 
 -- ===== Principal audit fixes (2026-12-31) =====
@@ -79,11 +95,17 @@ drop policy if exists "admin read subs" on subscriptions;
 drop policy if exists "admin read tickets" on support_tickets;
 drop policy if exists "admin logs" on agent_logs;
 drop policy if exists "own receipt read" on storage.objects;
+drop policy if exists "admin read profiles" on profiles;
 create policy "admin read profiles" on profiles for select using(public.is_admin());
+drop policy if exists "admin read payments" on payment_proofs;
 create policy "admin read payments" on payment_proofs for select using(public.is_admin());
+drop policy if exists "admin read subs" on subscriptions;
 create policy "admin read subs" on subscriptions for select using(public.is_admin());
+drop policy if exists "admin read tickets" on support_tickets;
 create policy "admin read tickets" on support_tickets for select using(public.is_admin());
+drop policy if exists "admin logs" on agent_logs;
 create policy "admin logs" on agent_logs for select using(public.is_admin());
+drop policy if exists "own receipt read" on storage.objects;
 create policy "own receipt read" on storage.objects for select to authenticated
   using(bucket_id='payment-receipts' and ((storage.foldername(name))[1]=auth.uid()::text or public.is_admin()));
 
@@ -113,8 +135,11 @@ alter table payment_proofs add constraint payment_proofs_method_check
 drop policy if exists "admin write tenders" on tenders;
 drop policy if exists "admin write corrigendums" on corrigendums;
 drop policy if exists "admin write logs" on agent_logs;
+drop policy if exists "admin write tenders" on tenders;
 create policy "admin write tenders" on tenders for all using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "admin write corrigendums" on corrigendums;
 create policy "admin write corrigendums" on corrigendums for all using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "admin write logs" on agent_logs;
 create policy "admin write logs" on agent_logs for all using(public.is_admin()) with check(public.is_admin());
 
 -- Newspaper cutout storage (public read, admin/agent write via service role)
