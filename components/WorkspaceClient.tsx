@@ -40,25 +40,25 @@ export function OnboardingClient() {
       await sb?.from("alert_preferences").upsert({ user_id: user.id, whatsapp, districts, pec_codes: codes });
     }
     track("onboarding_complete", { pec });
-    setMsg(demo ? "Onboarding is browser mein save ho gaya. Alerts aapke PEC codes/districts par match honge." : "Onboarding complete — alerts aapke profile par match honge.");
+    setMsg(demo ? "Onboarding saved in this browser. Alerts will match your PEC codes and districts." : "Onboarding complete — alerts will match your profile.");
   }
   const steps = ["Firm", "PEC profile", "Districts & alerts"];
   return <div className="max-w-2xl">
-    {demo && <DemoBanner text="onboarding sirf is browser mein save hota hai. Supabase keys ke baad profile database mein jayega." />}
+    {demo && <DemoBanner text="Onboarding is saved in this browser only. Your profile will move to the database once Supabase keys are connected." />}
     <ol className="flex gap-2 mb-4" aria-label="Onboarding progress">{steps.map((s, i) =>
       <li key={s} aria-current={step === i ? "step" : undefined} className={`badge !py-1.5 !px-3 ${step >= i ? "bg-emerald2 text-white" : "bg-white"}`}>{i + 1}. {s}</li>)}</ol>
     <div className="card p-6 space-y-4">
       {step === 0 && <><h2 className="font-bold text-lg">Aapki firm</h2>
         <div><label htmlFor="co">Company / firm name</label><input id="co" value={company} onChange={e => setCompany(e.target.value)} placeholder="ABC Construction (Pvt) Ltd" /></div>
-        <div><label htmlFor="wa">WhatsApp number (alerts ke liye)</label><input id="wa" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+923001234567" inputMode="tel" /></div></>}
-      {step === 1 && <><h2 className="font-bold text-lg">PEC category aur specialization</h2>
+        <div><label htmlFor="wa">WhatsApp number (for alerts)</label><input id="wa" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+923001234567" inputMode="tel" /></div></>}
+      {step === 1 && <><h2 className="font-bold text-lg">PEC category and specialization</h2>
         <div><label htmlFor="pec">PEC category</label><select id="pec" value={pec} onChange={e => setPec(e.target.value)}>{PEC.map(p => <option key={p}>{p}</option>)}</select></div>
         <div><label>Specialization codes</label><Chips options={CODES} value={codes} set={setCodes} /></div>
-        <p className="text-xs text-muted">Financial limits current PEC rules se verify karein — yahan koi limit invent nahi ki gayi.</p></>}
+        <p className="text-xs text-muted">Verify financial limits against current PEC rules — no limit has been invented here.</p></>}
       {step === 2 && <><h2 className="font-bold text-lg">Target districts</h2>
         <Chips options={DISTRICTS} value={districts} set={setDistricts} />
-        <p className="text-sm text-muted">Daily digest 12:00 PM PKT. Closing-soon aur corrigendum alerts in districts par ayenge.</p></>}
-      {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg} <Link className="underline" href="/dashboard">Dashboard kholein</Link></p>}
+        <p className="text-sm text-muted">Daily digest at 12:00 PM PKT. Closing-soon and corrigendum alerts will cover these districts.</p></>}
+      {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg} <Link className="underline" href="/dashboard">Open dashboard</Link></p>}
       <div className="flex gap-2">
         {step > 0 && <button className="btn-ghost" onClick={() => setStep(step - 1)}>Back</button>}
         {step < 2 ? <button className="btn" onClick={() => setStep(step + 1)}>Next</button>
@@ -87,19 +87,19 @@ export function SettingsClient() {
     demoSet("tp-notif-prefs", { emailDigest, waAlerts });
     if (!demo && user) {
       const { error } = await getSupabase()!.from("profiles").upsert({ id: user.id, email: user.email, company, phone, pec_category: pec });
-      setMsg(error ? error.message : "Profile save ho gaya.");
-    } else setMsg("Settings is browser mein save ho gayi hain.");
+      setMsg(error ? error.message : "Profile saved.");
+    } else setMsg("Settings saved in this browser.");
     track("settings_save");
   }
   async function changePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (demo) { setMsg("Password change Supabase keys ke baad asal hoga."); return; }
+    if (demo) { setMsg("Password changes will take effect once Supabase keys are connected."); return; }
     const pw = String(new FormData(e.currentTarget).get("password") || "");
     const { error } = await getSupabase()!.auth.updateUser({ password: pw });
-    setMsg(error ? error.message : "Password change ho gaya.");
+    setMsg(error ? error.message : "Password changed.");
   }
   return <div className="max-w-2xl space-y-4">
-    {demo && <DemoBanner text="settings sirf is browser mein save hoti hain." />}
+    {demo && <DemoBanner text="Settings are saved in this browser only." />}
     <form onSubmit={save} className="card p-6 space-y-4">
       <h2 className="font-bold text-lg">Profile</h2>
       <div><label>Email</label><input value={user?.email || ""} disabled aria-readonly="true" /></div>
@@ -120,7 +120,7 @@ export function SettingsClient() {
     </form>
     <div className="card p-6">
       <h2 className="font-bold text-crimson">Account</h2>
-      <p className="text-sm text-muted mt-1">Account delete karne ke liye support ticket banayein ya WhatsApp karein — data owner verification ke baad delete hoga.</p>
+      <p className="text-sm text-muted mt-1">To delete your account, create a support ticket or message us on WhatsApp — data is deleted after owner verification.</p>
       <div className="flex gap-2 mt-3"><button className="btn-ghost" onClick={signOut}>Logout</button>
         <Link className="btn-ghost" href="/dashboard/support">Support ticket</Link></div>
     </div>
@@ -134,18 +134,18 @@ export function SubscriptionClient() {
   const end = subscription?.trial_ends_at || subscription?.current_period_end;
   const days = end ? Math.max(0, Math.ceil((new Date(end).getTime() - Date.now()) / 864e5)) : null;
   async function cancel() {
-    if (demo) { demoSet("tp-demo-subscription", { ...subscription, status: "cancelled" }); await refreshSubscription(); setMsg("Subscription cancel mark ho gayi (browser only)."); return; }
+    if (demo) { demoSet("tp-demo-subscription", { ...subscription, status: "cancelled" }); await refreshSubscription(); setMsg("Subscription marked cancelled (browser only)."); return; }
     const sb = getSupabase(); const { data } = await sb!.auth.getUser();
     if (data.user) await sb!.from("subscriptions").update({ status: "cancelled" }).eq("user_id", data.user.id).eq("status", "active");
-    await refreshSubscription(); setMsg("Subscription cancel ho gayi. Period end tak access rahega.");
+    await refreshSubscription(); setMsg("Subscription cancelled. Access continues until the period ends.");
   }
-  if (!subscription) return <EmptyState title="Koi subscription nahi" text="7-day free trial shuru karein ya plan choose karein." href="/pricing" cta="Plans dekhein" />;
+  if (!subscription) return <EmptyState title="No subscription yet" text="Start your 7-day free trial or choose a plan." href="/pricing" cta="View plans" />;
   return <div className="max-w-2xl space-y-4">
-    {demo && <DemoBanner text="subscription record is browser ka demo hai." />}
+    {demo && <DemoBanner text="This subscription record is stored in this browser." />}
     <div className="card p-6">
       <p className="text-sm text-muted">Current plan</p>
       <h2 className="text-2xl font-bold capitalize">{subscription.plan} <span className="badge bg-emerald-50 text-emerald2">{subscription.status}</span></h2>
-      {end && <p className="text-sm mt-2">{subscription.status === "trialing" ? "Trial ends" : "Period ends"}: <b className="mono">{new Date(end).toLocaleDateString("en-PK")}</b> (<span className="tabular-data">{days}</span> din baqi)</p>}
+      {end && <p className="text-sm mt-2">{subscription.status === "trialing" ? "Trial ends" : "Period ends"}: <b className="mono">{new Date(end).toLocaleDateString("en-PK")}</b> (<span className="tabular-data">{days}</span> days left)</p>}
       <div className="flex flex-wrap gap-2 mt-5">
         <Link className="btn" href="/pricing">Upgrade / renew</Link>
         <Link className="btn-ghost" href="/dashboard/invoices">Invoices &amp; receipts</Link>
@@ -153,7 +153,7 @@ export function SubscriptionClient() {
       </div>
       {msg && <p className="text-sm font-semibold text-emerald2 mt-3" role="status">{msg}</p>}
     </div>
-    <p className="text-xs text-muted">Payment Raast/JazzCash/EasyPaisa/bank se manual hai; admin receipt verify karke 30 din activate karta hai. Prices launch placeholders hain.</p>
+    <p className="text-xs text-muted">Payment is manual via Raast/JazzCash/EasyPaisa/bank; an admin verifies the receipt and activates 30 days. Prices are launch placeholders.</p>
   </div>;
 }
 
@@ -168,13 +168,13 @@ export function InvoicesClient() {
       .order("created_at", { ascending: false }).then(({ data }) => setRows(data || []));
   }, [demo]);
   function download(r: Proof) {
-    const text = `${brand.name} — Payment Receipt\nID: ${r.id}\nPlan: ${r.plan}\nMethod: ${r.method}\nReference: ${r.reference || "-"}\nAmount: PKR ${r.amount || "-"}\nStatus: ${r.status}\n${demo ? "Browser record — asal invoice nahi\n" : ""}`;
+    const text = `${brand.name} — Payment Receipt\nID: ${r.id}\nPlan: ${r.plan}\nMethod: ${r.method}\nReference: ${r.reference || "-"}\nAmount: PKR ${r.amount || "-"}\nStatus: ${r.status}\n${demo ? "Browser record — not a live invoice\n" : ""}`;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = `tenderpulse-receipt-${r.id}.txt`; a.click();
   }
   if (!rows) return <LoadingState />;
-  if (!rows.length) return <EmptyState title="Koi invoice nahi" text="Payment receipt submit karne ke baad yahan invoice/receipt nazar ayega." href="/pricing" cta="Plan choose karein" />;
-  return <div>{demo && <DemoBanner text="ye receipts is browser ke demo records hain." />}
+  if (!rows.length) return <EmptyState title="No invoices yet" text="Your invoice/receipt will appear here after you submit a payment receipt." href="/pricing" cta="Choose a plan" />;
+  return <div>{demo && <DemoBanner text="These receipts are records stored in this browser." />}
     <div className="card p-5 overflow-x-auto"><table>
       <thead><tr><th>ID</th><th>Plan</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th><th></th></tr></thead>
       <tbody>{rows.map(r => <tr key={r.id}><td className="mono">{r.id}</td><td>{r.plan}</td><td>{r.method}</td>
@@ -192,8 +192,8 @@ export function NotificationsClient() {
   useEffect(() => {
     if (demo) {
       setRows(demoGet<Notif[]>("tp-notifications", [
-        { id: "demo-1", title: "Closing soon", body: "Deadline qareeb hai — details dashboard mein dekhein.", read: false },
-        { id: "demo-2", title: "Corrigendum updated", body: "Closing date update ho gayi hai — details check karein.", read: false },
+        { id: "demo-1", title: "Closing soon", body: "Deadline is near — see details on the dashboard.", read: false },
+        { id: "demo-2", title: "Corrigendum updated", body: "Closing date has been updated — check the details.", read: false },
       ])); return;
     }
     getSupabase()?.from("notifications").select("id,title,body,read,created_at").order("created_at", { ascending: false }).limit(50)
@@ -205,9 +205,9 @@ export function NotificationsClient() {
     else getSupabase()?.from("notifications").update({ read: true }).eq("read", false);
   }
   if (!rows) return <LoadingState />;
-  if (!rows.length) return <EmptyState title="Koi notification nahi" text="Closing-soon, corrigendum aur payment alerts yahan ayenge." href="/dashboard/alerts" cta="Alert preferences" />;
-  return <div>{demo && <DemoBanner text="sample notifications hain, live alerts ingestion ke baad ayenge." />}
-    <button className="btn-ghost mb-3" onClick={markAll}>Sab read mark karein</button>
+  if (!rows.length) return <EmptyState title="No notifications yet" text="Closing-soon, corrigendum and payment alerts will appear here." href="/dashboard/alerts" cta="Alert preferences" />;
+  return <div>{demo && <DemoBanner text="Live alerts will appear here once ingestion is connected." />}
+    <button className="btn-ghost mb-3" onClick={markAll}>Mark all as read</button>
     <div className="space-y-2">{rows.map(r =>
       <article key={r.id} className={`card p-4 ${r.read ? "opacity-70" : "border-l-4 !border-l-emerald2"}`}>
         <h2 className="font-bold text-sm">{r.title} {!r.read && <span className="badge bg-emerald-50 text-emerald2">New</span>}</h2>
@@ -233,10 +233,10 @@ export function SupportClient() {
     if (demo) {
       const next = [{ id: "T-" + Date.now(), ...ticket, status: "open" }, ...rows];
       setRows(next); demoSet("tp-tickets", next);
-      setMsg("Ticket is browser mein save ho gaya. Fori madad ke liye WhatsApp karein.");
+      setMsg("Ticket saved in this browser. For urgent help, message us on WhatsApp.");
     } else {
       const { error } = await getSupabase()!.from("support_tickets").insert({ user_id: user?.id, ...ticket });
-      setMsg(error ? error.message : "Ticket submit ho gaya. Email par jawab ayega.");
+      setMsg(error ? error.message : "Ticket submitted. You will receive a reply by email.");
       if (!error) setRows([{ id: "new", ...ticket, status: "open" }, ...rows]);
     }
     e.currentTarget.reset();
@@ -244,7 +244,7 @@ export function SupportClient() {
   return <div className="grid lg:grid-cols-2 gap-4 items-start">
     <form onSubmit={submit} className="card p-6 space-y-3">
       <h2 className="font-bold text-lg">Support ticket</h2>
-      {demo && <p className="text-sm bg-amber-50 border border-amber-200 rounded-md p-3">Fori support WhatsApp par hai: <a className="font-bold text-emerald2" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a></p>}
+      {demo && <p className="text-sm bg-amber-50 border border-amber-200 rounded-md p-3">Urgent support is available on WhatsApp: <a className="font-bold text-emerald2" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a></p>}
       <div><label htmlFor="subj">Subject</label><input id="subj" name="subject" required minLength={3} /></div>
       <div><label htmlFor="tmsg">Message</label><textarea id="tmsg" name="message" required minLength={10} rows={5} /></div>
       {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg}</p>}
@@ -252,7 +252,7 @@ export function SupportClient() {
     </form>
     <div className="space-y-2">
       <h2 className="font-bold">Mere tickets</h2>
-      {!rows.length && <EmptyState title="Koi ticket nahi" text="Masla ho to ticket banayein ya WhatsApp karein." />}
+      {!rows.length && <EmptyState title="No tickets yet" text="If you have an issue, create a ticket or message us on WhatsApp." />}
       {rows.map(r => <article key={r.id} className="card p-4">
         <h3 className="font-bold text-sm">{r.subject} <span className={`badge ${statusClass(r.status)}`}>{r.status}</span></h3>
         <p className="text-sm text-muted mt-1">{r.message}</p></article>)}

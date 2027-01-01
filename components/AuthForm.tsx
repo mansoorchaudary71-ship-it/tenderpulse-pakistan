@@ -58,7 +58,7 @@ function Form({ mode }: { mode: "login" | "signup" }) {
     const err = mode === "login" ? await signIn(email, password)
       : await signUp(email, password, String(f.get("company") || ""));
     setBusy(false);
-    if (err === "CONFIRM_EMAIL") { setMsg("Account ban gaya — email par confirmation link bheja gaya hai. Confirm karke login karein, phir 7-day trial activate hoga."); return; }
+    if (err === "CONFIRM_EMAIL") { setMsg("Account created — a confirmation link has been sent to your email. Confirm it and log in, then your 7-day trial will activate."); return; }
     if (err) { setMsg(err); return; }
     track(mode === "signup" ? "signup" : "login"); if (mode === "signup") track("trial_start"); router.push(next);
   }
@@ -80,18 +80,18 @@ function Form({ mode }: { mode: "login" | "signup" }) {
               {mode === "login" ? "Welcome back, contractor." : "Your next tender is waiting."}
             </h2>
             <p className="mt-3 max-w-[340px] text-[14.5px] leading-relaxed text-slate-200">
-              PPRA, EPADS aur newspaper tenders — PEC match, exact CDR aur deadline alerts, ek hi jagah.
+              PPRA, EPADS and newspaper tenders — PEC match, exact CDR and deadline alerts, all in one place.
             </p>
             <div className="mt-7"><Mascots look={emailLen / 3} away={pwFocus && !showPw} /></div>
             <p className="mt-4 text-center text-[12px] font-medium text-slate-300" aria-live="polite">
-              {pwFocus && !showPw ? "Password likhte waqt hum doosri taraf dekhte hain 🙈" : "7-day free trial"}
+              {pwFocus && !showPw ? "We look away while you type your password 🙈" : "7-day free trial"}
             </p>
           </div>
         </div>
         {/* Form panel */}
         <div className="px-7 py-9 sm:px-10">
           <h1 className="text-[26px] font-bold tracking-tight">{mode === "login" ? "Login" : "Start 7-Day Free Trial"}</h1>
-          <p className="mt-1.5 text-sm text-muted">PEC contractors ke liye tender intelligence.</p>
+          <p className="mt-1.5 text-sm text-muted">Tender intelligence for PEC contractors.</p>
           
           <form onSubmit={submit} className="mt-6 space-y-5">
             {mode === "signup" && (
@@ -120,8 +120,8 @@ function Form({ mode }: { mode: "login" | "signup" }) {
           </form>
           <p className="mt-6 text-center text-sm text-muted">
             {mode === "login"
-              ? <>Account nahi hai? <Link className="font-bold text-emerald2 hover:underline" href="/signup">7-day free trial shuru karein</Link></>
-              : <>Pehle se account hai? <Link className="font-bold text-emerald2 hover:underline" href="/login">Login karein</Link></>}
+              ? <>No account yet? <Link className="font-bold text-emerald2 hover:underline" href="/signup">Start your 7-day free trial</Link></>
+              : <>Already have an account? <Link className="font-bold text-emerald2 hover:underline" href="/login">Log in</Link></>}
           </p>
         </div>
       </div>

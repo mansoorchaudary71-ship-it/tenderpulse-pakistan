@@ -46,7 +46,7 @@ def main():
         req = urllib.request.Request("https://api.resend.com/emails",
             data=json.dumps({"from": env("DIGEST_FROM_EMAIL"), "to": [email],
                              "subject": "TenderPulse Daily Digest",
-                             "html": f"<h2>Aaj ke matched tenders</h2><ul>{items}</ul>"}).encode(),
+                             "html": f"<h2>Today's matched tenders</h2><ul>{items}</ul>"}).encode(),
             headers={"Authorization": f"Bearer {env('RESEND_API_KEY')}", "Content-Type": "application/json"},
             method="POST")
         try:

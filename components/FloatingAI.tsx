@@ -52,11 +52,11 @@ export function FloatingAI() {
     const best = [...scored].sort((a, b) => b.score - a.score)[0];
     const provinceRows = Array.from(new Set(tenders.map((t) => t.province)))
       .map((pr) => [pr, tenders.filter((t) => t.province === pr).length] as [string, number]);
-    if (s.includes("closing") || s.includes("band")) reply(closing.length ? `${closing.length} tender closing soon hai: ${closing.map((t) => `${t.title} (${t.district})`).join("; ")}` : "Data mein koi closing-soon tender nahi hai.");
-    else if (s.includes("match") || s.includes("best")) reply(best ? `Sab se zyada match ${best.score}% hai: ${best.t.title} — ${best.reasons.join(", ")}.` : "Match data available nahi hai.");
-    else if (s.includes("corrigendum")) reply(`${tenders.filter((t) => t.corrigendums.length).length} tender par corrigendum linked hai. Details card mein dekhein.`);
-    else if (s.includes("cdr")) reply("CDR aam tor par estimated cost ka 2% ya 5% hota hai — exact % official notice se verify karein. Tools page par calculator hai.");
-    else reply(`Data mein ${tenders.length} tenders hain (${provinceRows.map(([p, v]) => `${p} ${v}`).join(", ")}). Closing, match ya corrigendum poochein.`);
+    if (s.includes("closing") || s.includes("deadline")) reply(closing.length ? `${closing.length} tender(s) closing soon: ${closing.map((t) => `${t.title} (${t.district})`).join("; ")}` : "There are no closing-soon tenders in the data.");
+    else if (s.includes("match") || s.includes("best")) reply(best ? `The highest match is ${best.score}%: ${best.t.title} — ${best.reasons.join(", ")}.` : "Match data is not available.");
+    else if (s.includes("corrigendum")) reply(`${tenders.filter((t) => t.corrigendums.length).length} tender(s) have a linked corrigendum. See the details card.`);
+    else if (s.includes("cdr")) reply("CDR is typically 2% or 5% of the estimated cost — verify the exact percentage from the official notice. There is a calculator on the Tools page.");
+    else reply(`There are ${tenders.length} tenders in the data (${provinceRows.map(([p, v]) => `${p} ${v}`).join(", ")}). Ask about closing dates, matches or corrigendums.`);
     setAsk("");
   }
 
@@ -88,7 +88,7 @@ export function FloatingAI() {
               <div className="mb-3 flex items-end gap-3">
                 <img src={robotImg.src} alt="" aria-hidden className="h-[74px] w-[60px] shrink-0 object-cover object-top [mask-image:linear-gradient(to_bottom,black_88%,transparent)]" />
                 <p className="rounded-[14px] rounded-bl-[4px] border border-[#E6E2F5] bg-[#F8F7FF] p-3 text-[12.5px] leading-snug text-[#102B3F]">
-                  Assalam-o-Alaikum! Closing soon, best match ya corrigendum — jo poochna hai poochein.
+                  السلام علیکم! Ask me about closing soon, best match or corrigendums.
                 </p>
               </div>
             )}
@@ -107,13 +107,13 @@ export function FloatingAI() {
             </div>
             <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); askAssistant(ask); }}>
               <input ref={inputRef} tabIndex={open ? 0 : -1} className="!min-h-[42px] !rounded-full !py-2" value={ask}
-                onChange={(e) => setAsk(e.target.value)} placeholder="Sawal likhein…" aria-label="Ask AI Assistant" />
+                onChange={(e) => setAsk(e.target.value)} placeholder="Type your question…" aria-label="Ask AI Assistant" />
               <button type="submit" tabIndex={open ? 0 : -1}
                 className="shrink-0 rounded-full bg-gradient-to-r from-[#087F65] to-[#6D28D9] px-4 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(109,40,217,.30)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60">
                 Ask AI →
               </button>
             </form>
-            <p className="mt-2.5 text-[10px] text-[#64748B]">Jawab site ke tender data se banta hai.</p>
+            <p className="mt-2.5 text-[10px] text-[#64748B]">Answers are built from the tender data on this site.</p>
           </div>
         </section>
         <button
