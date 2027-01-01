@@ -492,9 +492,10 @@ export default function DashboardClient() {
         <section id="all-tenders" className="card tp-panel min-w-0 scroll-mt-24 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-1 pt-3.5">
             <h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▤</span>{tenderTab === "all" ? tr("tabAll") : tr("tabLatest")} <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{visibleList.length}/{tenders.length}</span></h2>
-            <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => setTenderTab(v as "latest" | "all")}
+            <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => { const tab = v as "latest" | "all"; setTenderTab(tab); if (tab === "latest") { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); setDatePreset("any"); setDateYear("All"); setDateMonth("All"); setDateFrom(""); setDateTo(""); setCalOpen(false); } }}
               options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
           </div>
+          {tenderTab === "all" && <>
           <div className="tp-chips" role="group" aria-label="Quick filters">
             {["All", "Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((pr) => (
               <button key={pr} type="button" aria-pressed={province === pr} className="tp-chip" data-active={province === pr}
@@ -580,6 +581,7 @@ export default function DashboardClient() {
               {(query||datePreset!=="any"||dateYear!=="All"||dateMonth!=="All"||dateFrom||dateTo) && <button type="button" className="min-h-9 rounded-full px-3 font-bold text-[#087F65] hover:bg-[#ECFDF5]" onClick={()=>{setQuery("");setDatePreset("any");setDateYear("All");setDateMonth("All");setDateFrom("");setDateTo("");}}>{tr("clearSearchDate")}</button>}
             </div>
           </div>
+          </>}
           <div className="grid gap-2.5 p-3 md:hidden">
             {pagedList.flatMap(({ t, score }, idx) => {
               const g = urgencyOf(daysLeftOf(t.closing, now)).key;
@@ -672,6 +674,7 @@ export default function DashboardClient() {
           </nav>
         </section>
         </div>
+        {tenderTab === "all" && (
         <div className="card p-4 mt-4" aria-label="Tender filters">
           <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 className="font-bold">Tender Filters</h2><p className="text-xs text-muted">Source, province, PEC and budget — live filtering. Use the header search icon for keyword search.</p></div>
           <button className="btn-ghost !py-1.5" onClick={() => { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); setDatePreset("any"); setDateYear("All"); setDateMonth("All"); setDateFrom(""); setDateTo(""); }}>Reset filters</button></div>
@@ -689,6 +692,7 @@ export default function DashboardClient() {
             <option value={0}>{tr("aiAny")}</option><option value={65}>{tr("ai65")}</option><option value={80}>{tr("ai80")}</option></select></label>
           </div>
         </div>
+        )}
         <p className="text-xs text-muted mt-2">AI match is calculated live from your saved PEC codes, districts and budget band{profile.pecCodes?.length ? "" : " — set your profile on the Alerts page, otherwise a baseline score is used"}.</p>
         {added && <p className="text-sm font-semibold mt-2" style={{ color: "#087F65" }}>{added} <Link className="underline" href="/dashboard/bid-room">Open Bid Room</Link></p>}
 
