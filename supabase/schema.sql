@@ -411,7 +411,7 @@ create index if not exists moderation_dup_idx on moderation_queue(duplicate_grou
 -- notice; verified=false rows are admin-only until sourced.
 create table if not exists award_results(
   id uuid primary key default gen_random_uuid(),
-  tender_id uuid references tenders(id),
+  tender_id text references tenders(id),
   tender_title text not null, department text,
   status text check(status in ('Result awaited','Under evaluation','Awarded','Cancelled','Re-tendered'))
     default 'Result awaited',
