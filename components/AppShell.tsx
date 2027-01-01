@@ -131,12 +131,11 @@ export default function AppShell({ title, children }: { title: string; children:
       {/* Brand (mobile: right padding reserves space for the close button) */}
       <div className={`shrink-0 px-5 pb-4 pt-5 ${compactable ? "" : "pr-[68px]"}`}>
         <Link href="/" aria-label={`${brand.name} — homepage`} onClick={() => setDrawer(false)}
-          className={`flex flex-col rounded-[10px] outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70 ${compactable ? "items-center text-center" : "items-start text-left"}`}>
-          <span className="mb-1.5"><LogoMark size={46} /></span>
+          className={`tp-workspace-switch flex items-center gap-2.5 rounded-[12px] outline-none transition focus-visible:ring-2 focus-visible:ring-emerald-600/40 ${compactable ? "justify-center lg:justify-start" : "justify-start"}`}>
+          <span className="shrink-0"><LogoMark size={34} /></span>
           <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
-            <span className={`font-head block font-bold leading-tight text-[#16283A] ${compactable ? "text-[19px] leading-[1.08]" : "text-[15px]"}`}>{brand.name}</span>
-            <span className="mt-1 block text-[10.5px] leading-tight text-slate-500">{t("sideTagline")}</span>
-          </span>
+            <span className={`font-head block font-bold leading-tight text-[#16283A] ${compactable ? "text-[14.5px] leading-[1.15]" : "text-[14px]"}`}>{brand.name}</span>
+            <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-slate-500">{t("sideTagline")}</span></span><span aria-hidden className={`tp-switch-plus ${compactable ? "hidden lg:grid" : "grid"}`}>+</span>
         </Link>
       </div>
 
@@ -161,10 +160,11 @@ export default function AppShell({ title, children }: { title: string; children:
                 return (
                   <li key={item.href}>
                     <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)}
-                      className={`flex items-center gap-3 rounded-[10px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "font-semibold text-[#4C2E83]" : "text-[#52667A] hover:text-[#16283A]"}`}
-                      style={active ? { background: "#ECE6FB", boxShadow: "inset 0 0 0 1px rgba(139,92,246,.16), inset 0 1px 0 rgba(255,255,255,.85)" } : undefined}>
-                      <span className={active ? "text-[#7C5CD6]" : "text-[#8496A9]"}><Icon name={item.icon} /></span>
+                      className={`flex items-center gap-3 rounded-[10px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "font-semibold text-[#14201A]" : "text-[#52667A] hover:text-[#16283A]"}`}
+                      style={active ? { background: "#FFFFFF", boxShadow: "0 1px 2px rgba(20,32,26,.06), 0 6px 16px -10px rgba(20,32,26,.25), inset 0 0 0 1px rgba(20,32,26,.04)" } : undefined}>
+                      <span className={active ? "text-[#087F65]" : "text-[#7C8B82]"}><Icon name={item.icon} size={16} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
+                      {item.href === "/#all-tenders" && (<span className="ml-auto text-[11px] font-medium text-[#8A978E]">{tenders.length}</span>)}
                       {item.href === "/dashboard/notifications" && unread > 0 && (
                         <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>
                       )}
