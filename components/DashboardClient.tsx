@@ -277,6 +277,13 @@ export default function DashboardClient() {
   const [bidCount, setBidCount] = useState(0);
   const [added, setAdded] = useState("");
   const [tenderTab, setTenderTab] = useState<"latest" | "all">("latest");
+  const [datePreset, setDatePreset] = useState("any");
+  const [dateYear, setDateYear] = useState("All");
+  const [dateMonth, setDateMonth] = useState("All");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
@@ -300,6 +307,8 @@ export default function DashboardClient() {
     [province],
   );
   const codes = useMemo(() => ["All", ...Array.from(new Set(tenders.flatMap((t) => t.pecCodes)))], []);
+  const years = useMemo(() => ["All", ...Array.from(new Set(tenders.map((t) => String(new Date(t.closing).getFullYear())))).sort()], []);
+  useEffect(() => { setPage(1); }, [query, source, province, district, pec, code, status, minBudget, maxBudget, minMatch, datePreset, dateYear, dateMonth, dateFrom, dateTo, tenderTab, pageSize]);
 
   const list = scored.filter(({ t, score }) => {
     if (source !== "All" && t.source !== source) return false;
@@ -313,9 +322,24 @@ export default function DashboardClient() {
     if (status === "New Today" && t.status !== "New") return false;
     if (status === "Corrigendum / Extended" && !t.corrigendums.length) return false;
     if (status === "Closing Within 48h" && !closingWithin(t.closing, 48, now) && t.status !== "Closing Soon") return false;
-    if (query) {
-      const hay = `${t.title} ${t.department} ${t.district} ${t.province} ${t.pecCodes.join(" ")} ${t.id}`.toLowerCase();
-      if (!hay.includes(query.toLowerCase())) return false;
+    const closeDate = new Date(t.closing);
+    if (dateYear !== "All" && closeDate.getFullYear() !== Number(dateYear)) return false;
+    if (dateMonth !== "All" && closeDate.getMonth() + 1 !== Number(dateMonth)) return false;
+    if (dateFrom && closeDate < new Date(`${dateFrom}T00:00:00`)) return false;
+    if (dateTo && closeDate > new Date(`${dateTo}T23:59:59`)) return false;
+    if (datePreset !== "any") {
+      const start = new Date(now); start.setHours(0,0,0,0);
+      const end = new Date(start);
+      if (datePreset === "today") end.setDate(end.getDate() + 1);
+      else if (datePreset === "7d") end.setDate(end.getDate() + 7);
+      else if (datePreset === "30d") end.setDate(end.getDate() + 30);
+      else if (datePreset === "month") { end.setMonth(end.getMonth() + 1, 1); }
+      else if (datePreset === "year") { end.setFullYear(end.getFullYear() + 1, 0, 1); }
+      if (closeDate < start || closeDate >= end) return false;
+    }
+    if (query.trim()) {
+      const hay = `${t.title} ${t.titleUrdu} ${t.department} ${t.district} ${t.province} ${t.source} ${t.category} ${t.pecCategory} ${t.pecCodes.join(" ")} ${t.id} ${t.status}`.toLowerCase();
+      if (!query.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w))) return false;
     }
     return true;
   });
@@ -324,6 +348,10 @@ export default function DashboardClient() {
     tenderTab === "latest"
       ? Number(b.t.status === "New") - Number(a.t.status === "New") || +new Date(a.t.closing) - +new Date(b.t.closing)
       : +new Date(a.t.closing) - +new Date(b.t.closing));
+  const totalPages = Math.max(1, Math.ceil(visibleList.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pagedList = visibleList.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1).filter((n) => n === 1 || n === totalPages || Math.abs(n - safePage) <= 2);
   const kpis: [string, number, string, string, string, number[], string][] = [
     ["Total Tenders", tenders.length, "#087F65", "#ECFDF5", "▤", [3, 5, 4, 7, 9], "All listings"],
     ["Active Tenders", tenders.filter((t) => t.status !== "Closed").length, "#16A34A", "#E6F4EA", "◉", [2, 4, 5, 6, 8], "Open / new / corrigendum"],
@@ -430,8 +458,28 @@ export default function DashboardClient() {
             <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => setTenderTab(v as "latest" | "all")}
               options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
           </div>
+          <div className="border-y border-[#E2E8F0] bg-[#F8FAFC] px-3 py-3 sm:px-4">
+            <div className="grid gap-2.5 lg:grid-cols-[minmax(240px,1.5fr)_repeat(5,minmax(120px,1fr))]">
+              <label className="text-[12px] font-bold text-[#475569]">{tr("searchTenders")}
+                <span className="relative mt-1 block">
+                  <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="search" value={query} onChange={(e)=>setQuery(e.target.value)} placeholder={tr("searchPlaceholder")} className="!mt-0 !min-h-[44px] !rounded-xl !bg-white !pl-9 !pr-9" />
+                  {query && <button type="button" aria-label="Clear search" onClick={()=>setQuery("")} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-lg text-[#64748B] hover:bg-slate-100">×</button>}
+                </span>
+              </label>
+              <label className="text-[12px] font-bold text-[#475569]">{tr("dateFilter")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={datePreset} onChange={(e)=>setDatePreset(e.target.value)}><option value="any">{tr("anyDate")}</option><option value="today">{tr("closingToday")}</option><option value="7d">{tr("next7")}</option><option value="30d">{tr("next30")}</option><option value="month">{tr("thisMonth")}</option><option value="year">{tr("thisYear")}</option></select></label>
+              <label className="text-[12px] font-bold text-[#475569]">{tr("year")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={dateYear} onChange={(e)=>setDateYear(e.target.value)}>{years.map(y=><option key={y} value={y}>{y==="All"?tr("allYears"):y}</option>)}</select></label>
+              <label className="text-[12px] font-bold text-[#475569]">{tr("month")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={dateMonth} onChange={(e)=>setDateMonth(e.target.value)}><option value="All">{tr("allMonths")}</option>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
+              <label className="text-[12px] font-bold text-[#475569]">{tr("fromDate")}<input type="date" className="!min-h-[44px] !rounded-xl !bg-white" value={dateFrom} max={dateTo||undefined} onChange={(e)=>setDateFrom(e.target.value)} /></label>
+              <label className="text-[12px] font-bold text-[#475569]">{tr("toDate")}<input type="date" className="!min-h-[44px] !rounded-xl !bg-white" value={dateTo} min={dateFrom||undefined} onChange={(e)=>setDateTo(e.target.value)} /></label>
+            </div>
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#64748B]">
+              <span aria-live="polite"><b className="mono text-[#102B3F]">{visibleList.length}</b> {tr("results")}{visibleList.length>0 && <> · {tr("showing")} <span className="mono">{(safePage-1)*pageSize+1}–{Math.min(safePage*pageSize,visibleList.length)}</span></>}</span>
+              {(query||datePreset!=="any"||dateYear!=="All"||dateMonth!=="All"||dateFrom||dateTo) && <button type="button" className="min-h-9 rounded-full px-3 font-bold text-[#087F65] hover:bg-[#ECFDF5]" onClick={()=>{setQuery("");setDatePreset("any");setDateYear("All");setDateMonth("All");setDateFrom("");setDateTo("");}}>{tr("clearSearchDate")}</button>}
+            </div>
+          </div>
           <div className="grid gap-2.5 p-3 md:hidden">
-            {visibleList.map(({ t, score }) => (
+            {pagedList.map(({ t, score }) => (
               <article key={t.id} className="tp-mobile-tender">
                 <button className="block w-full text-left" onClick={() => { setSel(t); setZoom(1); }}>
                   <span className="flex items-start justify-between gap-2"><b className="text-[14px] leading-snug text-[#102B3F]">{t.title.replace(/^/,"").replace(/ \(preview listing\)$/,"")}</b><span className="shrink-0 rounded-md bg-[#E6F4EA] px-2 py-1 text-[12px] font-bold text-[#15803D]">{score}%</span></span>
@@ -453,7 +501,7 @@ export default function DashboardClient() {
           <div className="hidden overflow-x-auto md:block"><table className="tp-table">
             <thead><tr><th>Tender Title</th><th>Department</th><th>Province</th><th>Estimated Value</th><th>Closing Date</th><th>Match Score</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
-              {visibleList.map(({ t, score, reasons }) => (
+              {pagedList.map(({ t, score, reasons }) => (
                 <tr key={t.id}>
                   <td><span className="mr-2 text-[#2563EB]" aria-hidden>▤</span><button className="text-left font-medium hover:text-[#087F65]" style={{ color: "#102B3F" }} onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/^/,"").replace(/ \(preview listing\)$/,"")}</button>
                     </td>
@@ -469,11 +517,20 @@ export default function DashboardClient() {
               {!visibleList.length && <tr><td colSpan={8} className="text-muted">{tr("noMatch")}</td></tr>}
             </tbody>
           </table></div>
+          <nav aria-label="Tender pages" className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E2E8F0] px-3 py-3 sm:px-4">
+            <label className="flex items-center gap-2 text-[12.5px] font-semibold text-[#64748B]">{tr("perPage")}<select aria-label={tr("perPage")} className="!mt-0 !min-h-10 !w-auto !rounded-full !px-3" value={pageSize} onChange={(e)=>setPageSize(Number(e.target.value))}>{[10,20,50,100].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button type="button" disabled={safePage<=1} onClick={()=>setPage(safePage-1)} className="min-h-10 rounded-full border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-bold text-[#102B3F] disabled:opacity-40">‹ {tr("previous")}</button>
+              {pageNumbers.map((n,i)=><span key={n} className="flex items-center gap-1.5">{i>0&&n-pageNumbers[i-1]>1&&<span className="px-1 text-[#94A3B8]">…</span>}<button type="button" aria-current={n===safePage?"page":undefined} onClick={()=>setPage(n)} className={`grid h-10 min-w-10 place-items-center rounded-full px-2 text-[13px] font-bold ${n===safePage?"bg-[#087F65] text-white":"border border-[#E2E8F0] bg-white text-[#102B3F] hover:border-[#087F65]"}`}>{n}</button></span>)}
+              <button type="button" disabled={safePage>=totalPages} onClick={()=>setPage(safePage+1)} className="min-h-10 rounded-full border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-bold text-[#102B3F] disabled:opacity-40">{tr("next")} ›</button>
+            </div>
+            <span className="mono text-[12px] text-[#64748B]">{tr("page")} {safePage}/{totalPages}</span>
+          </nav>
         </section>
         </div>
         <div className="card p-4 mt-4" aria-label="Tender filters">
           <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 className="font-bold">Tender Filters</h2><p className="text-xs text-muted">Source, province, PEC and budget — live filtering. Use the header search icon for keyword search.</p></div>
-          <button className="btn-ghost !py-1.5" onClick={() => { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); }}>Reset filters</button></div>
+          <button className="btn-ghost !py-1.5" onClick={() => { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); setDatePreset("any"); setDateYear("All"); setDateMonth("All"); setDateFrom(""); setDateTo(""); }}>Reset filters</button></div>
           {query && <p className="mb-2.5 flex flex-wrap items-center gap-2 text-[13px]"><span className="rounded-full bg-[#ECFDF5] px-3 py-1 font-semibold text-[#087F65]">Search: “{query}”</span><button type="button" className="font-semibold text-[#64748B] underline-offset-2 hover:underline" onClick={() => setQuery("")}>Clear</button></p>}
           <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-5">
           <label>Source<select value={source} onChange={(e) => setSource(e.target.value)}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</select></label>
