@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { brand } from "@/config/brand";
 
 /** TenderPulse logo mark: emerald pulse-roof over a navy/black rounded tile. */
@@ -84,5 +85,70 @@ export function ContactIconButtons({ variant = "dark", withLabels = false }: { v
         </a>
       ))}
     </div>
+  );
+}
+
+/**
+ * Floating circular contact button, bottom-right on every page.
+ * Pressing it expands a tab with WhatsApp / phone / mail actions.
+ */
+export function FloatingContact() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open ]);
+  const rows = [
+    { href: brand.whatsapp, label: "WhatsApp", sub: brand.phone, icon: <WhatsAppGlyph />, cls: "bg-[#25D366] text-[#052E16]", external: true },
+    { href: `tel:${brand.phoneHref}`, label: "Call us", sub: brand.phone, icon: <PhoneGlyph />, cls: "bg-[#102B3F] text-white", external: false },
+    { href: `mailto:${brand.supportEmail}`, label: "Email us", sub: brand.supportEmail, icon: <MailGlyph />, cls: "bg-white text-[#102B3F] ring-1 ring-[#DCE5EC]", external: false },
+  ];
+  return (
+    <>
+      {open && <button type="button" aria-label="Close contact options" onClick={() => setOpen(false)} className="fixed inset-0 z-[54] cursor-default bg-transparent" />}
+      <div className="fixed bottom-24 right-4 z-[55] flex flex-col items-end gap-3 md:bottom-6 md:right-6" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div
+          role="menu"
+          aria-label="Contact options"
+          aria-hidden={!open}
+          className={`w-[248px] origin-bottom-right overflow-hidden rounded-[20px] bg-[#07151F]/95 p-2 shadow-[0_28px_55px_-18px_rgba(3,20,15,.75)] ring-1 ring-emerald-300/20 backdrop-blur transition-all duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] ${open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-90 opacity-0"}`}
+        >
+          <p className="px-3 pb-1.5 pt-2 text-[11px] font-bold uppercase tracking-[.14em] text-emerald-300/80">Contact TenderPulse</p>
+          {rows.map((r, i) => (
+            <a key={r.label} role="menuitem" href={r.href} tabIndex={open ? 0 : -1}
+              {...(r.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="flex items-center gap-3 rounded-[14px] px-2.5 py-2.5 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+              style={{ transitionDelay: open ? `${i * 45}ms` : "0ms" }}>
+              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full shadow-lg ${r.cls}`}>{r.icon}</span>
+              <span className="min-w-0">
+                <span className="block text-[13.5px] font-bold leading-tight text-white">{r.label}</span>
+                <span className="block truncate text-[11.5px] leading-tight text-emerald-50/60">{r.sub}</span>
+              </span>
+              <span className="ml-auto text-emerald-300" aria-hidden>→</span>
+            </a>
+          ))}
+        </div>
+        <button
+          type="button"
+          aria-label={open ? "Close contact options" : "Contact us on WhatsApp, phone or email"}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          onClick={() => setOpen((v) => !v)}
+          className="group relative grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#10B981] to-[#065F46] text-white shadow-[0_18px_36px_-12px_rgba(6,95,70,.85)] ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-400/50 active:scale-95"
+        >
+          <span className={`absolute inset-0 rounded-full bg-emerald-400/40 ${open ? "" : "animate-ping [animation-duration:2.4s]"}`} aria-hidden />
+          <span className={`relative transition-transform duration-300 ${open ? "rotate-90" : ""}`} aria-hidden>
+            {open ? (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+            ) : (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
+            )}
+          </span>
+          <span className="absolute -right-0.5 -top-0.5 grid h-4 w-4 place-items-center rounded-full bg-[#25D366] text-[9px] font-bold text-[#052E16] ring-2 ring-white" aria-hidden>3</span>
+        </button>
+      </div>
+    </>
   );
 }

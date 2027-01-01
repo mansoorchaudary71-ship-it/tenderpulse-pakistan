@@ -5,6 +5,7 @@ import AuthProvider from "@/components/AuthProvider";
 import Analytics from "@/components/Analytics";
 import { LanguageProvider } from "@/lib/i18n";
 import CookieConsent from "@/components/CookieConsent";
+import { FloatingContact } from "@/components/ContactIcons";
 
 // Base-path-safe asset URLs: preview lives under /tenderpulse-pakistan.
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -40,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <LanguageProvider><AuthProvider>{children}</AuthProvider></LanguageProvider>
-        <Analytics /><CookieConsent />
+        <Analytics /><CookieConsent /><FloatingContact />
       </body>
     </html>
   );
