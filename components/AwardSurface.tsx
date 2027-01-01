@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { awardTracking, fmtPKR, type Tender } from "@/lib/data";
-import { awardVerified, awardAnalytics, winnerAnalytics, winnerDepartmentDrilldown, awardsForDepartment, type AwardResult } from "@/lib/awards";
+import { awardTracking, fmtPKR, tenders, type Tender } from "@/lib/data";
+import { awardVerified, awardAnalytics, winnerAnalytics, winnerDepartmentDrilldown, winnerProvinceDrilldown, awardsForDepartment, type AwardResult } from "@/lib/awards";
 import { StatusBadge } from "@/components/Intelligence";
 import { exportCsv, exportExcel } from "@/lib/exports";
 
@@ -115,6 +115,7 @@ export function WinnerAnalytics({ awards }: { awards: AwardResult[] }) {
   const rows = winnerAnalytics(awards);
   const [openWinner, setOpenWinner] = useState("");
   const drill = openWinner ? winnerDepartmentDrilldown(awards, openWinner) : null;
+  const provDrill = openWinner ? winnerProvinceDrilldown(awards, openWinner, tenders) : [];
   return (
     <div className="mt-4 rounded-card border border-line bg-slate-50 p-4" aria-label="Award history by winner">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -166,6 +167,28 @@ export function WinnerAnalytics({ awards }: { awards: AwardResult[] }) {
                 <td className="mono">{d.latestAwardedOn || "—"}</td>
               </tr>))}
             </tbody></table></div>
+          <h5 className="mt-3 text-sm font-bold">{openWinner} — by province (verified)</h5>
+          <p className="text-xs text-muted">Province as recorded on the award, else from the matched tender — otherwise “Province not recorded”, never guessed.</p>
+          <div className="overflow-x-auto mt-1"><table>
+            <thead><tr><th>Province</th><th>Wins</th><th>Share of winner</th><th>Verified total</th><th>Average award</th><th>Departments</th><th>Latest</th></tr></thead>
+            <tbody>{provDrill.map((d) => (
+              <tr key={d.province}>
+                <td><b>{d.province}</b></td>
+                <td className="mono">{d.wins}</td><td className="mono">{d.shareOfWinnerWins}%</td>
+                <td className="mono">{d.totalAwardedPkr > 0 ? fmtPKR(d.totalAwardedPkr) : "Not in notice"}</td>
+                <td className="mono">{d.averageAwardPkr != null ? fmtPKR(d.averageAwardPkr) : "—"}</td>
+                <td>{d.departments.join(", ") || "—"}</td>
+                <td className="mono">{d.latestAwardedOn || "—"}</td>
+              </tr>))}
+            </tbody></table></div>
+          <button type="button" className="btn-ghost mt-1 !py-1 text-xs" onClick={() => exportCsv(
+            `tenderpulse-winner-${openWinner.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-provinces`,
+            provDrill.map((d) => ({
+              Winner: openWinner, Province: d.province, VerifiedWins: d.wins,
+              ShareOfWinnerWinsPct: d.shareOfWinnerWins, VerifiedTotalPkr: d.totalAwardedPkr || "",
+              AverageAwardPkr: d.averageAwardPkr ?? "", Departments: d.departments.join("; "),
+              LatestAwardedOn: d.latestAwardedOn, Note: "Source-verified award notices only; province recorded or tender-matched, never guessed",
+            })))}>Export province CSV</button>
           <ul className="mt-2 space-y-1 text-sm">
             {drill.rows.slice(0, 10).map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line px-2 py-1.5">

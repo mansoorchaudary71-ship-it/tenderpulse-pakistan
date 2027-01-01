@@ -248,7 +248,38 @@ WhatsApp Business API · automated payment gateway (Phase 2).
   oldest open) in Freshness & accuracy. Targets, not guarantees.
   No schema change needed for tranche 10.
 
+## Tranche 11 built (2027-01-01, same day)
+- PEC verified-entry audit log (`lib/pec-audit.ts`, Admin panel): each
+  PEC limits/codes Save diffs against stored rows and appends per-field
+  before → after entries with verified-after state; CSV export. Live
+  inserts into `pec_entry_audit` (admin RLS). No values invented.
+- Winner drilldown by province (dashboard award panel): province as
+  recorded on the award (new Admin province select +
+  `award_results.province`), else matched-tender province, else
+  "Province not recorded" — never guessed. Wins/share/total/average/
+  departments/latest + province CSV. Verified rows only.
+- Digest reminder snooze from notification (Notifications): the
+  digest-reminder notification carries a Snooze today button writing
+  the same reminder store as Alerts; marks itself read.
+- Duplicate-group history/audit trail (`lib/group-history.ts`, Admin
+  panel): assign/bulk assign/remove/bulk remove/rename/merge-groups
+  events with group, previous group and tender ids; CSV export. Live
+  inserts into `duplicate_group_history` (admin RLS).
+- SLA digest copy reminder (Admin freshness): when breaches exist and
+  today's digest is not copied/snoozed (PKT date), a reminder shows
+  with Snooze today; Copy digest stamps the date. In-app only.
+  Owner re-runs `supabase/schema.sql` once for tranche 11.
+
+## Diminishing returns note (2027-01-01)
+Tranches 8–11 are admin/reporting polish over the same preview data.
+The core product blockers are unchanged and now dominate value:
+Hostinger env + Node deploy + domain (demo mode off), final pricing +
+payment account details, Gemini/Resend keys, verified portal/e-paper
+source URLs + publisher terms for real ingestion, WhatsApp Business
+API, payment gateway (Phase 2). Further polish tranches should pause
+until at least the deploy + one real source land.
+
 ## Next possible without those
-PEC limits/codes verified-entry audit log · winner drilldown by
-province · digest reminder snooze from notification · duplicate-group
-history/audit trail · SLA digest scheduled copy reminder.
+(only if polish continues) PEC audit filter by kind/key · winner
+province map strip · digest snooze duration options · group history
+per-tender timeline · SLA reminder notification.

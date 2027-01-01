@@ -527,3 +527,32 @@ create policy "admin pec codes" on pec_codes for all
   using(public.is_admin()) with check(public.is_admin());
 drop policy if exists "read pec codes" on pec_codes;
 create policy "read pec codes" on pec_codes for select using(true);
+
+-- Tranche 11: PEC verified-entry audit log, duplicate-group history,
+-- award province. Digest snooze + SLA copy reminder are client-side.
+alter table award_results add column if not exists province text;
+create table if not exists pec_entry_audit(
+  id uuid primary key default gen_random_uuid(),
+  kind text check(kind in ('limit','code')),
+  entry_key text, field text, before_value text, after_value text,
+  verified_after boolean default false,
+  entered_by uuid references profiles(id),
+  created_at timestamptz default now());
+alter table pec_entry_audit enable row level security;
+drop policy if exists "admin pec audit" on pec_entry_audit;
+create policy "admin pec audit" on pec_entry_audit for all
+  using(public.is_admin()) with check(public.is_admin());
+create index if not exists pec_entry_audit_created_idx
+  on pec_entry_audit(created_at desc);
+create table if not exists duplicate_group_history(
+  id uuid primary key default gen_random_uuid(),
+  action text, group_id text, previous_group_id text,
+  tender_ids text[] default '{}', note text,
+  entered_by uuid references profiles(id),
+  created_at timestamptz default now());
+alter table duplicate_group_history enable row level security;
+drop policy if exists "admin dup group history" on duplicate_group_history;
+create policy "admin dup group history" on duplicate_group_history for all
+  using(public.is_admin()) with check(public.is_admin());
+create index if not exists dup_group_history_created_idx
+  on duplicate_group_history(created_at desc);

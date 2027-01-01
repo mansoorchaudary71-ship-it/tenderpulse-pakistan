@@ -9,6 +9,8 @@ import { duplicateScore, liveDuplicatePairs, tenderCandidate } from "@/lib/dupli
 import { TAKEDOWN_KEY, takedownAgeingReport, takedownSlaBreaches, takedownSlaDigest, type TakedownRequest, type TakedownStatus } from "@/lib/takedown";
 import { syncTakedownSlaAlerts } from "@/lib/notifications";
 import { loadPecCodesLocal, storePecCodesLocal, pecCodeVerified, emptyPecCode, pecCodeCsvRows, parsePecCodesCsv, mergePecCodeImport, type PecCodeEntry } from "@/lib/pec-codes";
+import { loadPecAudit, appendPecAudit, diffPecLimits, diffPecCodes, pecAuditCsvRows, type PecAuditEntry } from "@/lib/pec-audit";
+import { loadGroupHistory, recordGroupHistory, groupHistoryCsvRows, type GroupHistoryEvent } from "@/lib/group-history";
 import { loadPecLimitsLocal, storePecLimitsLocal, pecLimitVerified, pecLimitCsvRows, parsePecLimitsCsv, mergePecLimitImport, type PecLimit } from "@/lib/pec-limits";
 
 /* Admin operations (SRS §9): source registry, moderation queue with manual
@@ -18,7 +20,7 @@ import { loadPecLimitsLocal, storePecLimitsLocal, pecLimitVerified, pecLimitCsvR
    verified URLs + publisher terms stay an owner decision. */
 type Source = { id: string; name: string; kind: string; url: string; enabled: boolean; note: string };
 type QueueItem = { id: string; title: string; department: string; province: string; closing: string; source: string; status: string; note: string; mergedInto?: string; duplicateOf?: string };
-type Award = { id: string; tenderRef: string; tenderTitle: string; department: string; status: string; winner: string; amount: string; awardedOn: string; sourceUrl: string; note: string };
+type Award = { id: string; tenderRef: string; tenderTitle: string; department: string; province: string; status: string; winner: string; amount: string; awardedOn: string; sourceUrl: string; note: string };
 type Coupon = { id: string; code: string; percentOff: number; active: boolean; note: string };
 type AgentControl = { agent: string; label: string; enabled: boolean; note: string };
 type PlanConfig = { plan: string; name: string; monthly: number; annualMonthly: number; active: boolean };
@@ -59,7 +61,7 @@ export default function AdminOps() {
   const [mergeKeep, setMergeKeep] = useState("");
   const [mergeDrop, setMergeDrop] = useState("");
   const [awards, setAwards] = useState<Award[]>([]);
-  const [award, setAward] = useState({ tenderRef: "", tenderTitle: "", department: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
+  const [award, setAward] = useState({ tenderRef: "", tenderTitle: "", department: "", province: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
   const [takedowns, setTakedowns] = useState<TakedownRequest[]>([]);
   const [dupGroups, setDupGroups] = useState<Record<string, string>>({});
   const [pecLimits, setPecLimits] = useState<PecLimit[]>([]);
@@ -69,6 +71,9 @@ export default function AdminOps() {
   const [groupRename, setGroupRename] = useState<Record<string, string>>({});
   const [groupMergeInto, setGroupMergeInto] = useState<Record<string, string>>({});
   const [slaNotified, setSlaNotified] = useState(0);
+  const [pecAudit, setPecAudit] = useState<PecAuditEntry[]>([]);
+  const [groupHistory, setGroupHistory] = useState<GroupHistoryEvent[]>([]);
+  const [slaCopy, setSlaCopy] = useState(() => demoGet("tp-sla-digest-copy", { lastCopiedPktDate: "", snoozedPktDate: "" }));
 
   useEffect(() => {
     setSources(demoGet<Source[]>("tp-admin-sources", seedSources));
@@ -76,11 +81,13 @@ export default function AdminOps() {
     setCoupons(demoGet<Coupon[]>("tp-admin-coupons", []));
     setAgents(demoGet<AgentControl[]>("tp-admin-agents", seedAgents));
     setPlans(demoGet<PlanConfig[]>("tp-admin-plans", seedPlans));
-    setAwards(demoGet<Award[]>("tp-admin-awards", []).map((a) => ({ ...a, tenderRef: a.tenderRef || "" })));
+    setAwards(demoGet<Award[]>("tp-admin-awards", []).map((a) => ({ ...a, tenderRef: a.tenderRef || "", province: a.province || "" })));
     setTakedowns(demoGet<TakedownRequest[]>(TAKEDOWN_KEY, []));
     setDupGroups(demoGet<Record<string, string>>("tp-admin-dup-groups", {}));
     setPecLimits(loadPecLimitsLocal());
     setPecCodeRows(loadPecCodesLocal());
+    setPecAudit(loadPecAudit());
+    setGroupHistory(loadGroupHistory());
     if (!demo && user) {
       const sb = getSupabase(); if (!sb) return;
       sb.from("source_registry").select("id,name,kind,url,enabled,note").then(({ data }) => { if (data?.length) setSources(data as Source[]); });
@@ -98,9 +105,9 @@ export default function AdminOps() {
       sb.from("plan_config").select("plan,name,monthly,annual_monthly,active").then(({ data }) => {
         if (data?.length) setPlans(data.map((r: any) => ({ plan: r.plan, name: r.name, monthly: r.monthly, annualMonthly: r.annual_monthly, active: !!r.active })));
       });
-      sb.from("award_results").select("id,tender_ref,tender_title,department,status,winner,amount,awarded_on,source_url,note").order("created_at", { ascending: false })
+      sb.from("award_results").select("id,tender_ref,tender_title,department,province,status,winner,amount,awarded_on,source_url,note").order("created_at", { ascending: false })
         .then(({ data }) => { if (data?.length) setAwards(data.map((r: any) => ({
-          id: r.id, tenderRef: r.tender_ref || "", tenderTitle: r.tender_title, department: r.department || "", status: r.status,
+          id: r.id, tenderRef: r.tender_ref || "", tenderTitle: r.tender_title, department: r.department || "", province: r.province || "", status: r.status,
           winner: r.winner || "", amount: r.amount ? String(r.amount) : "",
           awardedOn: r.awarded_on || "", sourceUrl: r.source_url || "", note: r.note || "",
         }))); });
@@ -306,14 +313,14 @@ export default function AdminOps() {
     const row: Award = { id: `aw-${Date.now()}`, ...award };
     const next = [row, ...awards];
     setAwards(next); demoSet("tp-admin-awards", next);
-    setAward({ tenderRef: "", tenderTitle: "", department: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
+    setAward({ tenderRef: "", tenderTitle: "", department: "", province: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
     if (!demo && user) {
       const { error } = await getSupabase()!.from("award_results").insert({
         tender_ref: row.tenderRef || null,
         tender_title: row.tenderTitle, department: row.department || null, status: row.status,
         winner: row.winner || null, amount: row.amount ? Number(row.amount) : null,
         awarded_on: row.awardedOn || null, source_url: row.sourceUrl || null,
-        note: row.note || null, verified: Boolean(row.sourceUrl), entered_by: user.id,
+        note: row.note || null, province: row.province || null, verified: Boolean(row.sourceUrl), entered_by: user.id,
       });
       setMsg(error ? `Award saved in this browser; database insert failed: ${error.message}` : "Award / result recorded.");
     } else setMsg("Award / result recorded in this browser. It is shown as verified only with an official source link.");
@@ -331,6 +338,24 @@ export default function AdminOps() {
     } else setMsg(`Coupon ${code} saved in this browser. Checkout application activates with live payments.`);
   }
 
+  /* Audit/history recorders: browser store always; live also inserts
+     into pec_entry_audit / duplicate_group_history (admin RLS). */
+  async function recordPecAudit(entries: PecAuditEntry[]) {
+    if (!entries.length) return;
+    setPecAudit(appendPecAudit(entries));
+    if (!demo && user) await getSupabase()!.from("pec_entry_audit").insert(entries.map((e) => ({
+      kind: e.kind, entry_key: e.key, field: e.field, before_value: e.before,
+      after_value: e.after, verified_after: e.verifiedAfter, entered_by: user.id,
+    }))).then(() => {}, () => {});
+  }
+  async function recordGroup(e: Omit<GroupHistoryEvent, "id" | "at">) {
+    setGroupHistory(recordGroupHistory(e));
+    if (!demo && user) await getSupabase()!.from("duplicate_group_history").insert({
+      action: e.action, group_id: e.group || null, previous_group_id: e.previousGroup || null,
+      tender_ids: e.tenderIds, note: e.note || null, entered_by: user.id,
+    }).then(() => {}, () => {});
+  }
+
   /* Duplicate group assignment on LIVE tenders: grouping only — both
      records stay published and untouched until an admin merges through
      the normal publishing path. Group id = shared duplicate_group_id. */
@@ -338,6 +363,7 @@ export default function AdminOps() {
     const groupId = dupGroups[a.id] || dupGroups[b.id] || `DUP-${a.id}-${b.id}`;
     const next = { ...dupGroups, [a.id]: groupId, [b.id]: groupId };
     setDupGroups(next); demoSet("tp-admin-dup-groups", next);
+    recordGroup({ action: "assign", group: groupId, previousGroup: dupGroups[a.id] || dupGroups[b.id] || "", tenderIds: [a.id, b.id], note: "Pair assigned from suggested duplicates" });
     if (!demo && user) {
       const uuid = /^[0-9a-f-]{36}$/i;
       const ids = [a.id, b.id].filter((id) => uuid.test(id));
@@ -352,8 +378,10 @@ export default function AdminOps() {
     setMsg(`Duplicate group ${groupId} assigned in this browser. Both tenders stay published — nothing was merged or deleted.`);
   }
   async function clearDupGroup(t: Tender) {
+    const prevGroup = dupGroups[t.id] || "";
     const next = { ...dupGroups }; delete next[t.id];
     setDupGroups(next); demoSet("tp-admin-dup-groups", next);
+    recordGroup({ action: "remove", group: "", previousGroup: prevGroup, tenderIds: [t.id], note: "Removed from duplicate group" });
     if (!demo && user && /^[0-9a-f-]{36}$/i.test(t.id)) {
       await getSupabase()!.from("tenders").update({ duplicate_group_id: null }).eq("id", t.id);
     }
@@ -364,6 +392,7 @@ export default function AdminOps() {
      the admin cites — code never invents a limit. A row without a
      source link stays "check PEC" on the Tools page. */
   async function savePecLimits() {
+    recordPecAudit(diffPecLimits(loadPecLimitsLocal(), pecLimits));
     storePecLimitsLocal(pecLimits);
     if (!demo && user) {
       const { error } = await getSupabase()!.from("pec_category_limits").upsert(
@@ -401,6 +430,7 @@ export default function AdminOps() {
     const next = { ...dupGroups }; memberIds.forEach((id) => { next[id] = newGroup; });
     setDupGroups(next); demoSet("tp-admin-dup-groups", next);
     const merging = Object.values(dupGroups).includes(newGroup);
+    recordGroup({ action: merging ? "merge_groups" : "rename", group: newGroup, previousGroup: oldGroup, tenderIds: memberIds, note: merging ? "Groups merged (relabel only)" : "Group renamed" });
     if (!demo && user) {
       const uuidIds = memberIds.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
       if (uuidIds.length) {
@@ -418,6 +448,7 @@ export default function AdminOps() {
   async function savePecCodes() {
     const rows = pecCodeRows.filter((r) => r.code.trim())
       .map((r) => ({ ...r, code: r.code.trim().toUpperCase() }));
+    recordPecAudit(diffPecCodes(loadPecCodesLocal(), rows));
     setPecCodeRows(rows); storePecCodesLocal(rows);
     if (!demo && user) {
       const { error } = await getSupabase()!.from("pec_codes").upsert(
@@ -450,6 +481,7 @@ export default function AdminOps() {
     const groupId = bulkGroup.trim() || existing || `DUP-${ids.join("-")}`;
     const next = { ...dupGroups }; ids.forEach((id) => { next[id] = groupId; });
     setDupGroups(next); demoSet("tp-admin-dup-groups", next);
+    recordGroup({ action: "bulk_assign", group: groupId, previousGroup: existing || "", tenderIds: ids, note: "Bulk assign" });
     if (!demo && user) {
       const uuidIds = ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
       if (uuidIds.length) {
@@ -464,8 +496,10 @@ export default function AdminOps() {
   async function bulkClearDupGroup() {
     const ids = [...new Set(bulkSel)];
     if (!ids.length) { setMsg("Select tenders to remove from duplicate groups."); return; }
+    const prevGroups = [...new Set(ids.map((id) => dupGroups[id]).filter(Boolean))].join(", ");
     const next = { ...dupGroups }; ids.forEach((id) => delete next[id]);
     setDupGroups(next); demoSet("tp-admin-dup-groups", next);
+    recordGroup({ action: "bulk_remove", group: "", previousGroup: prevGroups, tenderIds: ids, note: "Bulk remove" });
     if (!demo && user) {
       const uuidIds = ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
       if (uuidIds.length) await getSupabase()!.from("tenders").update({ duplicate_group_id: null }).in("id", uuidIds);
@@ -756,7 +790,7 @@ export default function AdminOps() {
           {awards.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
             onClick={() => exportCsv("tenderpulse-award-results", awards.map((a) => ({
               TenderRef: a.tenderRef, Tender: a.tenderTitle, Department: a.department, Status: a.status, Winner: a.winner,
-              Amount: a.amount, AwardedOn: a.awardedOn, Source: a.sourceUrl, Note: a.note,
+              Amount: a.amount, AwardedOn: a.awardedOn, Province: a.province, Source: a.sourceUrl, Note: a.note,
             })))}>Export CSV</button>}
         </div>
         <p className="mt-1 text-sm text-muted">Record an award only from the official notice. Leave winner/amount blank until verified; a source link marks the row verified.</p>
@@ -764,6 +798,10 @@ export default function AdminOps() {
           <input aria-label="Award tender ID" placeholder="Tender ID / NIT (links the drawer, e.g. TP-001)" value={award.tenderRef} onChange={(e) => setAward({ ...award, tenderRef: e.target.value })} />
           <input aria-label="Award tender title" required placeholder="Tender title" value={award.tenderTitle} onChange={(e) => setAward({ ...award, tenderTitle: e.target.value })} />
           <input aria-label="Award department" placeholder="Department" value={award.department} onChange={(e) => setAward({ ...award, department: e.target.value })} />
+          <select aria-label="Award province" value={award.province} onChange={(e) => setAward({ ...award, province: e.target.value })}>
+            <option value="">Province — as in notice (optional)</option>
+            {["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad", "Gilgit-Baltistan", "Azad Kashmir"].map((x) => <option key={x}>{x}</option>)}
+          </select>
           <select aria-label="Award status" value={award.status} onChange={(e) => setAward({ ...award, status: e.target.value })}>
             {["Result awaited", "Under evaluation", "Awarded", "Cancelled", "Re-tendered"].map((x) => <option key={x}>{x}</option>)}
           </select>
@@ -893,6 +931,47 @@ export default function AdminOps() {
         <p className="mt-2 text-xs text-muted">Coupon application at checkout activates with live payment verification; codes are never auto-applied to placeholder pricing.</p>
       </section>
 
+      <section className="card p-5" aria-label="PEC verified-entry audit log">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold">PEC verified-entry audit log</h2>
+          {pecAudit.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
+            onClick={() => exportCsv("tenderpulse-pec-audit", pecAuditCsvRows(pecAudit))}>Export CSV</button>}
+        </div>
+        <p className="mt-1 text-sm text-muted">Every PEC limits/codes Save records each changed field (before → after) with the verified state after the change. Values are exactly what the admin entered from the cited official source — nothing is invented.</p>
+        {pecAudit.length ? (
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {pecAudit.slice(0, 20).map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line px-3 py-2">
+                <span className="mono text-xs text-muted">{e.at.slice(0, 16).replace("T", " ")}</span>
+                <b>{e.kind === "limit" ? "Limit" : "Code"} {e.key}</b>
+                <span className="text-muted">{e.field}: {e.before} → <b className="text-ink">{e.after}</b></span>
+                <span className={`badge ${e.verifiedAfter ? "bg-emerald-50 text-emerald2" : "bg-amber-50 text-amber-700"}`}>{e.verifiedAfter ? "Verified after" : "Unverified after"}</span>
+              </li>))}
+          </ul>
+        ) : <p className="mt-2 text-sm text-muted">No PEC entry changes recorded yet — the first Save that changes a field starts the log.</p>}
+        {pecAudit.length > 20 && <p className="mt-1 text-xs text-muted">Showing latest 20 of <span className="mono">{pecAudit.length}</span> entries — export CSV for all.</p>}
+      </section>
+
+      <section className="card p-5" aria-label="Duplicate-group history">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold">Duplicate-group history</h2>
+          {groupHistory.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
+            onClick={() => exportCsv("tenderpulse-duplicate-group-history", groupHistoryCsvRows(groupHistory))}>Export CSV</button>}
+        </div>
+        <p className="mt-1 text-sm text-muted">Audit trail of assign / bulk assign / remove / rename / merge-groups actions. Grouping only — every tender stays published.</p>
+        {groupHistory.length ? (
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {groupHistory.slice(0, 20).map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line px-3 py-2">
+                <span className="mono text-xs text-muted">{e.at.slice(0, 16).replace("T", " ")}</span>
+                <b>{e.action.replace(/_/g, " ")}</b>
+                <span className="text-muted">{e.previousGroup ? `${e.previousGroup} → ` : ""}{e.group || "(removed)"} · {e.tenderIds.length} tender(s): {e.tenderIds.join(", ")}</span>
+              </li>))}
+          </ul>
+        ) : <p className="mt-2 text-sm text-muted">No duplicate-group actions recorded yet.</p>}
+        {groupHistory.length > 20 && <p className="mt-1 text-xs text-muted">Showing latest 20 of <span className="mono">{groupHistory.length}</span> events — export CSV for all.</p>}
+      </section>
+
       <section className="card p-5">
         <h2 className="font-bold">Freshness &amp; accuracy</h2>
         <p className="mt-1 text-sm text-muted">Measured from the current tender set, moderation queue and agent logs. Targets (§13) are judged only on live data — preview numbers are labelled by their source.</p>
@@ -915,11 +994,18 @@ export default function AdminOps() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold">Takedown SLA breach digest</h3>
               <button type="button" className="btn-ghost !py-1 text-xs"
-                onClick={async () => { try { await navigator.clipboard.writeText(digest.text); setMsg("SLA digest copied."); } catch { setMsg("Copy failed in this browser — select the digest text manually."); } }}>
+                onClick={async () => { try { await navigator.clipboard.writeText(digest.text); const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }); const next = { ...slaCopy, lastCopiedPktDate: today }; setSlaCopy(next); demoSet("tp-sla-digest-copy", next); setMsg("SLA digest copied."); } catch { setMsg("Copy failed in this browser — select the digest text manually."); } }}>
                 Copy digest</button>
             </div>
             <pre className="mt-2 whitespace-pre-wrap text-xs text-muted">{digest.text}</pre>
             <p className="mt-1 text-xs text-muted">Targets, not guarantees. Breaches also create deduped in-app admin notifications; nothing is emailed until Resend connects.</p>
+            {(() => { const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+              const due = digest.breaches.length > 0 && slaCopy.lastCopiedPktDate !== today && slaCopy.snoozedPktDate !== today;
+              return due ? (<p className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-red-700" role="status">
+                SLA digest copy reminder: {digest.breaches.length} breach(es) today and the digest has not been copied yet.
+                <button type="button" className="btn-ghost !py-0.5 text-xs" onClick={() => { const next = { ...slaCopy, snoozedPktDate: today }; setSlaCopy(next); demoSet("tp-sla-digest-copy", next); }}>Snooze today</button>
+              </p>) : slaCopy.snoozedPktDate === today && digest.breaches.length > 0
+                ? <p className="mt-2 text-xs text-muted">SLA digest reminder snoozed for today — returns tomorrow if breaches remain.</p> : null; })()}
           </div>); })()}
       </section>
 

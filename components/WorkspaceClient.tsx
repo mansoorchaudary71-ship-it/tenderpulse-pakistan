@@ -10,6 +10,7 @@ import { track } from "@/lib/analytics";
 import { brand } from "@/config/brand";
 import { HoldToConfirm } from "@/components/Transitions";
 import { syncAllAlerts } from "@/lib/notifications";
+import { loadDigestReminder, storeDigestReminder, pktDate } from "@/lib/digest";
 
 const PEC = ["C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"];
 const CODES = ["CE01", "CE02", "CE09", "CE10", "EE04", "ME06"];
@@ -191,6 +192,7 @@ export function NotificationsClient() {
   const { demo, user } = useAuth();
   const [rows, setRows] = useState<Notif[] | null>(null);
   const [heldNote, setHeldNote] = useState("");
+  const [snoozedDigest, setSnoozedDigest] = useState(false);
   useEffect(() => {
     /* Tracked-organization + saved-search alerts land here first (deduped,
        quiet-hours/frequency gated — held batches are reported, not lost). */
@@ -222,7 +224,17 @@ export function NotificationsClient() {
       <article key={r.id} className={`card p-4 ${r.read ? "opacity-70" : "border-l-4 !border-l-emerald2"}`}>
         <h2 className="font-bold text-sm">{r.title} {!r.read && <span className="badge bg-emerald-50 text-emerald2">New</span>}</h2>
         <p className="text-sm text-muted mt-1">{r.body}</p>
-        {r.href && <a className="mt-1 inline-block py-1 text-xs font-bold text-[#087F65] underline" href={r.href}>View tenders →</a>}
+        <span className="flex flex-wrap items-center gap-3">
+          {r.href && <a className="mt-1 inline-block py-1 text-xs font-bold text-[#087F65] underline" href={r.href}>View tenders →</a>}
+          {r.kind === "digest_reminder" && (snoozedDigest
+            ? <span className="mt-1 text-xs text-muted" role="status">Snoozed for today — reminder returns tomorrow.</span>
+            : <button type="button" className="btn-ghost mt-1 !py-1 text-xs" onClick={() => {
+                storeDigestReminder({ ...loadDigestReminder(), snoozedPktDate: pktDate() });
+                setSnoozedDigest(true);
+                const next = (rows || []).map(x => x.id === r.id ? { ...x, read: true } : x); setRows(next);
+                if (demo) demoSet("tp-notifications", next);
+              }}>Snooze today</button>)}
+        </span>
       </article>)}</div></div>;
 }
 

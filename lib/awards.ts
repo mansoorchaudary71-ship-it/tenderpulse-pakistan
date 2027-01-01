@@ -9,19 +9,19 @@ import type { Tender } from "@/lib/data";
    admin browser store; live reads verified `award_results` (public RLS). */
 export type AwardResult = {
   id: string; tenderRef: string; tenderTitle: string; department: string;
-  status: string; winner: string; amount: string; awardedOn: string;
+  status: string; winner: string; amount: string; awardedOn: string; province: string;
   sourceUrl: string; note: string;
 };
 export const awardVerified = (a: AwardResult) => /^https?:\/\//i.test(a.sourceUrl || "");
 
 export async function loadAwards(demo: boolean): Promise<AwardResult[]> {
   const local = demoGet<AwardResult[]>("tp-admin-awards", [])
-    .map((a) => ({ ...a, tenderRef: a.tenderRef || "" }));
+    .map((a) => ({ ...a, tenderRef: a.tenderRef || "", province: (a as AwardResult).province || "" }));
   if (demo) return local;
   const sb = getSupabase();
   if (!sb) return local;
   const { data } = await sb.from("award_results")
-    .select("id,tender_ref,tender_title,department,status,winner,amount,awarded_on,source_url,note,verified")
+    .select("id,tender_ref,tender_title,department,status,winner,amount,awarded_on,source_url,note,verified,province")
     .eq("verified", true).not("source_url", "is", null)
     .order("created_at", { ascending: false }).limit(50);
   if (!data?.length) return local.filter(awardVerified);
@@ -29,7 +29,7 @@ export async function loadAwards(demo: boolean): Promise<AwardResult[]> {
     id: r.id, tenderRef: r.tender_ref || "", tenderTitle: r.tender_title,
     department: r.department || "", status: r.status, winner: r.winner || "",
     amount: r.amount ? String(r.amount) : "", awardedOn: r.awarded_on || "",
-    sourceUrl: r.source_url || "", note: r.note || "",
+    sourceUrl: r.source_url || "", note: r.note || "", province: r.province || "",
   }));
 }
 
@@ -141,4 +141,38 @@ export function winnerDepartmentDrilldown(awards: AwardResult[], winner: string)
     };
   }).sort((a, b) => b.wins - a.wins || b.totalAwardedPkr - a.totalAwardedPkr);
   return { departments, rows };
+}
+
+/** Winner → province drilldown: province comes from the award row as
+    recorded in Admin, else from the matched tender in the current set,
+    else honestly "Province not recorded" — never guessed. Verified
+    rows only, same rule as winnerAnalytics. */
+export type WinnerProvinceStats = {
+  province: string; wins: number; totalAwardedPkr: number;
+  averageAwardPkr: number | null; latestAwardedOn: string;
+  shareOfWinnerWins: number; departments: string[];
+};
+export function awardProvince(a: AwardResult, rows: Tender[]): string {
+  if (a.province?.trim()) return a.province.trim();
+  const hit = rows.find((t) => awardForTender([a], t));
+  return hit?.province || "Province not recorded";
+}
+export function winnerProvinceDrilldown(awards: AwardResult[], winner: string, rows: Tender[]): WinnerProvinceStats[] {
+  const mine = awards.filter((a) => awardVerified(a) && a.winner.trim() && norm(a.winner) === norm(winner));
+  const byProv = new Map<string, AwardResult[]>();
+  for (const a of mine) {
+    const p = awardProvince(a, rows);
+    byProv.set(p, [...(byProv.get(p) || []), a]);
+  }
+  return [...byProv.entries()].map(([province, rs]) => {
+    const amounts = rs.map((a) => Number(a.amount)).filter((n) => n > 0);
+    const total = amounts.reduce((x, y) => x + y, 0);
+    return {
+      province, wins: rs.length, totalAwardedPkr: total,
+      averageAwardPkr: amounts.length ? Math.round(total / amounts.length) : null,
+      latestAwardedOn: rs.map((a) => a.awardedOn).filter(Boolean).sort().slice(-1)[0] || "",
+      shareOfWinnerWins: mine.length ? Math.round(rs.length / mine.length * 100) : 0,
+      departments: [...new Set(rs.map((a) => a.department.trim()).filter(Boolean))].sort(),
+    };
+  }).sort((a, b) => b.wins - a.wins || b.totalAwardedPkr - a.totalAwardedPkr);
 }
