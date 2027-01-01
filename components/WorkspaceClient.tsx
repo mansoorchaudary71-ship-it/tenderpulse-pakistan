@@ -106,9 +106,9 @@ export function SettingsClient() {
       <div><label htmlFor="co2">Company</label><input id="co2" value={company} onChange={e => setCompany(e.target.value)} /></div>
       <div><label htmlFor="ph">Phone / WhatsApp</label><input id="ph" value={phone} onChange={e => setPhone(e.target.value)} inputMode="tel" /></div>
       <div><label htmlFor="pec2">PEC category</label><select id="pec2" value={pec} onChange={e => setPec(e.target.value)}>{PEC.map(p => <option key={p}>{p}</option>)}</select></div>
-      <fieldset className="space-y-2"><legend className="font-semibold text-sm">Notifications</legend>
-        <label className="!flex gap-2 items-center"><input type="checkbox" className="!w-auto" checked={emailDigest} onChange={e => setEmailDigest(e.target.checked)} /> Daily email digest (12:00 PM PKT)</label>
-        <label className="!flex gap-2 items-center"><input type="checkbox" className="!w-auto" checked={waAlerts} onChange={e => setWaAlerts(e.target.checked)} /> WhatsApp closing-soon alerts</label>
+      <fieldset className="tp-group-list tp-settings-list !p-1.5"><legend className="font-semibold text-sm px-2 pt-1">Notifications</legend>
+        <label className="tp-group-row !flex gap-2 items-center"><input type="checkbox" className="!w-auto" checked={emailDigest} onChange={e => setEmailDigest(e.target.checked)} /> Daily email digest (12:00 PM PKT)</label>
+        <label className="tp-group-row !flex gap-2 items-center"><input type="checkbox" className="!w-auto" checked={waAlerts} onChange={e => setWaAlerts(e.target.checked)} /> WhatsApp closing-soon alerts</label>
       </fieldset>
       {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg}</p>}
       <button className="btn">Save settings</button>

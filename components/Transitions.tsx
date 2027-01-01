@@ -114,13 +114,13 @@ export function GlideTabs<T extends string>({
     return () => { ro?.disconnect(); window.removeEventListener("resize", measure); };
   }, [value]);
   return (
-    <div ref={wrap} role="tablist" aria-label={label} className="relative grid w-full gap-1 rounded-[26px] bg-[#F1F5F9] p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div ref={wrap} role="tablist" aria-label={label} className="relative grid w-full gap-1 rounded-full bg-[#F4F6F9] p-1 sm:w-auto" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       <span
         aria-hidden
-        className="absolute rounded-[22px] shadow-[0_10px_22px_-12px_rgba(16,43,63,.7)]"
+        className="absolute rounded-full border border-[#E3E9EF] shadow-[0_2px_10px_-4px_rgba(22,40,58,.18)]"
         style={{
           left: pill.left, top: pill.top, width: pill.width, height: pill.height, opacity: pill.ready ? 1 : 0,
-          background: dark ? "#102B3F" : "#087F65",
+          background: dark ? "#FFFFFF" : "#FFFFFF",
           transition: "left .45s cubic-bezier(.16,1.3,.3,1), top .45s cubic-bezier(.16,1.3,.3,1), width .45s cubic-bezier(.16,1.3,.3,1), height .45s cubic-bezier(.16,1.3,.3,1), opacity .2s",
         }}
       />
@@ -132,7 +132,7 @@ export function GlideTabs<T extends string>({
           data-glide={o.value}
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`tp-toggle-squash relative z-10 flex min-h-11 min-w-0 items-center justify-center rounded-[22px] px-1.5 py-2 text-center text-[12.5px] font-bold leading-tight transition-colors min-[430px]:px-3 min-[430px]:text-sm sm:px-4 ${value === o.value ? "text-white" : "text-[#475569] hover:text-[#102B3F]"}`}
+          className={`tp-toggle-squash relative z-10 flex min-h-11 min-w-0 items-center justify-center rounded-full px-4 py-2 text-center text-[12.5px] font-bold leading-tight transition-colors min-[430px]:px-5 min-[430px]:text-[13px] sm:px-5 ${value === o.value ? "text-[#16283A]" : "text-[#7A8699] hover:text-[#16283A]"}`}
         >
           {o.label}
         </button>

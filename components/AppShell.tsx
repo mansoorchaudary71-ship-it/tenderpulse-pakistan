@@ -127,15 +127,15 @@ export default function AppShell({ title, children }: { title: string; children:
   const planLabel = subscription ? `${subscription.plan} · ${subscription.status}` : user ? "Free Trial" : "7-Day Free Trial";
 
   const sidebar = (compactable: boolean) => (
-    <div className="flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden" style={{ background: "linear-gradient(180deg,#122F47 0%,#102B3F 45%,#0B2236 100%)" }}>
+    <div className="tp-sidebar flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
       {/* Brand (mobile: right padding reserves space for the close button) */}
       <div className={`shrink-0 px-5 pb-4 pt-5 ${compactable ? "" : "pr-[68px]"}`}>
         <Link href="/" aria-label={`${brand.name} — homepage`} onClick={() => setDrawer(false)}
           className={`flex flex-col rounded-[10px] outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70 ${compactable ? "items-center text-center" : "items-start text-left"}`}>
           <span className="mb-1.5"><LogoMark size={46} /></span>
           <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
-            <span className={`font-head block font-bold leading-tight !text-white ${compactable ? "text-[19px] leading-[1.08]" : "text-[15px]"}`}>{brand.name}</span>
-            <span className="mt-1 block text-[10.5px] leading-tight text-slate-400">{t("sideTagline")}</span>
+            <span className={`font-head block font-bold leading-tight text-[#16283A] ${compactable ? "text-[19px] leading-[1.08]" : "text-[15px]"}`}>{brand.name}</span>
+            <span className="mt-1 block text-[10.5px] leading-tight text-slate-500">{t("sideTagline")}</span>
           </span>
         </Link>
       </div>
@@ -143,8 +143,8 @@ export default function AppShell({ title, children }: { title: string; children:
       {/* New Bid */}
       <div className="shrink-0 px-3 pb-1.5">
         <Magnetic className="block"><Link href="/dashboard/bid-room" aria-label={t("newBid")}
-          className="flex items-center justify-center gap-2 rounded-[7px] px-3 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[.99]"
-          style={{ background: EMERALD }}>
+          className="flex items-center justify-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(8,127,101,.55)] transition hover:brightness-110 active:scale-[.99]"
+          style={{ background: "linear-gradient(135deg,#0A8A6C,#087F65)" }}>
           <Icon name="plus" size={17} />
           <span className={compactable ? "hidden lg:inline" : ""}>{t("newBid").replace(/^＋\s*/, "")}</span>
         </Link></Magnetic>
@@ -154,16 +154,16 @@ export default function AppShell({ title, children }: { title: string; children:
       <nav aria-label="Workspace" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8 [-webkit-overflow-scrolling:touch]">
         {groups.map((g) => (
           <div key={g.heading} className={`${compactable ? "mt-2.5" : "mt-3"} first:mt-1`}>
-            <p className={`px-3 pb-1 text-[9.5px] opacity-70 font-bold uppercase tracking-[.14em] text-slate-500 ${compactable ? "hidden lg:block" : ""}`}>{g.heading}</p>
-            <ul className="space-y-0.5">
+            <p className={`px-3 pb-1 text-[9.5px] opacity-70 font-bold uppercase tracking-[.14em] text-slate-400 ${compactable ? "hidden lg:block" : ""}`}>{g.heading}</p>
+            <ul className="tp-group-list">
               {g.items.map((item) => {
                 const active = isActive(item.href);
                 return (
                   <li key={item.href}>
                     <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)}
-                      className={`flex items-center gap-3 rounded-[8px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "text-white shadow-sm" : "text-[#CBD5E1] hover:bg-[#1B3A52] hover:text-white"}`}
-                      style={active ? { background: "linear-gradient(90deg,#087F65,#0A9B78)", boxShadow: "0 10px 20px -10px rgba(8,127,101,.85)" } : undefined}>
-                      <span className={active ? "text-white" : "text-[#94A3B8]"}><Icon name={item.icon} /></span>
+                      className={`flex items-center gap-3 rounded-[10px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "font-semibold text-[#4C2E83]" : "text-[#52667A] hover:text-[#16283A]"}`}
+                      style={active ? { background: "#ECE6FB", boxShadow: "inset 0 0 0 1px rgba(139,92,246,.16), inset 0 1px 0 rgba(255,255,255,.85)" } : undefined}>
+                      <span className={active ? "text-[#7C5CD6]" : "text-[#8496A9]"}><Icon name={item.icon} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
                       {item.href === "/dashboard/notifications" && unread > 0 && (
                         <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>
@@ -171,6 +171,7 @@ export default function AppShell({ title, children }: { title: string; children:
                       {item.href === "/dashboard/bid-room" && bidBadge > 0 && (
                         <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#0FA47E] px-1 text-[10px] font-bold text-white">{bidBadge}</span>
                       )}
+                      <span aria-hidden className={`tp-chev ${compactable ? "hidden lg:block" : ""} ${((item.href === "/dashboard/notifications" && unread > 0) || (item.href === "/dashboard/bid-room" && bidBadge > 0)) ? "" : "ml-auto"}`}>›</span>
                     </Link>
                   </li>
                 );
@@ -182,7 +183,7 @@ export default function AppShell({ title, children }: { title: string; children:
 
       {/* Footer: upgrade card + account/region */}
       <div className={`relative shrink-0 px-3.5 pb-3.5 ${compactable ? "hidden lg:block" : "px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))]"}`}>
-        <div className={`tp-upgrade relative overflow-hidden rounded-[22px] text-left shadow-[0_18px_34px_-18px_rgba(0,0,0,.55)] ${compactable ? "p-4" : "p-3"}`}>
+        <div className={`tp-upgrade tp-glass-card relative overflow-hidden rounded-[16px] text-left ${compactable ? "p-4" : "p-3"}`}>
           <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] w-full" viewBox="0 0 200 90" preserveAspectRatio="none">
             {[0,1,2,3,4].map((r) => <path key={r} d={`M-10 ${34 + r * 13} C 40 ${12 + r * 13}, 80 ${56 + r * 13}, 125 ${30 + r * 13} S 190 ${18 + r * 13}, 215 ${38 + r * 13}`} fill="none" stroke="#94A3B8" strokeWidth="2.6" strokeDasharray="0.1 7" strokeLinecap="round" opacity={0.95 - r * 0.12} />)}
           </svg>
@@ -200,11 +201,11 @@ export default function AppShell({ title, children }: { title: string; children:
             {displayName.charAt(0).toUpperCase()}
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[12.5px] font-medium text-white">{user ? user.email : "Guest"}</span>
-            <span className="block text-[11px] text-slate-400">Pakistan · PEC Tenders</span>
+            <span className="block truncate text-[12.5px] font-medium text-[#16283A]">{user ? user.email : "Guest"}</span>
+            <span className="block text-[11px] text-slate-500">Pakistan · PEC Tenders</span>
           </span>
         </div>
-        <div className="mt-3 flex items-center gap-2.5 border-t border-white/10 px-1 pt-3 text-[13px] font-medium text-white">
+        <div className="mt-3 flex items-center gap-2.5 border-t border-slate-900/[.07] px-1 pt-3 text-[13px] font-medium text-[#16283A]">
           <svg width="22" height="15" viewBox="0 0 22 15" aria-hidden="true" className="shrink-0 rounded-[2px]"><rect width="22" height="15" fill="#01411C"/><rect width="5.5" height="15" fill="#fff"/><circle cx="14" cy="7.5" r="3.4" fill="#fff"/><circle cx="15.2" cy="6.8" r="2.9" fill="#01411C"/><path d="m17.6 4.6.5 1.1 1.2.1-.9.8.3 1.2-1.1-.7-1 .7.3-1.2-.9-.8 1.2-.1z" fill="#fff"/></svg>
           Pakistan
           <span className="ml-auto text-slate-400"><Icon name="chevron" size={15} /></span>
@@ -217,16 +218,16 @@ export default function AppShell({ title, children }: { title: string; children:
   return (
     <div className="flex min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A]">
       {/* Desktop full sidebar / tablet compact rail */}
-      <aside className="sticky top-0 hidden h-screen w-[212px] shrink-0 lg:block">{sidebar(true)}</aside>
+      <aside className="sticky top-0 hidden h-screen w-[224px] shrink-0 p-3 pr-0 lg:block">{sidebar(true)}</aside>
 
       {/* Mobile drawer + backdrop */}
       <div className={`fixed inset-0 z-50 lg:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
         <button type="button" aria-label="Close navigation" tabIndex={drawer ? 0 : -1} onClick={() => setDrawer(false)}
           className={`absolute inset-0 bg-[#102B3F]/60 backdrop-blur-[2px] transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
-        <aside className={`absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-[250px] max-w-[85vw] flex-col overflow-hidden shadow-2xl transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
+        <aside className={`absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-[250px] max-w-[85vw] flex-col overflow-hidden rounded-r-[22px] shadow-[24px_0_48px_-24px_rgba(22,40,58,.35)] transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
           role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)}
-            className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-[10px] text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-[10px] text-slate-500 transition hover:bg-white/70 hover:text-[#16283A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
             <Icon name="close" size={20} />
           </button>
           {sidebar(false)}
@@ -235,7 +236,7 @@ export default function AppShell({ title, children }: { title: string; children:
 
       <div className="min-w-0 flex-1">
         {/* Top header */}
-        <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 shadow-[0_1px_12px_rgba(16,43,63,.05)] backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 shadow-[0_1px_0_rgba(22,40,58,.04)] backdrop-blur-xl backdrop-saturate-150">
           <div className="flex min-h-[62px] items-center gap-2.5 px-3.5 py-2 sm:gap-3 sm:px-5 lg:h-[64px] lg:py-0">
             <button type="button" aria-label="Open navigation menu" aria-expanded={drawer} onClick={() => setDrawer(true)}
               className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#0F172A] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50 lg:hidden">
