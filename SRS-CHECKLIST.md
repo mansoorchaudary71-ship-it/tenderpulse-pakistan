@@ -157,7 +157,30 @@ WhatsApp Business API · automated payment gateway (Phase 2).
 - Schema: owner re-runs `supabase/schema.sql` once for tranche-6
   columns/tables.
 
+## Tranche 7 built (2027-01-01, same day)
+- Award history analytics by department (`awardAnalytics` in
+  `lib/awards.ts`, panel in `AwardSurface`): recorded/verified/awarded
+  counts, verified awarded total + average, repeat winners, status
+  split. Money/winners count source-verified notices only.
+- Saved-search alert digest preview (`lib/digest.ts`, Alerts page):
+  exact daily-digest content — closing ≤7d, top matches, tracked-org
+  and saved-search alerts, corrigendums, quiet-hours/frequency state.
+  Preview only; delivery still waits for Resend/WhatsApp, none sent.
+- Duplicate group assignment on live tenders (Admin): assign shared
+  `duplicate_group_id` to a live pair / remove from group; grouping
+  never unpublishes or merges. Browser store + tenders table sync.
+- Takedown SLA + requester status lookup: targets shown (acknowledge
+  2 business days, decision 7 — targets, not guarantees); lookup by
+  reference + email (both must match) on `/takedown`, browser queue /
+  own-row RLS / rate-limited `/api/takedown` GET returning status only.
+- PEC verified limits entry UI (Admin → PEC limits, `lib/pec-limits.ts`):
+  admin enters limit/no-limit + official source URL + effective date
+  per category; Tools shows a figure only for source-verified rows
+  (with within/above-limit check), otherwise "check PEC".
+  `pec_category_limits` table (public read, admin write, no seeded
+  values). Owner re-runs `supabase/schema.sql` once for tranche 7.
+
 ## Next possible without those
-Award history analytics by department · saved-search alert digest
-preview · duplicate group assignment on live tenders · takedown SLA /
-requester status lookup by reference · PEC verified limits entry UI.
+Award analytics CSV export · digest preview copy/share text ·
+duplicate-group filter in All Tenders · takedown admin SLA ageing
+report · PEC codes verified entry UI (same source-cited pattern).

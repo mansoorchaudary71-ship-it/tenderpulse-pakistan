@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { awardTracking, fmtPKR, type Tender } from "@/lib/data";
-import { awardVerified, awardsForDepartment, type AwardResult } from "@/lib/awards";
+import { awardVerified, awardAnalytics, awardsForDepartment, type AwardResult } from "@/lib/awards";
 import { StatusBadge } from "@/components/Intelligence";
 
 /* Award results on the dashboard + tender drawer (SRS §7). Winner and
@@ -47,6 +47,7 @@ export function AwardResultsPanel({ awards }: { awards: AwardResult[] }) {
         Evaluation, award and result notices recorded from official sources. A winner is shown
         only with its official notice link — never claimed without one.
       </p>
+      {awards.length > 0 && <AwardAnalytics awards={awards} />}
       {awards.length > 0 ? <AwardResultRows awards={awards} /> : (
         <div className="overflow-x-auto mt-3"><table>
           <thead><tr><th>Tender</th><th>Department</th><th>Status</th><th>Note</th></tr></thead>
@@ -55,6 +56,34 @@ export function AwardResultsPanel({ awards }: { awards: AwardResult[] }) {
         </table></div>
       )}
     </section>
+  );
+}
+
+/** Department award history: verified money only, honest empty states. */
+export function AwardAnalytics({ awards }: { awards: AwardResult[] }) {
+  const stats = awardAnalytics(awards);
+  return (
+    <div className="mt-4 rounded-card border border-line bg-slate-50 p-4" aria-label="Award history by department">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-bold">Award history by department</h3>
+        <span className="text-xs text-muted">
+          {stats.byStatus.map((s) => `${s.status}: ${s.count}`).join(" · ")}
+          {stats.totalAwardedPkr > 0 && <> · verified awarded total <span className="mono font-bold">{fmtPKR(stats.totalAwardedPkr)}</span></>}
+        </span>
+      </div>
+      <div className="overflow-x-auto mt-2"><table>
+        <thead><tr><th>Department</th><th>Recorded</th><th>Verified</th><th>Awarded</th><th>Verified total</th><th>Average award</th><th>Repeat winners (verified)</th></tr></thead>
+        <tbody>{stats.departments.map((d) => (
+          <tr key={d.department}>
+            <td><b>{d.department}</b></td>
+            <td className="mono">{d.recorded}</td><td className="mono">{d.verified}</td><td className="mono">{d.awarded}</td>
+            <td className="mono">{d.totalAwardedPkr > 0 ? fmtPKR(d.totalAwardedPkr) : "Not verified yet"}</td>
+            <td className="mono">{d.averageAwardPkr != null ? fmtPKR(d.averageAwardPkr) : "—"}</td>
+            <td>{d.repeatWinners.length ? d.repeatWinners.map((w) => `${w.winner} (${w.wins})`).join(", ") : "None recorded"}</td>
+          </tr>))}
+        </tbody></table></div>
+      <p className="mt-2 text-xs text-muted">Money and repeat winners count source-verified award notices only — unverified rows never enter these figures.</p>
+    </div>
   );
 }
 

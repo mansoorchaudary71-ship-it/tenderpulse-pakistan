@@ -491,3 +491,22 @@ create policy "own takedown requests" on takedown_requests for select
 create index if not exists takedown_status_idx
   on takedown_requests(status, created_at desc);
 create index if not exists takedown_tender_idx on takedown_requests(tender_ref);
+
+-- Tranche 7: PEC category limits (admin-entered from official PEC list
+-- with source; no limit values are seeded/invented) + takedown lookup
+-- uses existing reference/requester_email columns via the API route.
+create table if not exists pec_category_limits(
+  category text primary key check(category in ('C-A','C-B','C-1','C-2','C-3','C-4','C-5','C-6')),
+  limit_pkr numeric check(limit_pkr is null or limit_pkr > 0),
+  no_limit boolean default false,
+  source_url text, effective_from date, note text,
+  updated_by uuid references profiles(id),
+  created_at timestamptz default now(), updated_at timestamptz default now());
+alter table pec_category_limits enable row level security;
+drop policy if exists "admin pec limits" on pec_category_limits;
+create policy "admin pec limits" on pec_category_limits for all
+  using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "read pec limits" on pec_category_limits;
+create policy "read pec limits" on pec_category_limits for select using(true);
+create index if not exists takedown_lookup_idx
+  on takedown_requests(reference, lower(requester_email));

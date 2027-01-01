@@ -7,6 +7,7 @@ import { exportCsv } from "@/lib/exports";
 import { tenders, type Tender } from "@/lib/data";
 import { duplicateScore, liveDuplicatePairs, tenderCandidate } from "@/lib/duplicates";
 import { TAKEDOWN_KEY, type TakedownRequest, type TakedownStatus } from "@/lib/takedown";
+import { loadPecLimitsLocal, storePecLimitsLocal, pecLimitVerified, type PecLimit } from "@/lib/pec-limits";
 
 /* Admin operations (SRS §9): source registry, moderation queue with manual
    tender entry, coupons. Browser store in demo; Supabase tables
@@ -58,6 +59,8 @@ export default function AdminOps() {
   const [awards, setAwards] = useState<Award[]>([]);
   const [award, setAward] = useState({ tenderRef: "", tenderTitle: "", department: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
   const [takedowns, setTakedowns] = useState<TakedownRequest[]>([]);
+  const [dupGroups, setDupGroups] = useState<Record<string, string>>({});
+  const [pecLimits, setPecLimits] = useState<PecLimit[]>([]);
 
   useEffect(() => {
     setSources(demoGet<Source[]>("tp-admin-sources", seedSources));
@@ -67,6 +70,8 @@ export default function AdminOps() {
     setPlans(demoGet<PlanConfig[]>("tp-admin-plans", seedPlans));
     setAwards(demoGet<Award[]>("tp-admin-awards", []).map((a) => ({ ...a, tenderRef: a.tenderRef || "" })));
     setTakedowns(demoGet<TakedownRequest[]>(TAKEDOWN_KEY, []));
+    setDupGroups(demoGet<Record<string, string>>("tp-admin-dup-groups", {}));
+    setPecLimits(loadPecLimitsLocal());
     if (!demo && user) {
       const sb = getSupabase(); if (!sb) return;
       sb.from("source_registry").select("id,name,kind,url,enabled,note").then(({ data }) => { if (data?.length) setSources(data as Source[]); });
@@ -99,6 +104,13 @@ export default function AdminOps() {
           reason: r.reason, details: r.details, evidenceUrl: r.evidence_url || "",
           status: r.status, adminNote: r.admin_note || "", createdAt: r.created_at,
         }))); });
+      sb.from("pec_category_limits").select("category,limit_pkr,no_limit,source_url,effective_from,note").then(({ data }) => {
+        if (data?.length) setPecLimits(loadPecLimitsLocal().map((e) => {
+          const r: any = data.find((x: any) => x.category === e.category);
+          return r ? { category: e.category, limitPkr: r.limit_pkr != null ? Number(r.limit_pkr) : null,
+            noLimit: !!r.no_limit, sourceUrl: r.source_url || "", effectiveFrom: r.effective_from || "", note: r.note || "" } : e;
+        }));
+      });
       sb.from("agent_logs").select("agent,status,message,created_at").order("created_at", { ascending: false }).limit(8)
         .then(({ data }) => { if (data?.length) setAgentLogs(data as AgentLog[]); });
     }
@@ -300,6 +312,52 @@ export default function AdminOps() {
     } else setMsg(`Coupon ${code} saved in this browser. Checkout application activates with live payments.`);
   }
 
+  /* Duplicate group assignment on LIVE tenders: grouping only — both
+     records stay published and untouched until an admin merges through
+     the normal publishing path. Group id = shared duplicate_group_id. */
+  async function assignDupGroup(a: Tender, b: Tender) {
+    const groupId = dupGroups[a.id] || dupGroups[b.id] || `DUP-${a.id}-${b.id}`;
+    const next = { ...dupGroups, [a.id]: groupId, [b.id]: groupId };
+    setDupGroups(next); demoSet("tp-admin-dup-groups", next);
+    if (!demo && user) {
+      const uuid = /^[0-9a-f-]{36}$/i;
+      const ids = [a.id, b.id].filter((id) => uuid.test(id));
+      if (ids.length) {
+        const { error } = await getSupabase()!.from("tenders")
+          .update({ duplicate_group_id: groupId }).in("id", ids);
+        setMsg(error ? `Group ${groupId} saved in this browser; database sync failed: ${error.message}`
+          : `Duplicate group ${groupId} assigned. Both tenders stay published — merge is a separate admin decision.`);
+        return;
+      }
+    }
+    setMsg(`Duplicate group ${groupId} assigned in this browser. Both tenders stay published — nothing was merged or deleted.`);
+  }
+  async function clearDupGroup(t: Tender) {
+    const next = { ...dupGroups }; delete next[t.id];
+    setDupGroups(next); demoSet("tp-admin-dup-groups", next);
+    if (!demo && user && /^[0-9a-f-]{36}$/i.test(t.id)) {
+      await getSupabase()!.from("tenders").update({ duplicate_group_id: null }).eq("id", t.id);
+    }
+    setMsg(`${t.id} removed from its duplicate group.`);
+  }
+
+  /* PEC verified limits entry: figures come from the official PEC list
+     the admin cites — code never invents a limit. A row without a
+     source link stays "check PEC" on the Tools page. */
+  async function savePecLimits() {
+    storePecLimitsLocal(pecLimits);
+    if (!demo && user) {
+      const { error } = await getSupabase()!.from("pec_category_limits").upsert(
+        pecLimits.map((r) => ({ category: r.category, limit_pkr: r.noLimit ? null : r.limitPkr,
+          no_limit: r.noLimit, source_url: r.sourceUrl || null,
+          effective_from: r.effectiveFrom || null, note: r.note || null,
+          updated_by: user.id, updated_at: new Date().toISOString() })),
+        { onConflict: "category" });
+      setMsg(error ? `PEC limits saved in this browser; database sync failed: ${error.message}`
+        : "PEC limits saved. Only rows with an official source link show a figure on Tools.");
+    } else setMsg("PEC limits saved in this browser. Only rows with an official source link show a figure on Tools — the rest stay check PEC.");
+  }
+
   return (
     <div className="space-y-4">
       {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg}</p>}
@@ -416,10 +474,57 @@ export default function AdminOps() {
                 <span className="min-w-0 flex-1"><b>{a.title}</b> <span className="mono text-xs text-muted">{a.id}</span>
                   <span className="text-muted"> vs </span><b>{b.title}</b> <span className="mono text-xs text-muted">{b.id}</span>
                   <span className="block text-xs text-muted">Verify both against the official notices before merging live records — never auto-merged.</span></span>
+                {dupGroups[a.id] && dupGroups[a.id] === dupGroups[b.id]
+                  ? <span className="badge bg-indigo-50 text-indigo2 mono">{dupGroups[a.id]}</span>
+                  : <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => assignDupGroup(a, b)}>Assign duplicate group</button>}
               </li>
             ))}
           </ul>
         ) : <p className="mt-2 text-sm text-muted">No duplicate pairs inside the current live tender set (<span className="mono">{tenders.length}</span> tenders checked).</p>}
+        {Object.keys(dupGroups).length > 0 && (
+          <div className="mt-3">
+            <h4 className="text-sm font-bold">Assigned duplicate groups</h4>
+            <ul className="mt-2 space-y-1 text-sm">
+              {Object.entries(dupGroups).map(([id, group]) => {
+                const t = tenders.find((x) => x.id === id);
+                return (<li key={id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3">
+                  <span className="badge bg-indigo-50 text-indigo2 mono">{group}</span>
+                  <span className="min-w-0 flex-1"><b>{t?.title || id}</b> <span className="mono text-xs text-muted">{id}</span></span>
+                  <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => t && clearDupGroup(t)}>Remove from group</button>
+                </li>);
+              })}
+            </ul>
+            <p className="mt-2 text-xs text-muted">Grouping never unpublishes or merges a tender — it only marks records for the merge decision.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="card p-5">
+        <h2 className="font-bold">PEC category limits (verified entry)</h2>
+        <p className="mt-1 text-sm text-muted">Enter each financial limit from the official PEC list with its source link and effective date. Rows without a source link stay “check PEC” on the Tools page — no limit is ever invented.</p>
+        <div className="mt-3 space-y-2">
+          {pecLimits.map((r, i) => (
+            <div key={r.category} className="grid gap-2 rounded-xl border border-line p-3 sm:grid-cols-[64px_1fr_auto_1fr_150px]">
+              <span className="mono font-bold self-center">{r.category}</span>
+              <input aria-label={`${r.category} limit PKR`} type="number" min={0} disabled={r.noLimit}
+                placeholder="Limit PKR (official list)" value={r.limitPkr ?? ""}
+                onChange={(e) => setPecLimits(pecLimits.map((x, j) => j === i ? { ...x, limitPkr: e.target.value ? Number(e.target.value) : null } : x))} />
+              <label className="flex items-center gap-1 text-xs font-semibold">
+                <input type="checkbox" className="!w-auto" checked={r.noLimit}
+                  onChange={(e) => setPecLimits(pecLimits.map((x, j) => j === i ? { ...x, noLimit: e.target.checked } : x))} /> No limit
+              </label>
+              <input aria-label={`${r.category} official source URL`} type="url" placeholder="Official PEC source URL"
+                value={r.sourceUrl}
+                onChange={(e) => setPecLimits(pecLimits.map((x, j) => j === i ? { ...x, sourceUrl: e.target.value } : x))} />
+              <input aria-label={`${r.category} effective from`} type="date" value={r.effectiveFrom}
+                onChange={(e) => setPecLimits(pecLimits.map((x, j) => j === i ? { ...x, effectiveFrom: e.target.value } : x))} />
+              <span className={`badge sm:col-span-5 ${pecLimitVerified(r) ? "bg-emerald-50 text-emerald2" : "bg-amber-50 text-amber-700"}`}>
+                {pecLimitVerified(r) ? "Verified — figure shows on Tools with source" : "Not verified — Tools shows check PEC"}
+              </span>
+            </div>
+          ))}
+        </div>
+        <button type="button" className="btn mt-3" onClick={savePecLimits}>Save PEC limits</button>
       </section>
 
       <section className="card p-5">

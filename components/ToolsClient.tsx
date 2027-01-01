@@ -1,7 +1,9 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/lib/i18n";
-import { pecCodes, pecLimits, fmtPKR } from "@/lib/data";
+import { pecCodes, fmtPKR } from "@/lib/data";
+import { useAuth } from "@/components/AuthProvider";
+import { loadPecLimits, pecLimitVerified, type PecLimit } from "@/lib/pec-limits";
 import { exportCsv, exportExcel, exportPrintPdf, type ExportRow } from "@/lib/exports";
 
 const RANK: Record<string, number> = { "C-A": 8, "C-B": 7, "C-1": 6, "C-2": 5, "C-3": 4, "C-4": 3, "C-5": 2, "C-6": 1 };
@@ -11,6 +13,9 @@ const MIXES: Record<string, [number, number, number]> = {
 
 export default function ToolsClient() {
   const { t } = useLanguage();
+  const { demo } = useAuth();
+  const [enteredLimits, setEnteredLimits] = useState<PecLimit[]>([]);
+  useEffect(() => { loadPecLimits(demo).then(setEnteredLimits); }, [demo]);
   const [cost, setCost] = useState(50000000);
   const [myCat, setMyCat] = useState("C-5");
   const [tenderCat, setTenderCat] = useState("C-5");
@@ -34,6 +39,8 @@ export default function ToolsClient() {
   const asphaltVol = roadL * roadW * asphaltT;
   const asphaltTons = asphaltVol * 2.4;
   const eligible = RANK[myCat] >= RANK[tenderCat];
+  const myLimit = enteredLimits.find((x) => x.category === myCat);
+  const myLimitVerified = myLimit ? pecLimitVerified(myLimit) : false;
   const boqRows = (): ExportRow[] => [
     { Section: "CDR", Item: "Estimated cost", Quantity: cost, Unit: "PKR", Note: `${myCat} vs tender ${tenderCat}` },
     ...[2, 3, 5].map((p) => ({ Section: "CDR", Item: `${p}% CDR / earnest money`, Quantity: Math.round(cost * p / 100), Unit: "PKR", Note: "Verify % from official notice" })),
@@ -75,7 +82,16 @@ export default function ToolsClient() {
             ? `${myCat} category rank covers a ${tenderCat} tender — but always verify the financial limit against current PEC rules.`
             : `${tenderCat} tender is above your ${myCat} category — consider a JV/upgrade or check the PEC rules.`}
         </p>
-        <p className="text-xs text-muted mt-2">{t("toolsVerify")} PEC financial limits are not invented here; confirm them from the official PEC list.</p>
+        {myLimitVerified && myLimit && (
+          <p className="text-sm font-semibold mt-2">
+            {myLimit.noLimit
+              ? `${myCat} has no financial limit per the cited PEC source.`
+              : `${myCat} verified limit ${fmtPKR(myLimit.limitPkr || 0)} — this cost is ${cost <= (myLimit.limitPkr || 0) ? "within" : "above"} your limit.`}
+            {" "}<a className="text-[#087F65] underline" href={myLimit.sourceUrl} target="_blank" rel="noopener noreferrer">Official PEC source ↗</a>
+            {myLimit.effectiveFrom && <span className="mono text-xs text-muted"> effective {myLimit.effectiveFrom}</span>}
+          </p>
+        )}
+        <p className="text-xs text-muted mt-2">{t("toolsVerify")} PEC financial limits are not invented here; a figure appears only after an admin enters it from the official PEC list with its source.</p>
       </section>
 
       <section id="boq" className="card p-5 scroll-mt-24">
@@ -129,7 +145,14 @@ export default function ToolsClient() {
         <input className="mt-3" placeholder={t("toolsSearch")} value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="grid md:grid-cols-2 gap-4 mt-4">
           <div className="overflow-x-auto"><table><thead><tr><th>{t("category")}</th><th>{t("financialLimit")}</th></tr></thead>
-            <tbody>{pecLimits.map((p) => <tr key={p.cat}><td className="mono font-bold">{p.cat}</td><td>{p.limit} — check PEC</td></tr>)}</tbody></table></div>
+            <tbody>{enteredLimits.map((p) => (
+              <tr key={p.category}><td className="mono font-bold">{p.category}</td>
+                <td>{pecLimitVerified(p)
+                  ? <>{p.noLimit ? "No limit" : <span className="mono">{fmtPKR(p.limitPkr || 0)}</span>}
+                      {" "}<a className="font-semibold text-[#087F65] underline" href={p.sourceUrl} target="_blank" rel="noopener noreferrer">PEC source ↗</a>
+                      {p.effectiveFrom && <span className="mono block text-xs text-muted">effective {p.effectiveFrom}</span>}</>
+                  : "Verify current PEC financial limit — check PEC"}</td></tr>
+            ))}</tbody></table></div>
           <div className="overflow-x-auto"><table><thead><tr><th>{t("code")}</th><th>{t("work")}</th></tr></thead>
             <tbody>{codes.map((c) => <tr key={c.code}><td className="mono font-bold text-indigo2">{c.code}</td><td>{c.name}</td></tr>)}</tbody></table></div>
         </div>

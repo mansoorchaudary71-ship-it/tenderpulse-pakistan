@@ -4,15 +4,19 @@ import { useAuth } from "@/components/AuthProvider";
 import { getSupabase } from "@/lib/supabase/client";
 import { apiPath, PROFILE_KEY } from "@/lib/match";
 import { loadAlertPrefs, storeAlertPrefs, inQuietHours, type AlertPrefs } from "@/lib/alert-prefs";
+import { buildDigestPreview, digestTenderLine, type DigestPreview } from "@/lib/digest";
+import { fmtPKR } from "@/lib/data";
 
 export default function AlertsClient() {
   const { demo, user, accessToken } = useAuth();
   const [msg, setMsg] = useState("");
   const [saved, setSaved] = useState<any>(null);
   const [prefs, setPrefs] = useState<AlertPrefs | null>(null);
+  const [digest, setDigest] = useState<DigestPreview | null>(null);
   useEffect(() => {
     try { setSaved(JSON.parse(localStorage.getItem(PROFILE_KEY) || "null")); } catch { /* noop */ }
     setPrefs(loadAlertPrefs());
+    setDigest(buildDigestPreview());
   }, []);
 
   async function submit(e: any) {
@@ -40,7 +44,7 @@ export default function AlertsClient() {
       quietEnabled: body.quietEnabled, quietStart: body.quietStart, quietEnd: body.quietEnd,
       frequency: body.frequency, digestTime: body.digestTime, timezone: "Asia/Karachi",
     };
-    storeAlertPrefs(nextPrefs); setPrefs(nextPrefs);
+    storeAlertPrefs(nextPrefs); setPrefs(nextPrefs); setDigest(buildDigestPreview());
     if (!demo && user) {
       const sb = getSupabase();
       const { error } = await sb!.from("alert_preferences").upsert({
@@ -65,7 +69,8 @@ export default function AlertsClient() {
   }
 
   return (
-    <form onSubmit={submit} className="card p-5 max-w-2xl space-y-3">
+    <div className="max-w-2xl space-y-4">
+    <form onSubmit={submit} className="card p-5 space-y-3">
       <h2 className="font-bold text-lg">AI Agent &amp; Alert Preferences</h2>
       <div><label>WhatsApp number</label><input name="whatsapp" placeholder="+923001234567" required defaultValue={saved?.whatsapp || ""} /></div>
       <div className="grid grid-cols-2 gap-3">
@@ -107,5 +112,36 @@ export default function AlertsClient() {
       {msg && <p className="text-emerald2 font-semibold text-sm">{msg}</p>}
       <button className="btn">Save preferences</button>
     </form>
+    {digest && (
+      <section className="card p-5" aria-label="Daily digest preview">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold text-lg">Daily digest preview</h2>
+          <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={() => setDigest(buildDigestPreview())}>Refresh preview</button>
+        </div>
+        <p className="mt-1 text-sm text-muted">{digest.generatedFor}</p>
+        <div className="mt-3 rounded-card border border-line bg-slate-50 p-4 text-sm space-y-3">
+          <p><span className="text-muted">Subject:</span> <b>{digest.subject}</b></p>
+          <p><span className="mono font-bold">{digest.totalOpen}</span> open tenders · <span className="mono font-bold">{fmtPKR(digest.totalValue)}</span> estimated value in the current set.</p>
+          <DigestList title={`Closing within 7 days (${digest.closingSoon.length})`} lines={digest.closingSoon.map(digestTenderLine)} empty="Nothing closes within 7 days in the current set." />
+          <DigestList title="Top AI matches for your profile" lines={digest.topMatches.map(digestTenderLine)} empty="No open tenders to match yet." />
+          <DigestList title={`Tracked organizations (${digest.trackedAlerts.length})`} lines={digest.trackedAlerts.map((a) => `${a.title} — ${a.body}`)} empty="Follow a department in Organization Tracking to see its tenders here." />
+          <DigestList title={`Saved-search alerts (${digest.savedAlerts.length})`} lines={digest.savedAlerts.map((a) => `${a.title} — ${a.body}`)} empty="No new saved-search matches since the last baseline." />
+          <DigestList title={`Corrigendums (${digest.corrigendums.length})`} lines={digest.corrigendums.map((t) => `${t.title} — ${t.corrigendums[t.corrigendums.length - 1].note}`)} empty="No corrigendums in the current set." />
+        </div>
+        <p className="mt-2 text-xs text-muted">{digest.deliveryNote}</p>
+      </section>
+    )}
+    </div>
+  );
+}
+
+function DigestList({ title, lines, empty }: { title: string; lines: string[]; empty: string }) {
+  return (
+    <div>
+      <h3 className="font-bold">{title}</h3>
+      {lines.length
+        ? <ul className="mt-1 list-disc space-y-1 pl-5">{lines.slice(0, 8).map((l, i) => <li key={i}>{l}</li>)}</ul>
+        : <p className="mt-1 text-muted">{empty}</p>}
+    </div>
   );
 }

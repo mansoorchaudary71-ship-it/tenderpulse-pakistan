@@ -44,5 +44,45 @@ export function awardForTender(awards: AwardResult[], t: Tender): AwardResult | 
     norm(a.tenderTitle) === title &&
     (!a.department || norm(a.department) === norm(t.department))) || null;
 }
+/** Award history analytics by department (SRS §7). Amounts/winners are
+    counted ONLY from source-verified rows; unverified rows contribute
+    counts by status, never money. Empty input = honest zeroes. */
+export type DepartmentAwardStats = {
+  department: string; recorded: number; verified: number; awarded: number;
+  totalAwardedPkr: number; averageAwardPkr: number | null;
+  repeatWinners: { winner: string; wins: number }[];
+};
+export function awardAnalytics(awards: AwardResult[]): {
+  departments: DepartmentAwardStats[]; verified: number; recorded: number;
+  totalAwardedPkr: number; byStatus: { status: string; count: number }[];
+} {
+  const byDept = new Map<string, AwardResult[]>();
+  for (const a of awards) {
+    const key = a.department.trim() || "Department not recorded";
+    byDept.set(key, [...(byDept.get(key) || []), a]);
+  }
+  const departments = [...byDept.entries()].map(([department, rows]) => {
+    const verifiedRows = rows.filter(awardVerified);
+    const amounts = verifiedRows.map((a) => Number(a.amount)).filter((n) => n > 0);
+    const wins = new Map<string, number>();
+    for (const a of verifiedRows) if (a.winner.trim()) wins.set(a.winner.trim(), (wins.get(a.winner.trim()) || 0) + 1);
+    return {
+      department, recorded: rows.length, verified: verifiedRows.length,
+      awarded: rows.filter((a) => a.status === "Awarded").length,
+      totalAwardedPkr: amounts.reduce((x, y) => x + y, 0),
+      averageAwardPkr: amounts.length ? Math.round(amounts.reduce((x, y) => x + y, 0) / amounts.length) : null,
+      repeatWinners: [...wins.entries()].filter(([, n]) => n > 1)
+        .map(([winner, wins]) => ({ winner, wins })).sort((x, y) => y.wins - x.wins),
+    };
+  }).sort((a, b) => b.totalAwardedPkr - a.totalAwardedPkr || b.recorded - a.recorded);
+  const statusMap = new Map<string, number>();
+  for (const a of awards) statusMap.set(a.status, (statusMap.get(a.status) || 0) + 1);
+  return {
+    departments, recorded: awards.length,
+    verified: awards.filter(awardVerified).length,
+    totalAwardedPkr: departments.reduce((x, d) => x + d.totalAwardedPkr, 0),
+    byStatus: [...statusMap.entries()].map(([status, count]) => ({ status, count })).sort((a, b) => b.count - a.count),
+  };
+}
 export const awardsForDepartment = (awards: AwardResult[], dept: string) =>
   awards.filter((a) => norm(a.department) === norm(dept));
