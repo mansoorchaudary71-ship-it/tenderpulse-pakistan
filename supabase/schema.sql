@@ -237,3 +237,99 @@ create policy "own vault delete" on storage.objects for delete to authenticated
 create index if not exists compliance_expiry_idx on compliance_documents(user_id,expiry_date);
 create index if not exists saved_searches_user_idx on saved_searches(user_id);
 create index if not exists moderation_status_idx on moderation_queue(status,created_at);
+
+-- ===== SRS tranche 2 (2027-01-01): organizations / canonical / entitlement / OWASP =====
+-- Canonical tender record (SRS §3)
+alter table tenders add column if not exists nit_number text;
+alter table tenders add column if not exists pre_bid_at timestamptz;
+alter table tenders add column if not exists published_at timestamptz;
+alter table tenders add column if not exists newspaper_name text;
+alter table tenders add column if not exists newspaper_edition text;
+alter table tenders add column if not exists newspaper_page text;
+alter table tenders add column if not exists confidence_score int;
+alter table tenders add column if not exists verification_status text default 'pending_review';
+alter table tenders add column if not exists duplicate_group_id text;
+alter table tenders add column if not exists submission_method text;
+alter table tenders drop constraint if exists tenders_confidence_check;
+alter table tenders add constraint tenders_confidence_check
+  check(confidence_score is null or confidence_score between 0 and 100);
+alter table tenders drop constraint if exists tenders_verification_check;
+alter table tenders add constraint tenders_verification_check
+  check(verification_status in ('verified','pending_review','preview'));
+create index if not exists tenders_nit_idx on tenders(nit_number);
+create index if not exists tenders_dup_group_idx on tenders(duplicate_group_id);
+create index if not exists tenders_verification_idx on tenders(verification_status,closing_at);
+
+-- Organizations: plan + seats + invites + shared Bid Room
+alter table organizations add column if not exists plan text default 'pro';
+alter table organizations add column if not exists seat_limit int default 5;
+alter table organizations add column if not exists updated_at timestamptz default now();
+create table if not exists organization_invites(
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid references organizations(id) on delete cascade,
+  email text not null, role text check(role in ('admin','member','billing','content_reviewer')) default 'member',
+  status text check(status in ('pending','accepted','revoked')) default 'pending',
+  invited_by uuid references profiles(id),
+  created_at timestamptz default now(), unique(organization_id,email));
+alter table organization_invites enable row level security;
+alter table bid_pipeline add column if not exists organization_id uuid references organizations(id);
+alter table compliance_documents add column if not exists organization_id uuid references organizations(id);
+alter table saved_searches add column if not exists organization_id uuid references organizations(id);
+
+create or replace function public.is_org_member(org uuid) returns boolean
+language sql security definer set search_path = public stable as $$
+  select exists(select 1 from public.organization_members
+    where organization_id = org and user_id = auth.uid())
+    or exists(select 1 from public.organizations where id = org and owner_id = auth.uid())
+$$;
+create or replace function public.is_org_admin(org uuid) returns boolean
+language sql security definer set search_path = public stable as $$
+  select exists(select 1 from public.organizations where id = org and owner_id = auth.uid())
+    or exists(select 1 from public.organization_members
+      where organization_id = org and user_id = auth.uid() and role in ('owner','admin'))
+$$;
+drop policy if exists "own membership read" on organization_members;
+drop policy if exists "org members read members" on organization_members;
+create policy "org members read members" on organization_members for select
+  using(public.is_org_member(organization_id));
+drop policy if exists "org admins manage members" on organization_members;
+create policy "org admins manage members" on organization_members for all
+  using(public.is_org_admin(organization_id)) with check(public.is_org_admin(organization_id));
+drop policy if exists "org admins manage invites" on organization_invites;
+create policy "org admins manage invites" on organization_invites for all
+  using(public.is_org_admin(organization_id)) with check(public.is_org_admin(organization_id));
+drop policy if exists "org shared pipeline" on bid_pipeline;
+create policy "org shared pipeline" on bid_pipeline for all
+  using(organization_id is not null and public.is_org_member(organization_id))
+  with check(organization_id is not null and public.is_org_member(organization_id));
+
+-- Entitlement (SRS §6): staff, own active/trial subscription, or org seat
+-- covered by the organization owner's subscription.
+create or replace function public.is_entitled() returns boolean
+language sql security definer set search_path = public stable as $$
+  select public.is_admin()
+    or exists(select 1 from public.profiles
+      where id = auth.uid() and role in ('super_admin','billing','content_reviewer'))
+    or exists(select 1 from public.subscriptions s where s.user_id = auth.uid()
+      and ((s.status = 'trialing' and (s.trial_ends_at is null or s.trial_ends_at > now()))
+        or (s.status = 'active' and (s.current_period_end is null or s.current_period_end > now()))))
+    or exists(select 1 from public.organization_members m
+      join public.organizations o on o.id = m.organization_id
+      join public.subscriptions s on s.user_id = o.owner_id
+      where m.user_id = auth.uid()
+        and ((s.status = 'trialing' and (s.trial_ends_at is null or s.trial_ends_at > now()))
+          or (s.status = 'active' and (s.current_period_end is null or s.current_period_end > now()))))
+$$;
+-- Full tender rows (with cost/CDR/fee/cutout) only for entitled readers.
+drop policy if exists "read tenders" on tenders;
+drop policy if exists "entitled read tenders" on tenders;
+create policy "entitled read tenders" on tenders for select using(public.is_entitled());
+-- Public/basic view: same record minus every gated financial field.
+create or replace view public.tender_public as
+  select id, source, province, district, department, title, title_urdu,
+    category, pec_category, pec_codes, closing_at, opening_at, status, scope,
+    nit_number, pre_bid_at, published_at, newspaper_name, newspaper_edition,
+    newspaper_page, confidence_score, verification_status, duplicate_group_id,
+    submission_method, is_sample, created_at, updated_at
+  from public.tenders;
+grant select on public.tender_public to anon, authenticated;

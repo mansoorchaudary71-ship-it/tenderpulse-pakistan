@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { demoMode, userFromRequest } from "@/lib/supabase/server";
-import { rateLimit } from "@/lib/security";
+import { rateLimit, clientIp, sameOrigin} from "@/lib/security";
 
 /** Activate the one-time 7-day trial for the signed-in user. */
 export async function POST(req: Request) {
-  if (!rateLimit(req.headers.get("x-forwarded-for") || "local", 10))
+  if (!sameOrigin(req)) return NextResponse.json({ error: "cross-origin request blocked" }, { status: 403 });
+  if (!rateLimit(clientIp(req), 10))
     return NextResponse.json({ error: "rate limited" }, { status: 429 });
   if (demoMode)
-    return NextResponse.json({ ok: true, demo: true, status: "trialing", note: "DEMO: trial sirf browser mein hai, Supabase keys lagne par asal record banega." });
+    return NextResponse.json({ ok: true, demo: true, status: "trialing", note: "Trial is stored in this browser only; the live record will be created once Supabase keys are connected." });
   const { svc, user } = await userFromRequest(req);
   if (!svc) return NextResponse.json({ error: "Supabase service key not configured" }, { status: 503 });
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

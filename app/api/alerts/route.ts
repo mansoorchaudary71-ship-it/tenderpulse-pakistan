@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { alertSchema, rateLimit } from "@/lib/security";
+import { alertSchema, rateLimit, clientIp, sameOrigin} from "@/lib/security";
 import { demoMode, userFromRequest } from "@/lib/supabase/server";
 
 /** Save alert preferences. Real: alert_preferences upsert. Demo: validated only. */
 export async function POST(req: Request) {
-  if (!rateLimit(req.headers.get("x-forwarded-for") || "local", 10))
+  if (!sameOrigin(req)) return NextResponse.json({ error: "cross-origin request blocked" }, { status: 403 });
+  if (!rateLimit(clientIp(req), 10))
     return NextResponse.json({ error: "rate limited" }, { status: 429 });
   const parsed = alertSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid", issues: parsed.error.issues }, { status: 400 });

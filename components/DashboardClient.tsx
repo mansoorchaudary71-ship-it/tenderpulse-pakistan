@@ -10,6 +10,7 @@ import { GlideTabs, VelocityTilt } from "@/components/Transitions";
 import { exportCsv, exportExcel, exportJson, exportPrintPdf, type ExportRow } from "@/lib/exports";
 import { loadSavedSearches, storeSavedSearches, summarizeFilters, type SavedSearch, type TenderFilters } from "@/lib/saved-searches";
 import { useAuth } from "@/components/AuthProvider";
+import { isEntitled } from "@/lib/entitlements";
 import { getSupabase } from "@/lib/supabase/client";
 
 
@@ -23,6 +24,15 @@ function CountUp({ value }: { value: number }) {
     raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
   }, [value]);
   return <span className="mono">{n}</span>;
+}
+
+/** Blur-gate (SRS §6): financial fields hidden until trial/subscription.
+    Server API redacts the same fields — this blur is only the visual cue. */
+function Gated({ entitled, children }: { entitled: boolean; children: React.ReactNode }) {
+  if (entitled) return <>{children}</>;
+  return (<span className="relative inline-block" title="Start the free trial to reveal exact figures">
+    <span aria-hidden className="select-none blur-[5px]">{children}</span>
+    <span className="sr-only">Hidden — start the free trial to reveal exact figures</span></span>);
 }
 
 /** Stylised Pakistan map (schematic, not a survey boundary) with sample province markers. */
@@ -295,7 +305,8 @@ type SheetKey = "all" | "category" | "department" | "province" | "district" | "a
 
 export default function DashboardClient() {
   const { t: tr } = useLanguage();
-  const { user, demo } = useAuth();
+  const { user, demo, subscription } = useAuth();
+  const entitled = isEntitled(subscription);
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
   const [saveName, setSaveName] = useState("");
   const [saveMsg, setSaveMsg] = useState("");
@@ -462,7 +473,7 @@ export default function DashboardClient() {
   function downloadSummary(t: Tender) {
     const text = [t.title, t.titleUrdu, `ID: ${t.id}`, `Department: ${t.department}`,
       `District: ${t.district}, ${t.province}`, `Source: ${t.source}`,
-      `PEC: ${t.pecCategory} ${t.pecCodes.join(" ")}`, `Estimated: ${fmtPKR(t.estimatedCost)}`,
+      `PEC: ${t.pecCategory} ${t.pecCodes.join(" ")}`, entitled ? `Estimated: ${fmtPKR(t.estimatedCost)}` : "Estimated: hidden — start the free trial",
       `CDR 2%: ${fmtPKR(Math.round(t.estimatedCost * 0.02))} | 5%: ${fmtPKR(Math.round(t.estimatedCost * 0.05))}`,
       `Tender fee: ${fmtPKR(t.tenderFee)}`, `Closing: ${t.closing}`, `Opening: ${t.opening}`,
       `Scope: ${t.scope}`, "Verify from official notice before bidding."].join("\n");
@@ -510,9 +521,11 @@ export default function DashboardClient() {
     ID: t.id, Title: t.title, "Title (Urdu)": t.titleUrdu, Department: t.department,
     District: t.district, Province: t.province, Source: t.source, Category: t.category,
     "PEC category": t.pecCategory, "PEC codes": t.pecCodes.join(" "),
-    "Estimated cost (PKR)": t.estimatedCost, "CDR %": t.cdrPercent,
-    "CDR amount (PKR)": Math.round(t.estimatedCost * t.cdrPercent / 100),
-    "Tender fee (PKR)": t.tenderFee, Closing: t.closing, Opening: t.opening,
+    "Estimated cost (PKR)": entitled ? t.estimatedCost : null, "CDR %": entitled ? t.cdrPercent : null,
+    "CDR amount (PKR)": entitled ? Math.round(t.estimatedCost * t.cdrPercent / 100) : null,
+    "Tender fee (PKR)": entitled ? t.tenderFee : null, Closing: t.closing, Opening: t.opening,
+    "NIT number": t.nitNumber ?? null, "Pre-bid meeting": t.preBidAt ?? null,
+    "Verification": t.verificationStatus ?? "preview", "Confidence %": t.confidenceScore ?? null,
     Status: t.status, "AI match %": score,
   }));
 
@@ -830,13 +843,13 @@ export default function DashboardClient() {
                   </button>
                   <div className="mt-2.5"><DeadlineBar closing={t.closing} now={now} tr={tr} /></div>
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
-                    <span className="mono font-bold text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</span>
+                    <Gated entitled={entitled}><span className="mono font-bold text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</span></Gated>
                     <StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} />
                     <button type="button" aria-expanded={expanded} className="ml-auto min-h-9 rounded-full px-2 font-bold text-[#087F65]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"} {tr("tenderDetails")}</button>
                   </div>
                   {expanded && <div className="mt-2 rounded-xl bg-[#F0FAF6] p-3 text-[12.5px] leading-relaxed text-[#334155]">
                     <p>{t.scope}</p>
-                    <p className="mono mt-1.5">PEC {t.pecCategory} · {t.pecCodes.join(" ")} · CDR {t.cdrPercent}% {fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))} · {tr("tenderFee")} {fmtPKR(t.tenderFee)}</p>
+                    <p className="mono mt-1.5">PEC {t.pecCategory} · {t.pecCodes.join(" ")} · <Gated entitled={entitled}>CDR {t.cdrPercent}% {fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))} · {tr("tenderFee")} {fmtPKR(t.tenderFee)}</Gated></p>
                   </div>}
                   <div className="mt-2.5 flex gap-2">
                     <button className="tp-touch flex-1 rounded-full bg-[#087F65] px-3 text-[13px] font-bold text-white" onClick={() => addToBidRoom(t)}>+ Bid Room</button>
@@ -864,7 +877,7 @@ export default function DashboardClient() {
                         <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]"><span className="mono">{t.id}</span><span className="rounded-md bg-[#EEF2FF] px-1.5 py-0.5 font-semibold text-[#4338CA]">{t.category}</span><span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-semibold">{t.source}</span><span className="tp-metric tp-metric-blue !px-1.5 !py-0.5 !text-[10.5px]">PEC {t.pecCategory}</span></span>
                       </span></span></td>
                     <td><button className="tp-link text-left font-normal leading-snug" onClick={() => setBuyer(t.department)}>{t.department}</button><span className="block text-[11.5px] text-[#64748B]">{t.district}, {t.province}</span></td>
-                    <td className="mono whitespace-nowrap"><b className="text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</b><span className="block text-[11px] font-normal text-[#94A3B8]">{tr("estValue")}</span></td>
+                    <td className="mono whitespace-nowrap"><Gated entitled={entitled}><b className="text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</b></Gated><span className="block text-[11px] font-normal text-[#94A3B8]">{tr("estValue")}</span></td>
                     <td><DeadlineBar closing={t.closing} now={now} tr={tr} /></td>
                     <td><span title={reasons.join(", ")} className={`tp-metric ${score>=80?"tp-metric-green":score>=65?"tp-metric-amber":"tp-metric-red"}`}>{score}%</span></td>
                     <td><StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} /> <CorrigendumBadge tender={t} /></td>
@@ -880,9 +893,9 @@ export default function DashboardClient() {
                         <p className="mt-1 text-[13px] leading-relaxed text-[#334155]">{t.scope}</p>
                         <p className="mono mt-2 text-[12px] text-[#475569]">{t.id} · {t.source} · PEC {t.pecCategory} {t.pecCodes.join(" ")} · {tr("closing")} {new Date(t.closing).toLocaleString("en-PK")} · Opening {new Date(t.opening).toLocaleString("en-PK")}</p></div>
                       <div className="text-[12.5px] leading-loose text-[#334155]">
-                        <p>CDR {t.cdrPercent}%: <b className="mono">{fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))}</b></p>
-                        <p>{tr("tenderFee")}: <b className="mono">{fmtPKR(t.tenderFee)}</b></p>
-                        <p>{tr("estimatedFull")}: <b className="mono">{fmtPKR(t.estimatedCost)}</b></p>
+                        <p>CDR {t.cdrPercent}%: <Gated entitled={entitled}><b className="mono">{fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))}</b></Gated></p>
+                        <p>{tr("tenderFee")}: <Gated entitled={entitled}><b className="mono">{fmtPKR(t.tenderFee)}</b></Gated></p>
+                        <p>{tr("estimatedFull")}: <Gated entitled={entitled}><b className="mono">{fmtPKR(t.estimatedCost)}</b></Gated></p>
                         {t.corrigendums.length > 0 && <p className="font-semibold text-[#B91C1C]">⚠ {t.corrigendums[t.corrigendums.length-1].note}</p>}
                       </div>
                       <div className="flex flex-col gap-2">
@@ -986,13 +999,26 @@ export default function DashboardClient() {
                   <div className="font-urdu" dir="rtl" lang="ur">{sel.titleUrdu}</div>
                   <div>{sel.scope}</div>
                   <div className="mono">ID {sel.id} · {sel.pecCategory} {sel.pecCodes.join(" ")}</div>
-                  <div className="mono">{tr("estimatedFull")}: {fmtPKR(sel.estimatedCost)}</div>
-                  <div className="mono">CDR 2%: {fmtPKR(Math.round(sel.estimatedCost * 0.02))} · 5%: {fmtPKR(Math.round(sel.estimatedCost * 0.05))}</div>
-                  <div className="mono">{tr("tenderFee")}: {fmtPKR(sel.tenderFee)}</div>
+                  <div className="mono">{tr("estimatedFull")}: <Gated entitled={entitled}>{fmtPKR(sel.estimatedCost)}</Gated></div>
+                  <div className="mono">CDR: <Gated entitled={entitled}>2%: {fmtPKR(Math.round(sel.estimatedCost * 0.02))} · 5%: {fmtPKR(Math.round(sel.estimatedCost * 0.05))}</Gated></div>
+                  <div className="mono">{tr("tenderFee")}: <Gated entitled={entitled}>{fmtPKR(sel.tenderFee)}</Gated></div>
                   <div>{tr("closing")}: <span className="mono text-crimson font-bold">{new Date(sel.closing).toLocaleString("en-PK")}</span> <span className="mono badge bg-red-50 text-crimson">{countdown(sel.closing, now)}</span></div>
                   <div>Opening: <span className="mono">{new Date(sel.opening).toLocaleString("en-PK")}</span></div>
                   <div><MatchBadge tender={sel} score={selScore.score} reasons={selScore.reasons} />
                     <ul className="text-xs text-muted mt-1 space-y-0.5">{selScore.reasons.map((r) => <li key={r}>✓ {r}</li>)}</ul></div>
+                  <div className="rounded-card border border-line bg-slate-50 p-3">
+                      <b className="text-sm">Canonical record</b>
+                      <ul className="mono mt-1 space-y-0.5 text-xs text-[#475569]">
+                        <li>NIT number: {sel.nitNumber ?? "Not in source yet"}</li>
+                        <li>Pre-bid meeting: {sel.preBidAt ? new Date(sel.preBidAt).toLocaleString("en-PK") : "Not announced / not captured"}</li>
+                        <li>Published: {sel.publishedAt ? new Date(sel.publishedAt).toLocaleDateString("en-PK") : "—"} · Source: {sel.source}</li>
+                        {(sel.newspaperName || sel.newspaperPage) && <li>Newspaper: {sel.newspaperName ?? ""} {sel.newspaperEdition ?? ""} {sel.newspaperPage ? `· page ${sel.newspaperPage}` : ""}</li>}
+                        <li>Verification: {sel.verificationStatus ?? "preview"} · Extraction confidence: {sel.confidenceScore != null ? `${sel.confidenceScore}%` : "not scored"}</li>
+                        {sel.duplicateGroupId && <li>Duplicate group: {sel.duplicateGroupId}</li>}
+                        {sel.submissionMethod && <li>Submission: {sel.submissionMethod}</li>}
+                      </ul>
+                      {!entitled && <p className="mt-2 text-xs font-semibold text-[#087F65]">Exact cost, CDR and fee are blurred. <Link className="underline" href="/pricing">Start the 7-day free trial</Link> to reveal them.</p>}
+                    </div>
                   {sel.corrigendums.length > 0 && (
                     <div className="border border-red-200 bg-red-50 rounded-card p-3">
                       <b className="text-crimson text-sm">{tr("corrigendumHistory")}</b>

@@ -13,7 +13,11 @@ export async function middleware(req: NextRequest) {
   const demo = !url || !key || process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
   const res = NextResponse.next();
   res.headers.set("X-Content-Type-Options", "nosniff");
-  if (demo) return res;
+  res.headers.set("X-Frame-Options", "DENY");
+  res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (req.nextUrl.pathname.startsWith("/api/")) res.headers.set("Cache-Control", "no-store");
+  if (demo || req.nextUrl.pathname.startsWith("/api/")) return res;
   const supabase = createServerClient(url!, key!, {
     cookies: {
       getAll: () => req.cookies.getAll(),
@@ -28,4 +32,4 @@ export async function middleware(req: NextRequest) {
   }
   return res;
 }
-export const config = { matcher: ["/dashboard/:path*", "/admin/:path*"] };
+export const config = { matcher: ["/dashboard/:path*", "/admin/:path*", "/api/:path*"] };

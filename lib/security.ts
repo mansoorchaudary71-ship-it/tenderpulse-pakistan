@@ -1,5 +1,44 @@
-import {z} from "zod";
-const hits=new Map<string,{n:number;t:number}>();
-export function rateLimit(ip:string,limit=30,windowMs=60000){const now=Date.now();const h=hits.get(ip);if(!h||now-h.t>windowMs){hits.set(ip,{n:1,t:now});return true}h.n++;return h.n<=limit}
-export const paymentSchema=z.object({plan:z.enum(["starter","pro","enterprise"]),method:z.enum(["raast","jazzcash","easypaisa","bank"]),reference:z.string().min(4).max(80),amount:z.number().positive()});
-export const alertSchema=z.object({whatsapp:z.string().regex(/^\+?92[0-9]{10}$/),digestTime:z.string().default("12:00"),districts:z.array(z.string()).max(30),minValue:z.number().nonnegative(),maxValue:z.number().nonnegative(),pecCodes:z.array(z.string()).max(20),pecCategory:z.string().max(8).optional()});
+import { z } from "zod";
+
+/* OWASP pass (SRS §10): rate limiting, strict input schemas, same-origin
+   checks on state-changing routes, no-store on API responses. */
+const hits = new Map<string, { n: number; t: number }>();
+export function rateLimit(ip: string, limit = 30, windowMs = 60000) {
+  const now = Date.now();
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v.t > windowMs) hits.delete(k);
+  const h = hits.get(ip);
+  if (!h || now - h.t > windowMs) { hits.set(ip, { n: 1, t: now }); return true; }
+  h.n++; return h.n <= limit;
+}
+
+/** First hop of x-forwarded-for, shape-validated; never trust the raw header. */
+export function clientIp(req: Request): string {
+  const first = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  return /^[0-9a-fA-F.:]{3,45}$/.test(first) ? first : "local";
+}
+
+/** CSRF defence for state-changing routes: Origin (when sent) must match Host. */
+export function sameOrigin(req: Request): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return true; // non-browser clients send no Origin; auth still required
+  try { return new URL(origin).host === req.headers.get("host"); } catch { return false; }
+}
+
+export const API_HEADERS = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+
+export const paymentSchema = z.object({
+  plan: z.enum(["starter", "pro", "enterprise"]),
+  method: z.enum(["raast", "jazzcash", "easypaisa", "bank"]),
+  reference: z.string().trim().min(4).max(80).regex(/^[A-Za-z0-9][A-Za-z0-9 ._/-]*$/),
+  amount: z.number().positive().max(10_000_000),
+}).strict();
+
+export const alertSchema = z.object({
+  whatsapp: z.string().regex(/^\+?92[0-9]{10}$/),
+  digestTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default("12:00"),
+  districts: z.array(z.string().trim().min(1).max(60)).max(30),
+  minValue: z.number().nonnegative().max(1e12),
+  maxValue: z.number().nonnegative().max(1e12),
+  pecCodes: z.array(z.string().trim().max(12)).max(20),
+  pecCategory: z.string().max(8).optional(),
+}).strict().refine((d) => d.maxValue === 0 || d.maxValue >= d.minValue, { message: "maxValue below minValue" });
