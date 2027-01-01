@@ -10,16 +10,22 @@ export type TenderFilters = {
 };
 export type SavedSearch = { id: string; name: string; filters: TenderFilters; createdAt: string };
 
+/* Organization scoping (SRS tranche 4): each workspace (personal or an
+   organization) keeps its own saved searches. Personal scope migrates the
+   legacy unscoped key once. */
 const KEY = "tp-saved-searches";
-export function loadSavedSearches(): SavedSearch[] {
+const scopedKey = (scope: string) => scope && scope !== "personal" ? `${KEY}:${scope}` : KEY;
+export function loadSavedSearches(scope = "personal"): SavedSearch[] {
   try {
-    const rows = JSON.parse(localStorage.getItem(KEY) || "[]");
+    const rows = JSON.parse(localStorage.getItem(scopedKey(scope)) || "[]");
     return Array.isArray(rows) ? rows.filter((r) => r && r.id && r.name && r.filters) : [];
   } catch { return []; }
 }
-export function storeSavedSearches(rows: SavedSearch[]) {
-  try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch { /* storage unavailable */ }
+export function storeSavedSearches(rows: SavedSearch[], scope = "personal") {
+  try { localStorage.setItem(scopedKey(scope), JSON.stringify(rows)); } catch { /* storage unavailable */ }
 }
+export const isOrgUuid = (scope: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(scope);
 export function summarizeFilters(f: TenderFilters): string {
   const parts = [
     f.query && `“${f.query}”`, ...f.provinces, ...f.districts, ...f.departments,

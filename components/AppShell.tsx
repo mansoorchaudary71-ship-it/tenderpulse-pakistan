@@ -40,6 +40,7 @@ const paths: Record<string, React.ReactNode> = {
   chevron: <path d="m6 9 6 6 6-6" />,
   vault: <><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z" /><path d="m9 11.5 2 2 4-4.5" /></>,
   team: <><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19" /><path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 14.9c1.5.7 2.4 2 2.7 4.1" /></>,
+  tracking: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /></>,
   crown: <path d="m3 8 4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z" />,
 };
 function Icon({ name, size = 19 }: { name: string; size?: number }) {
@@ -61,6 +62,7 @@ const groups: { heading: string; items: Item[] }[] = [
     { icon: "alerts", label: "sideAlerts", href: "/dashboard/alerts" },
     { icon: "vault", label: "sideVault", href: "/dashboard/vault" },
     { icon: "team", label: "sideTeam", href: "/dashboard/team" },
+    { icon: "tracking", label: "sideTracking", href: "/dashboard/tracking" },
   ]},
   { heading: "Account", items: [
     { icon: "onboarding", label: "sideOnboarding", href: "/dashboard/onboarding" },

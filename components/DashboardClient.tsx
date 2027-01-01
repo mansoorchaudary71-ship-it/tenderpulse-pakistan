@@ -8,7 +8,8 @@ import heroImg from "@/public/hero-pakistan.svg";
 import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
 import { GlideTabs, VelocityTilt } from "@/components/Transitions";
 import { exportCsv, exportExcel, exportJson, exportPrintPdf, type ExportRow } from "@/lib/exports";
-import { loadSavedSearches, storeSavedSearches, summarizeFilters, type SavedSearch, type TenderFilters } from "@/lib/saved-searches";
+import { loadSavedSearches, storeSavedSearches, summarizeFilters, isOrgUuid, type SavedSearch, type TenderFilters } from "@/lib/saved-searches";
+import OrgPicker, { loadActiveOrganizationId } from "@/components/OrgPicker";
 import { useAuth } from "@/components/AuthProvider";
 import { isEntitled } from "@/lib/entitlements";
 import { getSupabase } from "@/lib/supabase/client";
@@ -308,6 +309,7 @@ export default function DashboardClient() {
   const { user, demo, subscription } = useAuth();
   const entitled = isEntitled(subscription);
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
+  const [orgScope, setOrgScope] = useState("personal");
   const [saveName, setSaveName] = useState("");
   const [saveMsg, setSaveMsg] = useState("");
   const [sourcesSel, setSourcesSel] = useState<string[]>([]);
@@ -354,7 +356,7 @@ export default function DashboardClient() {
       const saved = JSON.parse(localStorage.getItem("tp-bidroom") || "[]");
       setBidCount(Array.isArray(saved) ? saved.length : 0);
     } catch { /* storage unavailable */ }
-    setSavedSearches(loadSavedSearches());
+    const scope = loadActiveOrganizationId(); setOrgScope(scope); setSavedSearches(loadSavedSearches(scope));
     if (window.location.hash === "#all-tenders") setTenderTab("all");
     const onHash = () => { if (window.location.hash === "#all-tenders") setTenderTab("all"); };
     window.addEventListener("hashchange", onHash);
@@ -504,16 +506,16 @@ export default function DashboardClient() {
     const name = saveName.trim() || summarizeFilters(currentFilters()).slice(0, 60);
     const entry: SavedSearch = { id: `ss-${Date.now()}`, name, filters: currentFilters(), createdAt: new Date().toISOString() };
     const next = [entry, ...savedSearches.filter((s) => s.name.toLowerCase() !== name.toLowerCase())];
-    setSavedSearches(next); storeSavedSearches(next); setSaveName("");
+    setSavedSearches(next); storeSavedSearches(next, orgScope); setSaveName("");
     if (!demo && user) {
       const { error } = await getSupabase()!.from("saved_searches")
-        .upsert({ user_id: user.id, name, filters: entry.filters }, { onConflict: "user_id,name" });
+        .upsert({ user_id: user.id, name, filters: entry.filters, organization_id: isOrgUuid(orgScope) ? orgScope : null }, { onConflict: "user_id,name" });
       setSaveMsg(error ? `Saved in this browser; database sync failed: ${error.message}` : `Saved search “${name}” to your account.`);
     } else setSaveMsg(`Saved search “${name}” in this browser.`);
   }
   async function deleteSavedSearch(s: SavedSearch) {
     const next = savedSearches.filter((x) => x.id !== s.id);
-    setSavedSearches(next); storeSavedSearches(next);
+    setSavedSearches(next); storeSavedSearches(next, orgScope);
     if (!demo && user) await getSupabase()!.from("saved_searches").delete().eq("user_id", user.id).eq("name", s.name);
     setSaveMsg(`Deleted saved search “${s.name}”.`);
   }
@@ -803,6 +805,7 @@ export default function DashboardClient() {
           {tenderTab === "all" && (
             <div className="border-t border-[#EDF2F5] px-3 py-2.5 sm:px-4">
               <div className="flex flex-wrap items-center gap-1.5">
+                <OrgPicker value={orgScope} onChange={(id) => { setOrgScope(id); setSavedSearches(loadSavedSearches(id)); }} />
                 <span className="text-[12.5px] font-bold text-[#64748B]">{tr("savedSearches")}:</span>
                 <input aria-label={tr("saveSearch")} className="!w-44 !py-1.5 text-[12.5px]" placeholder={tr("saveSearch")}
                   value={saveName} onChange={(e) => setSaveName(e.target.value)}

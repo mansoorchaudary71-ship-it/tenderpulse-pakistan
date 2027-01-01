@@ -5,7 +5,7 @@ Respect each portal's robots.txt/ToS; owner verifies URLs before enabling.
 Without PORTAL_URLS or Supabase keys it skips cleanly — no fake tenders."""
 import hashlib, html, re, sys
 from urllib.parse import urljoin
-from common import env, fetch, log, supabase_upsert
+from common import env, fetch, guard, log, supabase_upsert
 
 def parse_links(page_html, base):
     seen, out = set(), []
@@ -22,6 +22,8 @@ def parse_links(page_html, base):
     return out
 
 def main():
+    if not guard("portal_scout"):
+        return 0
     raw = env("PORTAL_URLS")
     if not raw:
         log("portal_scout", "skipped", "PORTAL_URLS not configured (owner: add verified PPRA/EPADS listing URLs). No fake data inserted.")

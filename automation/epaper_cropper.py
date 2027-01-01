@@ -5,7 +5,7 @@ Bounding-box cropping needs a vision model; pages are stored whole and
 Agent 3 extracts structured fields. Publisher terms must be respected.
 No URLs/keys -> clean skip, no fake cutouts."""
 import hashlib, sys, urllib.request
-from common import env, fetch, log
+from common import env, fetch, guard, log
 
 def upload(path, data, content_type):
     url, key = env("SUPABASE_URL") or env("NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY")
@@ -23,6 +23,8 @@ def upload(path, data, content_type):
         return str(e)
 
 def main():
+    if not guard("epaper_cropper"):
+        return 0
     raw = env("EPAPER_URLS")
     if not raw:
         log("epaper_cropper", "skipped", "EPAPER_URLS not configured (owner: add Jang/Dawn/Nawaiwaqt/Express e-paper URLs per publisher terms). No fake cutouts created.")

@@ -5,6 +5,8 @@ import { getSupabase } from "@/lib/supabase/client";
 import { demoGet, demoSet } from "@/lib/demo-store";
 import { DemoBanner, EmptyState } from "@/components/States";
 import { exportCsv, exportExcel } from "@/lib/exports";
+import OrgPicker, { loadActiveOrganizationId } from "@/components/OrgPicker";
+import { isOrgUuid } from "@/lib/saved-searches";
 
 /* Compliance Vault (SRS §7): NTN/STRN/PEC licence etc. with expiry tracking.
    Demo: metadata in this browser only (file itself is NOT uploaded).
@@ -45,13 +47,18 @@ export default function VaultClient() {
   const [file, setFile] = useState<File | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [orgScope, setOrgScope] = useState("personal");
+  const vaultKey = (scope: string) => scope && scope !== "personal" ? `tp-vault:${scope}` : "tp-vault";
 
   useEffect(() => {
-    setDocs(demoGet<Doc[]>("tp-vault", []));
+    const scope = loadActiveOrganizationId(); setOrgScope(scope);
+    setDocs(demoGet<Doc[]>(vaultKey(scope), []));
     if (!demo && user) {
-      getSupabase()?.from("compliance_documents")
+      const sb = getSupabase(); if (!sb) return;
+      const q = sb.from("compliance_documents")
         .select("id,doc_type,title,reference,issue_date,expiry_date,file_name,file_size,storage_path,note")
-        .order("expiry_date", { ascending: true })
+        .order("expiry_date", { ascending: true });
+      (isOrgUuid(scope) ? q.eq("organization_id", scope) : q.is("organization_id", null))
         .then(({ data }) => {
           if (data?.length) setDocs(data.map((r: any) => ({
             id: r.id, docType: r.doc_type, title: r.title || "", reference: r.reference || "",
@@ -69,7 +76,8 @@ export default function VaultClient() {
   const presentTypes = new Set(docs.map((d) => d.docType));
   const missingCore = ["PEC Licence", "NTN Certificate", "FBR Active Taxpayer"].filter((t) => !presentTypes.has(t));
 
-  function persist(next: Doc[]) { setDocs(next); demoSet("tp-vault", next); }
+  function persist(next: Doc[]) { setDocs(next); demoSet(vaultKey(orgScope), next); }
+  function switchScope(id: string) { setOrgScope(id); setDocs(demoGet<Doc[]>(vaultKey(id), [])); setForm(empty); setFile(null); }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -97,6 +105,7 @@ export default function VaultClient() {
         issue_date: doc.issueDate || null, expiry_date: doc.expiryDate || null,
         file_name: doc.fileName || null, file_size: doc.fileSize || null,
         storage_path: doc.storagePath || null, note: doc.note || null,
+        organization_id: isOrgUuid(orgScope) ? orgScope : null,
       });
       if (error) note = "Saved in this browser; database sync failed: " + error.message;
     }
@@ -129,6 +138,7 @@ export default function VaultClient() {
 
   return (
     <div className="space-y-4">
+      <div className="card flex flex-wrap items-center gap-3 p-4"><OrgPicker value={orgScope} onChange={switchScope} /><span className="text-xs text-muted">Vault documents are kept per workspace — personal and each firm separately.</span></div>
       {demo && <DemoBanner text="Vault records are stored in this browser only. Files upload to your private, signed-URL vault once Supabase keys are connected." />}
       {alerts.length > 0 && (
         <section className="card border-l-4 !border-l-amber-500 p-4" role="alert">

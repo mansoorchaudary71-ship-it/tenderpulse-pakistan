@@ -17,7 +17,7 @@ const categories: [string, string][] = [
 ];
 const company: [string, string][] = [
   ["/about", "About"], ["/contact", "Contact"], ["/methodology", "Methodology"],
-  ["/sources", "Sources"], ["/faq", "FAQ"], ["/help", "Help Center"], ["/sitemap", "Sitemap"],
+  ["/sources", "Sources"], ["/submit-tender", "Submit a Tender"], ["/faq", "FAQ"], ["/help", "Help Center"], ["/sitemap", "Sitemap"],
 ];
 const legal: [string, string][] = [
   ["/privacy-policy", "Privacy Policy"], ["/terms", "Terms"],

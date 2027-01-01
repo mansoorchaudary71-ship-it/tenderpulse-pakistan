@@ -3,7 +3,7 @@ Resend HTML digest, print WhatsApp wa.me payloads for high matches and
 24h deadline reminders. No keys/data -> clean skip, no fake sends."""
 import json, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
-from common import env, log, supabase_select
+from common import env, guard, log, supabase_select
 
 def score(t, p):
     s = 0
@@ -18,6 +18,8 @@ def score(t, p):
     return s
 
 def main():
+    if not guard("client_concierge"):
+        return 0
     tenders, err = supabase_select("tenders", "select=*&is_sample=eq.false&order=closing_at.asc&limit=200")
     if tenders is None:
         log("client_concierge", "skipped", f"Supabase not configured: {err}. No fake sends.")

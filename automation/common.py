@@ -51,3 +51,22 @@ def fetch(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": "TenderPulseAgent/1.0 (+https://github.com/mansoorchaudary71-ship-it/tenderpulse-pakistan)"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read(), r.headers.get_content_type()
+
+
+def agent_enabled(agent):
+    """Admin kill switch (SRS §9): env AGENT_KILL_<NAME>=1 wins; otherwise
+    the agent_controls table in Supabase. Unreachable table -> enabled,
+    so a config outage never silently stops ingestion."""
+    if env(f"AGENT_KILL_{agent.upper()}") in ("1", "true", "yes"):
+        return False
+    rows, err = supabase_select("agent_controls", f"select=enabled&agent=eq.{agent}")
+    if err or not rows:
+        return True
+    return bool(rows[0].get("enabled", True))
+
+def guard(agent):
+    """Call at agent start: returns False (and logs) when stopped."""
+    if agent_enabled(agent):
+        return True
+    log(agent, "stopped", "Stopped by admin kill switch (agent_controls / AGENT_KILL env). No work done.")
+    return False

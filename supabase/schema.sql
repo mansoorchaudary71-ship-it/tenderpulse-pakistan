@@ -346,3 +346,43 @@ create index if not exists org_invites_email_idx on organization_invites(lower(e
 -- Google OAuth + TOTP MFA are Supabase Auth features (no tables needed):
 -- enable Google in Authentication > Providers and MFA in
 -- Authentication > Multi-Factor; see supabase/AUTH-SETUP.md.
+
+-- ===== SRS tranche 4 (2027-01-01): tracking / agent controls / plan config =====
+create table if not exists tracked_organizations(
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references profiles(id), name text not null,
+  kind text check(kind in ('department','organization')) default 'organization',
+  province text, alerts boolean default true, created_at timestamptz default now(),
+  unique(user_id,name));
+create table if not exists agent_controls(
+  agent text primary key, enabled boolean default true, note text,
+  updated_by uuid references profiles(id), updated_at timestamptz default now());
+create table if not exists plan_config(
+  plan text primary key, name text, monthly numeric, annual_monthly numeric,
+  active boolean default true,
+  updated_by uuid references profiles(id), updated_at timestamptz default now());
+alter table tracked_organizations enable row level security;
+alter table agent_controls enable row level security;
+alter table plan_config enable row level security;
+drop policy if exists "own tracked organizations" on tracked_organizations;
+create policy "own tracked organizations" on tracked_organizations for all
+  using(user_id=auth.uid()) with check(user_id=auth.uid());
+drop policy if exists "admin agent controls" on agent_controls;
+create policy "admin agent controls" on agent_controls for all
+  using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "read plan config" on plan_config;
+create policy "read plan config" on plan_config for select using(true);
+drop policy if exists "admin plan config" on plan_config;
+create policy "admin plan config" on plan_config for all
+  using(public.is_admin()) with check(public.is_admin());
+insert into agent_controls(agent,enabled,note) values
+  ('portal_scout',true,'PPRA/EPADS listing fetch'),
+  ('epaper_cropper',true,'Newspaper page capture'),
+  ('civil_analyst',true,'Gemini extraction'),
+  ('client_concierge',true,'Digest / alerts')
+on conflict (agent) do nothing;
+insert into plan_config(plan,name,monthly,annual_monthly,active) values
+  ('starter','Starter',2999,2399,true),
+  ('pro','Pro Contractor',5999,4799,true),
+  ('enterprise','Enterprise',14999,11999,true)
+on conflict (plan) do nothing;

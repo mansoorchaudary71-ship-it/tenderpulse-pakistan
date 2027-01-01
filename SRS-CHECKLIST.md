@@ -80,7 +80,32 @@ WhatsApp Business API · automated payment gateway (Phase 2).
   invite columns (owner re-runs `schema.sql` once). Email delivery of
   invites still waits for Resend — link sharing works now.
 
+## Tranche 4 built (2027-01-01, same day)
+- Saved-search + Vault organization scoping: OrgPicker on All Tenders and
+  Compliance Vault; per-workspace browser stores (`tp-saved-searches:<scope>`,
+  `tp-vault:<scope>`, personal migrates legacy keys); live rows carry
+  `organization_id` when the scope is a real organization UUID.
+- Organization tracking (`/dashboard/tracking`, sidebar): follow departments
+  from the current tender set or any authority by name, per-org alert
+  preference, tracked tenders collect on the page; `tracked_organizations`
+  table + RLS. Email/WhatsApp delivery still waits for Resend/WhatsApp.
+- Public manual tender entry (`/submit-tender`, footer + sitemap): free
+  submission into the moderation queue with honeypot + link validation;
+  signed-in leads insert into `moderation_queue`, anonymous leads stay in
+  the browser queue and the form says so. Never auto-published.
+- Agent kill switches (Admin): stop/enable each of the 4 agents;
+  `agent_controls` table (seeded enabled) + `AGENT_KILL_<NAME>=1` env
+  override; agents check `guard()` first and log a clean stop.
+- Plan/price admin config (Admin): monthly + annual-monthly + active per
+  plan, `plan_config` table seeded with the launch placeholders; checkout
+  reads it on the Node deploy, final pricing still owner-confirmed.
+- Freshness & accuracy dashboard (Admin): measured from current tender
+  set + queue + sources + agents (verified %, avg confidence or
+  "not measured yet", closing ≤7d, stale, queue split, last agent run
+  from `agent_logs` or "no live runs recorded yet"). Nothing invented.
+- Schema: owner re-runs `supabase/schema.sql` once for tranche-4 tables.
+
 ## Next possible without those
-Saved-search/Vault organization scoping via picker · organization
-tracking page · manual tender entry public form · agent kill switches
-+ plan/price admin config · freshness/accuracy admin dashboard.
+Pricing page reading plan_config live · tracked-org alerts into in-app
+notifications · duplicate merge tool in moderation · award-result entry
+form · SRS v1.3 document locking current design + this checklist.

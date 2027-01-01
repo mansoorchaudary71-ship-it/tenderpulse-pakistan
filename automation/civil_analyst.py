@@ -3,7 +3,7 @@ Gemini free tier, validate fields, upsert tenders + link corrigendums.
 Input: ANALYST_INPUT_FILE (text, one tender per --- block) or stdin blocks.
 No GEMINI_API_KEY / no input -> clean skip, no fake parsing."""
 import json, os, sys, urllib.request
-from common import env, log, supabase_upsert
+from common import env, guard, log, supabase_upsert
 
 SCHEMA = {"department": "string|null", "district": "string|null", "province": "string|null",
           "title": "string", "title_urdu": "string|null", "estimated_cost": "number|null",
@@ -24,6 +24,8 @@ def gemini_parse(text):
     return json.loads(resp["candidates"][0]["content"]["parts"][0]["text"])
 
 def main():
+    if not guard("civil_analyst"):
+        return 0
     if not env("GEMINI_API_KEY"):
         log("civil_analyst", "skipped", "GEMINI_API_KEY missing — no fake parsing.")
         return 0
