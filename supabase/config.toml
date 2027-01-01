@@ -1,0 +1,22 @@
+# Supabase local/CLI config — mirrors supabase/AUTH-SETUP.md.
+# Dashboard settings remain the source of truth for the hosted project;
+# this file documents the intended auth configuration in-repo.
+project_id = "tenderpulse-pakistan"
+
+[auth]
+enabled = true
+# Preview URL until the domain is attached; then https://<domain>
+# (keep in sync with NEXT_PUBLIC_SITE_URL).
+site_url = "https://mansoorchaudary71-ship-it.github.io/tenderpulse-pakistan"
+additional_redirect_urls = [
+  "https://mansoorchaudary71-ship-it.github.io/tenderpulse-pakistan/auth/callback",
+  "http://localhost:3000/auth/callback",
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true

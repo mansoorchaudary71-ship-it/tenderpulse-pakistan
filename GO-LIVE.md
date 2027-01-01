@@ -1,6 +1,6 @@
 # TenderPulse Pakistan — Step 1 Go-Live Foundation (SRS v1.2 pathway)
 
-Status 2027-01-01: code/UI built; real backend not connected. Everything below
+Status 2027-01-01: Supabase project created + schema.sql run successfully. Keys not yet wired into env; demo mode stays on until /api/health proves configuration. Auth URL/provider settings: supabase/AUTH-SETUP.md. Public URL env: NEXT_PUBLIC_SITE_URL (lib/site-url.ts). Everything below
 that needs no owner account/key is already prepared in this repo. Items marked
 **OWNER** are the only blockers; nothing here invents keys, prices or accounts.
 
@@ -22,8 +22,7 @@ that needs no owner account/key is already prepared in this repo. Items marked
   (11:15 PKT + every 4h, `workflow_dispatch`).
 
 ## OWNER steps, in order
-1. **Supabase (free):** create project → SQL Editor → paste `supabase/schema.sql`
-   → Run. Then Settings → API: copy Project URL, anon key, service_role key.
+1. ~~Supabase project + schema~~ DONE 2027-01-01. Next: Authentication → URL Configuration + Email provider per `supabase/AUTH-SETUP.md`; Settings → API keys into env/secrets per that file (never chat/commit).
 2. **Env (Hostinger + local `.env.local`, never commit):**
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
    `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL` (owner login email),

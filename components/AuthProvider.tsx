@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { apiPath } from "@/lib/match";
 import { getSupabase, isDemoMode } from "@/lib/supabase/client";
+import { authCallbackUrl } from "@/lib/site-url";
 
 export type AuthUser = { id: string; email: string; demo?: boolean };
 type Ctx = {
@@ -78,7 +79,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     const sb = getSupabase(); if (!sb) return "Supabase keys not configured.";
     const { data, error } = await sb.auth.signUp({
       email, password,
-      options: { data: { company }, emailRedirectTo: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/auth/callback` },
+      options: { data: { company }, emailRedirectTo: authCallbackUrl(window.location.origin) },
     });
     if (error) return error.message;
     if (!data.session) return "CONFIRM_EMAIL";

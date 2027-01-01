@@ -10,6 +10,6 @@ export async function GET(){
       payments:{raast:has("NEXT_PUBLIC_PAY_RAAST"),jazzcash:has("NEXT_PUBLIC_PAY_JAZZCASH"),
         easypaisa:has("NEXT_PUBLIC_PAY_EASYPAISA"),bank:has("NEXT_PUBLIC_PAY_BANK")},
       gemini:has("GEMINI_API_KEY"),resend:has("RESEND_API_KEY"),
-      analytics:has("NEXT_PUBLIC_GA_ID")||has("NEXT_PUBLIC_PLAUSIBLE_DOMAIN")},
+      analytics:has("NEXT_PUBLIC_GA_ID")||has("NEXT_PUBLIC_PLAUSIBLE_DOMAIN"),siteUrl:has("NEXT_PUBLIC_SITE_URL")},
     liveReady:supabase&&service&&!demo},{headers:{"Cache-Control":"no-store"}});
 }

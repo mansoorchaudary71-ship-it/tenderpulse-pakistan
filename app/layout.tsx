@@ -1,5 +1,6 @@
 import "./globals.css";
 import { brand } from "@/config/brand";
+import { siteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
 import AuthProvider from "@/components/AuthProvider";
 import Analytics from "@/components/Analytics";
@@ -12,7 +13,7 @@ const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const metadata: Metadata = {
   title: { default: brand.name + " — Pakistan Tender Intelligence", template: "%s | " + brand.name },
   description: brand.tagline + ". PPRA, EPADS and newspaper tenders for PEC contractors C-A to C-6.",
-  metadataBase: new URL(brand.domain),
+  metadataBase: new URL(siteUrl),
   openGraph: { title: brand.name, description: brand.tagline, type: "website", images: [{ url: "/og-image.svg", width: 1200, height: 630, alt: brand.name }] },
   twitter: { card: "summary_large_image", title: brand.name, description: brand.tagline, images: ["/og-image.svg"] },
   icons: { icon: `${base}/favicon.svg` },
