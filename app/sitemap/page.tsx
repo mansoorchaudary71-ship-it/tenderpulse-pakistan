@@ -12,12 +12,12 @@ const groups: [string, [string, string][]][] = [
 ];
 export default function Page() {
   return <PublicShell><section className="max-w-4xl mx-auto px-4 py-12">
-    <nav aria-label="Breadcrumb" className="text-sm text-muted mb-4"><Link href="/" className="hover:underline">Home</Link> / <span aria-current="page">Sitemap</span></nav>
+    <nav aria-label="Breadcrumb" className="text-sm text-muted mb-4"><Link href="/" className="inline-block py-1.5 hover:underline">Home</Link> / <span aria-current="page">Sitemap</span></nav>
     <h1 className="text-4xl font-bold">Sitemap</h1>
     <p className="text-muted mt-4 leading-7">Every public page in one place. Search engines use the XML version at <Link className="underline" href="/sitemap.xml">/sitemap.xml</Link>.</p>
     <div className="grid md:grid-cols-2 gap-6 mt-8">
       {groups.map(([g, links]) => <div key={g} className="card p-5"><h2 className="font-bold text-lg">{g}</h2>
-        <ul className="mt-3 space-y-2">{links.map(([href, label]) => <li key={href}><Link className="text-emerald2 hover:underline" href={href}>{label}</Link></li>)}</ul></div>)}
+        <ul className="mt-3 space-y-2">{links.map(([href, label]) => <li key={href}><Link className="inline-block py-1.5 text-emerald2 hover:underline" href={href}>{label}</Link></li>)}</ul></div>)}
     </div>
   </section></PublicShell>;
 }

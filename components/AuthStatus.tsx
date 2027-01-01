@@ -8,7 +8,7 @@ export default function AuthStatus({ dark = false }: { dark?: boolean }) {
   if (!user) return (
     <span className="flex gap-2 items-center">
       <Link className="btn-ghost !px-3 sm:!px-4" href="/login">Login</Link>
-      <Link className="btn hidden md:inline-block" href="/signup">7-Day Free Trial</Link>
+      <span className="hidden md:inline-block"><Link className="btn" href="/signup">7-Day Free Trial</Link></span>
     </span>
   );
   return (

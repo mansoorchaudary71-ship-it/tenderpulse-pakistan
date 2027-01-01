@@ -533,3 +533,7 @@ aside nav a.nav-active{background:linear-gradient(90deg,#087F65,#0A9B78);box-sha
   .tp-rank-value{min-width:66px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.tp-rank-fill,.tp-rank-tip,.tp-rank-row{transition:none}}
+
+/* Keep scrolled-to controls clear of the mobile sticky CTA bar + AI button. */
+html{scroll-padding-bottom:104px;scroll-padding-top:84px}
+@media(min-width:768px){html{scroll-padding-bottom:32px}}

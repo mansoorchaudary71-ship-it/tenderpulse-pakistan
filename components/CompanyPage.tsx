@@ -30,7 +30,7 @@ export default function CompanyPage({ title, intro, path, sections, faqs }: {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <section className="max-w-3xl mx-auto px-4 py-12">
         <nav aria-label="Breadcrumb" className="text-sm text-muted mb-4">
-          <Link href="/" className="hover:underline">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">{title}</span>
+          <Link href="/" className="inline-block py-1.5 hover:underline">Home</Link> <span aria-hidden="true">/</span> <span aria-current="page">{title}</span>
         </nav>
         <h1 className="text-4xl font-bold">{title}</h1>
         <p className="text-sm text-muted mt-2">Last updated: 31 December 2026</p>

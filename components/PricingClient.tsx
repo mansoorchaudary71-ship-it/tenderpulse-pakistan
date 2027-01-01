@@ -224,7 +224,7 @@ export default function PricingClient() {
 
       {payOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
           onClick={() => setPayOpen(false)}
         >
           <form

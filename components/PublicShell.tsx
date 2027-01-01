@@ -26,10 +26,10 @@ const legal: [string, string][] = [
 
 function Col({ title, links }: { title: string; links: [string, string][] }) {
   return (
-    <div className="pb-[76px] md:pb-0">
+    <div>
       <b className="text-white">{title}</b>
       {links.map(([href, label]) => (
-        <p key={href} className="mt-2"><Link className="hover:text-white hover:underline" href={href}>{label}</Link></p>
+        <p key={href} className="mt-1"><Link className="inline-block py-1.5 hover:text-white hover:underline" href={href}>{label}</Link></p>
       ))}
     </div>
   );
@@ -64,9 +64,9 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             <div className="mt-4">
               <ContactIconButtons variant="dark" />
               <p className="mt-3 text-[13px] leading-6 text-slate-300">
-                <a className="font-semibold text-white hover:underline" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a>
+                <a className="inline-block py-1.5 font-semibold text-white hover:underline" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a>
                 <br />
-                <a className="break-all hover:text-white hover:underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+                <a className="inline-block break-all py-1.5 hover:text-white hover:underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
               </p>
             </div>
           </div>

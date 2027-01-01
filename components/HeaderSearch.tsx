@@ -20,6 +20,12 @@ export default function HeaderSearch() {
   }, [open]);
 
   useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener("tp-open-search", onOpen);
+    return () => window.removeEventListener("tp-open-search", onOpen);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => {
       if (!wrapRef.current?.contains(e.target as Node) && !q) setOpen(false);

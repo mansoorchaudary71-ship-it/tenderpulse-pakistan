@@ -79,12 +79,12 @@ export default function AdminClient() {
           <h2 className="font-bold">Payment receipts {demo ? "(browser records)" : ""}</h2>
           {msg && <p className="text-sm mt-2 font-semibold text-emerald2">{msg}</p>}
           <div className="overflow-x-auto"><table>
-            <thead><tr><th>ID</th><th>Plan</th><th>Method</th><th>Reference</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>ID</th><th>Plan</th><th>Method</th><th className="hidden sm:table-cell">Reference</th><th className="hidden sm:table-cell">Amount</th><th>Status</th><th>Action</th></tr></thead>
             <tbody>{rows.map(r => (
               <tr key={r.id}>
                 <td className="mono">{r.id}</td><td>{r.plan}</td><td>{r.method}</td>
-                <td className="mono">{r.reference || "—"}</td>
-                <td className="mono">{r.amount ? "PKR " + Number(r.amount).toLocaleString("en-PK") : "—"}</td>
+                <td className="mono hidden sm:table-cell">{r.reference || "—"}</td>
+                <td className="mono hidden sm:table-cell">{r.amount ? "PKR " + Number(r.amount).toLocaleString("en-PK") : "—"}</td>
                 <td><span className={`badge ${statusClass(r.status)}`}>{r.status}</span></td>
                 <td className="whitespace-nowrap">
                   {r.receipt_url && <button className="btn-ghost !py-1" onClick={() => viewReceipt(r)}>Receipt</button>}{" "}
@@ -99,8 +99,8 @@ export default function AdminClient() {
         <section className="card p-5">
           <h2 className="font-bold">AI-parsed tenders &amp; agent runs</h2>
           <p className="text-muted text-sm mt-2">Agents: portal_scout, epaper_cropper, civil_analyst, client_concierge — daily 11:15 AM PKT + every 4 hours. Keys na hon to har agent saaf skip log karta hai, fake data nahi banta.</p>
-          <div className="flex flex-wrap gap-2 mt-3">
-            <a className="btn" target="_blank" rel="noopener noreferrer" href="https://github.com/mansoorchaudary71-ship-it/tenderpulse-pakistan/actions/workflows/daily-tender-agents.yml">Run agents (GitHub Actions)</a>
+          <div className="flex flex-col gap-2 mt-3 sm:flex-row sm:flex-wrap">
+            <a className="btn text-center" target="_blank" rel="noopener noreferrer" href="https://github.com/mansoorchaudary71-ship-it/tenderpulse-pakistan/actions/workflows/daily-tender-agents.yml">Run agents (GitHub Actions)</a>
             <button className="btn-ghost" onClick={loadLogs}>Agent logs dekhein</button>
           </div>
           {logs.length > 0 && <div className="overflow-x-auto mt-3"><table>

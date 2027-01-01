@@ -63,7 +63,7 @@ export function FloatingAI() {
   return (
     <>
       {open && <button type="button" aria-label="Close AI Assistant" onClick={() => setOpen(false)} className="fixed inset-0 z-[54] cursor-default bg-transparent" />}
-      <div className="fixed bottom-24 right-4 z-[55] flex flex-col items-end gap-3 md:bottom-6 md:right-6" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <div className="pointer-events-none fixed bottom-24 right-4 z-[55] flex flex-col items-end gap-3 md:bottom-6 md:right-6" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <section
           role="dialog"
           aria-label="AI Assistant"
@@ -122,7 +122,7 @@ export function FloatingAI() {
           aria-expanded={open}
           aria-haspopup="dialog"
           onClick={() => setOpen((v) => !v)}
-          className="group relative grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#6D28D9] to-[#087F65] text-white shadow-[0_18px_36px_-12px_rgba(109,40,217,.75)] ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-400/50 active:scale-95"
+          className="pointer-events-auto group relative grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#6D28D9] to-[#087F65] text-white shadow-[0_18px_36px_-12px_rgba(109,40,217,.75)] ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-400/50 active:scale-95"
         >
           <span className={`absolute inset-0 rounded-full bg-violet-400/40 ${open ? "" : "animate-ping [animation-duration:2.4s]"}`} aria-hidden />
           <span className={`relative transition-transform duration-300 ${open ? "rotate-90" : ""}`} aria-hidden>

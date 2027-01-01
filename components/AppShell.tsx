@@ -109,7 +109,9 @@ export default function AppShell({ title, children }: { title: string; children:
   }, [profile]);
 
   const isActive = (href: string) =>
-    href === "/dashboard" || href === "/" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
+    href === "/dashboard" ? pathname === href || pathname === "/"
+    : href === "/" ? false
+    : pathname === href || pathname.startsWith(href + "/");
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName || "")) {
@@ -238,8 +240,8 @@ export default function AppShell({ title, children }: { title: string; children:
               className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#0F172A] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50 lg:hidden">
               <Icon name="menu" size={20} />
             </button>
-            <div className="min-w-0 shrink-0 lg:hidden">
-              <p className="text-[12px] font-medium leading-tight text-[#64748B]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#087F65]">{title}</span></p>
+            <div className="min-w-0 flex-1 lg:hidden">
+              <p className="truncate text-[12px] font-medium leading-tight text-[#64748B]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#087F65]">{title}</span></p>
               <h1 className="truncate text-[18px] font-bold leading-tight lg:text-[19px]" style={{ color: NAVY }}>{title}</h1>
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
@@ -301,11 +303,11 @@ export default function AppShell({ title, children }: { title: string; children:
         </header>
 
         {/* Trial banner (dashboard hero carries trial status in header/sidebar) */}
-        {pathname !== "/dashboard" && <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-amber-200 bg-[#FFFBEB] px-4 py-2 text-[13px] text-[#92400E] sm:px-6">
+        {pathname !== "/dashboard" && pathname !== "/" && <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-amber-200 bg-[#FFFBEB] px-4 py-2 text-[13px] text-[#92400E] sm:px-6">
           <span className="text-[#F59E0B]"><Icon name="crown" size={15} /></span>
           <b>{t("trialBanner")}</b>
           <span className="text-[#B45309]">— {t("trialBannerText")}</span>
-          <Link className="ml-auto font-semibold underline-offset-2 hover:underline" style={{ color: EMERALD }} href="/pricing">{t("upgrade")} →</Link>
+          <Link className="ml-auto inline-block py-1.5 font-semibold underline-offset-2 hover:underline" style={{ color: EMERALD }} href="/pricing">{t("upgrade")} →</Link>
         </div>}
 
         <main id="main" className="mx-auto w-full max-w-[1600px] px-3.5 py-3.5 sm:px-5 sm:py-4">
@@ -322,9 +324,9 @@ export default function AppShell({ title, children }: { title: string; children:
               <div className="mt-4">
                 <ContactIconButtons variant="dark" />
                 <p className="mt-3 text-[13px] leading-6 text-slate-300">
-                  <a className="font-semibold text-white hover:underline" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a>
+                  <a className="inline-block py-1.5 font-semibold text-white hover:underline" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a>
                   <br />
-                  <a className="break-all hover:text-white hover:underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+                  <a className="inline-block break-all py-1.5 hover:text-white hover:underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
                 </p>
               </div>
             </div>
@@ -337,7 +339,7 @@ export default function AppShell({ title, children }: { title: string; children:
               <div key={title}>
                 <b className="text-white">{title}</b>
                 {links.map(([href, label]) => (
-                  <p key={href} className="mt-2"><Link className="hover:text-white hover:underline" href={href}>{label}</Link></p>
+                  <p key={href} className="mt-1"><Link className="inline-block py-1.5 hover:text-white hover:underline" href={href}>{label}</Link></p>
                 ))}
               </div>
             ))}
