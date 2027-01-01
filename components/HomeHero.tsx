@@ -33,7 +33,7 @@ export function FeatureCards() {
               <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
                 {f.chips.map((c) => <span key={c} className="rounded-full border border-[#4D7C63] px-2 py-[3px] text-[7px] font-bold uppercase tracking-wide text-[#064E4B] sm:px-3 sm:py-1 sm:text-[9px]">{c}</span>)}
               </div>
-              <Link className="mt-2.5 inline-flex min-h-8 items-center rounded-full bg-[#064E4B] px-3.5 text-[11px] font-bold text-white transition hover:bg-[#087F65] sm:mt-3.5 sm:min-h-9 sm:px-5 sm:text-[13px]" href={f.href}>{f.cta}</Link>
+              <Link className="mt-2.5 inline-flex min-h-8 items-center rounded-full bg-[#064E4B] px-3.5 text-[11px] font-bold text-white transition hover:bg-[#2563EB] sm:mt-3.5 sm:min-h-9 sm:px-5 sm:text-[13px]" href={f.href}>{f.cta}</Link>
             </div>
           </div>
         </article>

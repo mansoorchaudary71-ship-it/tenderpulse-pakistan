@@ -4,7 +4,7 @@ import { brand } from "@/config/brand";
 /** TenderPulse logo mark: emerald pulse-roof over a navy/black rounded tile. */
 export function LogoMark({ size = 38 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0 drop-shadow-[0_8px_16px_rgba(8,127,101,.35)]">
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0 drop-shadow-[0_8px_16px_rgba(37,99,235,.35)]">
       <defs>
         <linearGradient id="tpLogoBg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#12344C" />
@@ -12,7 +12,7 @@ export function LogoMark({ size = 38 }: { size?: number }) {
         </linearGradient>
         <linearGradient id="tpLogoPulse" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#34D399" />
-          <stop offset="100%" stopColor="#087F65" />
+          <stop offset="100%" stopColor="#2563EB" />
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#tpLogoBg)" />

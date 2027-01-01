@@ -39,11 +39,11 @@ function Col({ title, links }: { title: string; links: [string, string][] }) {
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const { t } = useLanguage();
   return (
-    <div className="pb-[76px] md:pb-0">
-      <header className="bg-white border-b border-line sticky top-0 z-40">
+    <div className="bg-[#ECEEF1] pb-[76px] md:pb-0">
+      <header className="tp-navpanel sticky top-3 z-40 mx-3 mt-3 sm:mx-5">
         <div className="max-w-7xl mx-auto px-3 py-3 flex items-center justify-between gap-2 sm:px-4 sm:gap-4">
-          <Link href="/" aria-label={`${brand.name} — homepage`} className="font-head flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[12px] font-bold text-[15px] min-[430px]:text-lg outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-emerald-600/60"><LogoMark size={38} /><span className="inline-block align-middle leading-[1.05]"><span className="block sm:inline">TenderPulse</span> <span className="block sm:inline">Pakistan</span></span></Link>
-          <nav className="hidden md:flex gap-5 text-sm font-semibold text-muted" aria-label="Main">
+          <Link href="/" aria-label={`${brand.name} — homepage`} className="font-head flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[12px] font-bold text-[15px] text-white min-[430px]:text-lg outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-blue-400/60"><LogoMark size={38} /><span className="inline-block align-middle leading-[1.05]"><span className="block sm:inline">TenderPulse</span> <span className="block sm:inline">Pakistan</span></span></Link>
+          <nav className="tp-pillnav mx-auto hidden md:flex" aria-label="Main">
             <Link href="/tenders/punjab">{t("navTenders")}</Link>
             <span className="tools-menu"><Link href="/dashboard/tools">Tools ▾</Link><span className="tools-dropdown tp-origin-menu-left"><Link href="/dashboard/tools#cdr">CDR Calculator</Link><Link href="/dashboard/tools#pec">PEC Lookup</Link><Link href="/dashboard/tools#boq">BOQ Estimator</Link><Link href="/dashboard/bid-room">Bid Room</Link></span></span>
             <Link href="/pricing">{t("navPricing")}</Link>
@@ -54,7 +54,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             <AuthStatus />
           </div>
         </div>
-        <div className="h-1" style={{background:"linear-gradient(90deg,#102B3F,#087F65)"}} />
+        
       </header>
       <main id="main"><SkeletonHandoff>{children}</SkeletonHandoff></main>
       <footer className="bg-navy text-slate-200 mt-16">

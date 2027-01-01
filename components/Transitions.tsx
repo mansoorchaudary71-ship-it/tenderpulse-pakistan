@@ -114,13 +114,13 @@ export function GlideTabs<T extends string>({
     return () => { ro?.disconnect(); window.removeEventListener("resize", measure); };
   }, [value]);
   return (
-    <div ref={wrap} role="tablist" aria-label={label} className="relative grid w-full gap-1 rounded-full bg-[#F4F6F9] p-1 sm:w-auto" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div ref={wrap} role="tablist" aria-label={label} className="relative grid w-full gap-1 rounded-full bg-[#ECEEF1] p-1 sm:w-auto" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       <span
         aria-hidden
         className="absolute rounded-full border border-[#E3E9EF] shadow-[0_2px_10px_-4px_rgba(22,40,58,.18)]"
         style={{
           left: pill.left, top: pill.top, width: pill.width, height: pill.height, opacity: pill.ready ? 1 : 0,
-          background: dark ? "#FFFFFF" : "#FFFFFF",
+          background: "#2563EB",
           transition: "left .45s cubic-bezier(.16,1.3,.3,1), top .45s cubic-bezier(.16,1.3,.3,1), width .45s cubic-bezier(.16,1.3,.3,1), height .45s cubic-bezier(.16,1.3,.3,1), opacity .2s",
         }}
       />
@@ -132,7 +132,7 @@ export function GlideTabs<T extends string>({
           data-glide={o.value}
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`tp-toggle-squash relative z-10 flex min-h-11 min-w-0 items-center justify-center rounded-full px-4 py-2 text-center text-[12.5px] font-bold leading-tight transition-colors min-[430px]:px-5 min-[430px]:text-[13px] sm:px-5 ${value === o.value ? "text-[#16283A]" : "text-[#7A8699] hover:text-[#16283A]"}`}
+          className={`tp-toggle-squash relative z-10 flex min-h-11 min-w-0 items-center justify-center rounded-full px-4 py-2 text-center text-[12.5px] font-bold leading-tight transition-colors min-[430px]:px-5 min-[430px]:text-[13px] sm:px-5 ${value === o.value ? "text-white" : "text-[#6B7686] hover:text-[#111827]"}`}
         >
           {o.label}
         </button>

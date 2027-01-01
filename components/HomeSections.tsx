@@ -39,14 +39,14 @@ export default function HomeSections() {
       <section aria-label="Civil estimation tools" className="card p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[17px] font-bold text-[#102B3F]">Civil Estimation Tools</h2>
-          <Link className="inline-block py-2 text-[12.5px] font-bold text-[#087F65] hover:underline" href="/dashboard/tools">Open all tools →</Link>
+          <Link className="inline-block py-2 text-[12.5px] font-bold text-[#2563EB] hover:underline" href="/dashboard/tools">Open all tools →</Link>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {tools.map(([href, title, desc]) => (
-            <Link key={href} href={href} className="group rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 transition hover:-translate-y-0.5 hover:border-[#087F65] hover:bg-white">
-              <b className="text-[14.5px] text-[#102B3F] group-hover:text-[#087F65]">{title}</b>
+            <Link key={href} href={href} className="group rounded-[14px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:bg-white">
+              <b className="text-[14.5px] text-[#102B3F] group-hover:text-[#2563EB]">{title}</b>
               <span className="mt-1 block text-[12.5px] leading-relaxed text-[#64748B]">{desc}</span>
-              <span className="mt-2.5 inline-block text-[12.5px] font-bold text-[#087F65]">Open tool →</span>
+              <span className="mt-2.5 inline-block text-[12.5px] font-bold text-[#2563EB]">Open tool →</span>
             </Link>
           ))}
         </div>
@@ -57,13 +57,13 @@ export default function HomeSections() {
         <p className="mt-3 text-[11px] font-bold uppercase tracking-[.12em] text-[#94A3B8]">By province</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {provinces.map((p) => (
-            <Link key={p} href={`/tenders/${p.toLowerCase()}`} className="inline-flex min-h-10 items-center rounded-full border border-[#DCE5EC] bg-white px-4 text-[13px] font-semibold text-[#102B3F] transition hover:border-[#087F65] hover:text-[#087F65]">{p} tenders</Link>
+            <Link key={p} href={`/tenders/${p.toLowerCase()}`} className="inline-flex min-h-10 items-center rounded-full border border-[#DCE5EC] bg-white px-4 text-[13px] font-semibold text-[#102B3F] transition hover:border-[#2563EB] hover:text-[#2563EB]">{p} tenders</Link>
           ))}
         </div>
         <p className="mt-4 text-[11px] font-bold uppercase tracking-[.12em] text-[#94A3B8]">By category</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {categories.map(([href, label]) => (
-            <Link key={href} href={href} className="inline-flex min-h-10 items-center rounded-full border border-[#DCE5EC] bg-white px-4 text-[13px] font-semibold text-[#102B3F] transition hover:border-[#087F65] hover:text-[#087F65]">{label}</Link>
+            <Link key={href} href={href} className="inline-flex min-h-10 items-center rounded-full border border-[#DCE5EC] bg-white px-4 text-[13px] font-semibold text-[#102B3F] transition hover:border-[#2563EB] hover:text-[#2563EB]">{label}</Link>
           ))}
         </div>
       </section>
@@ -75,7 +75,7 @@ export default function HomeSections() {
             <p className="mt-1.5 text-sm leading-relaxed text-slate-200">Starter, Pro Contractor and Enterprise — 7-day free trial, pay by Raast, JazzCash, EasyPaisa or bank transfer. Launch placeholder prices, final pricing confirmed before charging.</p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <Link className="inline-flex min-h-11 items-center rounded-full bg-[#087F65] px-5 text-[13.5px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(8,127,101,.9)] transition hover:-translate-y-0.5 hover:brightness-110" href="/signup">Start 7-Day Free Trial</Link>
+            <Link className="inline-flex min-h-11 items-center rounded-full bg-[#2563EB] px-5 text-[13.5px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(37,99,235,.9)] transition hover:-translate-y-0.5 hover:brightness-110" href="/signup">Start 7-Day Free Trial</Link>
             <Link className="inline-flex min-h-11 items-center rounded-full border border-white/35 bg-white/10 px-5 text-[13.5px] font-bold text-white transition hover:bg-white/20" href="/pricing">See pricing</Link>
             <a className="inline-flex min-h-11 items-center rounded-full border border-white/35 bg-white/10 px-5 text-[13.5px] font-bold text-white transition hover:bg-white/20" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
           </div>
@@ -85,7 +85,7 @@ export default function HomeSections() {
       <section aria-label="Frequently asked questions">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[20px] font-bold tracking-tight text-[#102B3F]">Frequently asked questions</h2>
-          <Link className="inline-block py-2 text-[12.5px] font-bold text-[#087F65] hover:underline" href="/faq">All FAQs →</Link>
+          <Link className="inline-block py-2 text-[12.5px] font-bold text-[#2563EB] hover:underline" href="/faq">All FAQs →</Link>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {faqs.map(([q, a]) => (

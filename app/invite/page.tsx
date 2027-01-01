@@ -62,7 +62,7 @@ function Invite() {
                 : "Accept the invitation to join your firm workspace — shared Bid Room, Compliance Vault and saved searches."}
             </p>
             {!loading && !user && !demo && (
-              <p className="mt-3 text-sm">First <Link className="font-bold text-[#087F65] underline"
+              <p className="mt-3 text-sm">First <Link className="font-bold text-[#2563EB] underline"
                 href={`/login?next=${encodeURIComponent(`/invite?token=${token}`)}`}>log in with the invited email</Link>, then return to this link.</p>)}
             <button type="button" className="btn mt-5 w-full" disabled={busy} onClick={accept}>
               {busy ? "Accepting…" : "Accept invitation"}

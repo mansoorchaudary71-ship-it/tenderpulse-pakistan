@@ -60,8 +60,8 @@ export default function HeaderSearch() {
         }}
         className={`absolute right-0 top-0 z-50 flex h-11 items-center overflow-hidden rounded-full border bg-white transition-all duration-500 [transition-timing-function:cubic-bezier(.16,1.2,.3,1)] ${
           open
-            ? "w-[min(440px,calc(100vw-24px))] max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-2.5 max-sm:w-auto border-[#087F65] shadow-[0_18px_40px_-18px_rgba(8,127,101,.55)] ring-[3px] ring-emerald-100"
-            : "w-11 border-[#DCE5EC] shadow-sm hover:border-[#087F65] hover:bg-[#ECFDF5]"
+            ? "w-[min(440px,calc(100vw-24px))] max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-2.5 max-sm:w-auto border-[#2563EB] shadow-[0_18px_40px_-18px_rgba(37,99,235,.55)] ring-[3px] ring-emerald-100"
+            : "w-11 border-[#DCE5EC] shadow-sm hover:border-[#2563EB] hover:bg-[#EFF6FF]"
         }`}
       >
         <button
@@ -69,7 +69,7 @@ export default function HeaderSearch() {
           aria-label={open ? "Search tenders" : "Open tender search"}
           aria-expanded={open}
           onClick={() => (open ? inputRef.current?.focus() : setOpen(true))}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#087F65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/60"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60"
         >
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
@@ -99,7 +99,7 @@ export default function HeaderSearch() {
         {open && (
           <button
             type="submit"
-            className="m-1 min-h-9 shrink-0 rounded-full bg-[#087F65] px-4 text-[13.5px] font-semibold text-white transition hover:brightness-110 active:scale-[.98]"
+            className="m-1 min-h-9 shrink-0 rounded-full bg-[#2563EB] px-4 text-[13.5px] font-semibold text-white transition hover:brightness-110 active:scale-[.98]"
           >
             Search
           </button>

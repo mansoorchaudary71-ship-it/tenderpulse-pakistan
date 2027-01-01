@@ -13,11 +13,11 @@ import { ContactIconButtons, LogoMark } from "@/components/ContactIcons";
 
 /* Phase 1 — premium SaaS layout shell only (sidebar / header / trial banner).
    Hero, charts, stat cards and tender tables are untouched (later phases).
-   Palette: Deep Navy #102B3F · Emerald #087F65 · Cloud #F8FAFC ·
+   Palette: Deep Navy #102B3F · Emerald #2563EB · Cloud #F8FAFC ·
    Slate #64748B · Amber #F59E0B · Violet #8B5CF6 · Border #E2E8F0 · Text #0F172A */
 
 const NAVY = "#102B3F";
-const EMERALD = "#087F65";
+const EMERALD = "#2563EB";
 
 /* Lucide-style stroke icons (inline, no new dependency), 24 viewBox, stroke 1.8 */
 const paths: Record<string, React.ReactNode> = {
@@ -140,7 +140,7 @@ export default function AppShell({ title, children }: { title: string; children:
       {/* Brand (mobile: right padding reserves space for the close button) */}
       <div className={`shrink-0 px-5 pb-4 pt-5 ${compactable ? "" : "pr-[68px]"}`}>
         <Link href="/" aria-label={`${brand.name} — homepage`} onClick={() => setDrawer(false)}
-          className={`tp-workspace-switch flex items-center gap-2.5 rounded-[12px] outline-none transition focus-visible:ring-2 focus-visible:ring-emerald-600/40 ${compactable ? "justify-center lg:justify-start" : "justify-start"}`}>
+          className={`tp-workspace-switch flex items-center gap-2.5 rounded-[12px] outline-none transition focus-visible:ring-2 focus-visible:ring-blue-600/40 ${compactable ? "justify-center lg:justify-start" : "justify-start"}`}>
           <span className="shrink-0"><LogoMark size={34} /></span>
           <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
             <span className={`font-head block font-bold leading-tight text-[#16283A] ${compactable ? "text-[14.5px] leading-[1.15]" : "text-[14px]"}`}>{brand.name}</span>
@@ -151,8 +151,8 @@ export default function AppShell({ title, children }: { title: string; children:
       {/* New Bid */}
       <div className="shrink-0 px-3 pb-1.5">
         <Magnetic className="block"><Link href="/dashboard/bid-room" aria-label={t("newBid")} onClick={() => setDrawer(false)}
-          className="flex items-center justify-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(8,127,101,.55)] transition hover:brightness-110 active:scale-[.99]"
-          style={{ background: "linear-gradient(135deg,#0A8A6C,#087F65)" }}>
+          className="flex items-center justify-center gap-2 rounded-[10px] px-3 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(37,99,235,.55)] transition hover:brightness-110 active:scale-[.99]"
+          style={{ background: "linear-gradient(135deg,#3B82F6,#2563EB)" }}>
           <Icon name="plus" size={17} />
           <span className={compactable ? "hidden lg:inline" : ""}>{t("newBid").replace(/^＋\s*/, "")}</span>
         </Link></Magnetic>
@@ -170,15 +170,15 @@ export default function AppShell({ title, children }: { title: string; children:
                   <li key={item.href}>
                     <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)} onClick={() => setDrawer(false)}
                       className={`flex items-center gap-3 rounded-[10px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "font-semibold text-[#14201A]" : "text-[#52667A] hover:text-[#16283A]"}`}
-                      style={active ? { background: "#FFFFFF", boxShadow: "0 1px 2px rgba(20,32,26,.06), 0 6px 16px -10px rgba(20,32,26,.25), inset 0 0 0 1px rgba(20,32,26,.04)" } : undefined}>
-                      <span className={active ? "text-[#087F65]" : "text-[#7C8B82]"}><Icon name={item.icon} size={16} /></span>
+                      style={active ? { background: "#EFF6FF", boxShadow: "0 1px 2px rgba(20,32,26,.06), 0 6px 16px -10px rgba(20,32,26,.25), inset 0 0 0 1px rgba(20,32,26,.04)" } : undefined}>
+                      <span className={active ? "text-[#2563EB]" : "text-[#7C8B82]"}><Icon name={item.icon} size={16} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
                       {item.href === "/#all-tenders" && (<span className="ml-auto text-[11px] font-medium text-[#8A978E]">{tenders.length}</span>)}
                       {item.href === "/dashboard/notifications" && unread > 0 && (
                         <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>
                       )}
                       {item.href === "/dashboard/bid-room" && bidBadge > 0 && (
-                        <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#0FA47E] px-1 text-[10px] font-bold text-white">{bidBadge}</span>
+                        <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#3B82F6] px-1 text-[10px] font-bold text-white">{bidBadge}</span>
                       )}
                       <span aria-hidden className={`tp-chev ${compactable ? "hidden lg:block" : ""} ${((item.href === "/dashboard/notifications" && unread > 0) || (item.href === "/dashboard/bid-room" && bidBadge > 0)) ? "" : "ml-auto"}`}>›</span>
                     </Link>
@@ -225,7 +225,7 @@ export default function AppShell({ title, children }: { title: string; children:
 
 
   return (
-    <div className="flex min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A]">
+    <div className="flex min-h-screen overflow-x-clip bg-[#ECEEF1] text-[#0F172A]">
       {/* Desktop full sidebar / tablet compact rail */}
       <aside className="sticky top-0 hidden h-screen w-[224px] shrink-0 p-3 pr-0 lg:block">{sidebar(true)}</aside>
 
@@ -245,16 +245,23 @@ export default function AppShell({ title, children }: { title: string; children:
 
       <div className="min-w-0 flex-1">
         {/* Top header */}
-        <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 shadow-[0_1px_0_rgba(22,40,58,.04)] backdrop-blur-xl backdrop-saturate-150">
+        <header className="tp-navpanel sticky top-3 z-30 mx-3 mt-3 sm:mx-5">
           <div className="flex min-h-[62px] items-center gap-2.5 px-3.5 py-2 sm:gap-3 sm:px-5 lg:h-[64px] lg:py-0">
             <button type="button" aria-label="Open navigation menu" aria-expanded={drawer} onClick={() => setDrawer(true)}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-[#E2E8F0] text-[#0F172A] transition hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50 lg:hidden">
+              className="tp-iconbtn shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 lg:hidden">
               <Icon name="menu" size={20} />
             </button>
-            <div className="min-w-0 flex-1 lg:hidden">
-              <p className="truncate text-[12px] font-medium leading-tight text-[#64748B]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#087F65]">{title}</span></p>
-              <h1 className="truncate text-[18px] font-bold leading-tight lg:text-[19px]" style={{ color: NAVY }}>{title}</h1>
+            <div className="min-w-0 flex-1 xl:flex-none">
+              <p className="truncate text-[12px] font-medium leading-tight text-[#8B96A9]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#60A5FA]">{title}</span></p>
+              <h1 className="truncate text-[20px] font-bold leading-tight text-white lg:text-[24px]">{title}</h1>
             </div>
+            <nav aria-label="Primary" className="tp-pillnav mx-auto hidden xl:flex">
+              <Link href="/" aria-current={pathname === "/" || pathname === "/dashboard" ? "page" : undefined}>{t("sideCommand")}</Link>
+              <Link href="/#all-tenders">{t("sideAllTenders")}</Link>
+              <Link href="/dashboard/bid-room" aria-current={pathname.startsWith("/dashboard/bid-room") ? "page" : undefined}>{t("sideBidRoom")}</Link>
+              <Link href="/dashboard/tools" aria-current={pathname.startsWith("/dashboard/tools") ? "page" : undefined}>{t("sideTools")}</Link>
+              <Link href="/pricing" aria-current={pathname === "/pricing" ? "page" : undefined}>Pricing</Link>
+            </nav>
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
               <HeaderSearch />
               <span className="hidden md:block"><LanguageToggle /></span>
@@ -267,20 +274,20 @@ export default function AppShell({ title, children }: { title: string; children:
                 </select>
               </label>
               <Link href="/dashboard/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
-                className="relative grid h-10 w-10 place-items-center rounded-full text-[#102B3F] text-[#475569] transition hover:bg-[#F8FAFC] hover:text-[#102B3F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087F65]/50">
+                className="tp-iconbtn relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60">
                 <Icon name="alerts" size={19} />
                 {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>}
               </Link>
               {/* Profile / account dropdown */}
               <div className="relative" ref={profileRef}>
                 <button type="button" aria-haspopup="menu" aria-expanded={profile} onClick={() => setProfile((v) => !v)}
-                  className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition hover:bg-[#F8FAFC]">
+                  className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition hover:bg-white/10">
                   <span className="grid h-8 w-8 place-items-center rounded-full text-[13px] font-bold text-white" style={{ background: EMERALD }} aria-hidden="true">
                     {displayName.charAt(0).toUpperCase()}
                   </span>
                   <span className="hidden text-left xl:block">
-                    <span className="block max-w-[140px] truncate text-[13px] font-semibold leading-tight">{loading ? "…" : displayName}</span>
-                    <span className="block text-[11px] leading-tight text-[#64748B]">{planLabel}</span>
+                    <span className="block max-w-[140px] truncate text-[13px] font-semibold leading-tight text-white">{loading ? "…" : displayName}</span>
+                    <span className="block text-[11px] leading-tight text-[#8B96A9]">{planLabel}</span>
                   </span>
                   <span className="hidden text-slate-400 sm:block"><Icon name="chevron" size={15} /></span>
                 </button>

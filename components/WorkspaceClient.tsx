@@ -225,7 +225,7 @@ export function NotificationsClient() {
         <h2 className="font-bold text-sm">{r.title} {!r.read && <span className="badge bg-emerald-50 text-emerald2">New</span>}</h2>
         <p className="text-sm text-muted mt-1">{r.body}</p>
         <span className="flex flex-wrap items-center gap-3">
-          {r.href && <a className="mt-1 inline-block py-1 text-xs font-bold text-[#087F65] underline" href={r.href}>View tenders →</a>}
+          {r.href && <a className="mt-1 inline-block py-1 text-xs font-bold text-[#2563EB] underline" href={r.href}>View tenders →</a>}
           {r.kind === "digest_reminder" && (snoozedDigest
             ? <span className="mt-1 text-xs text-muted" role="status">Snoozed for today — reminder returns tomorrow.</span>
             : <button type="button" className="btn-ghost mt-1 !py-1 text-xs" onClick={() => {

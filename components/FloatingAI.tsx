@@ -100,7 +100,7 @@ export function FloatingAI() {
             <div className="flex flex-wrap gap-1.5">
               {["Closing soon?", "Best match?", "Corrigendum?"].map((q) => (
                 <button key={q} type="button" tabIndex={open ? 0 : -1} onClick={() => askAssistant(q)}
-                  className="rounded-full border border-[#DCE8E2] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#475569] transition hover:border-[#087F65] hover:text-[#087F65] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60">
+                  className="rounded-full border border-[#DCE8E2] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#475569] transition hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60">
                   {q}
                 </button>
               ))}
@@ -109,7 +109,7 @@ export function FloatingAI() {
               <input ref={inputRef} tabIndex={open ? 0 : -1} className="!min-h-[42px] !rounded-full !py-2" value={ask}
                 onChange={(e) => setAsk(e.target.value)} placeholder="Type your question…" aria-label="Ask AI Assistant" />
               <button type="submit" tabIndex={open ? 0 : -1}
-                className="shrink-0 rounded-full bg-gradient-to-r from-[#087F65] to-[#6D28D9] px-4 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(109,40,217,.30)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60">
+                className="shrink-0 rounded-full bg-gradient-to-r from-[#2563EB] to-[#6D28D9] px-4 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(109,40,217,.30)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/60">
                 Ask AI →
               </button>
             </form>
@@ -122,7 +122,7 @@ export function FloatingAI() {
           aria-expanded={open}
           aria-haspopup="dialog"
           onClick={() => setOpen((v) => !v)}
-          className="pointer-events-auto group relative grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#6D28D9] to-[#087F65] text-white shadow-[0_18px_36px_-12px_rgba(109,40,217,.75)] ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-400/50 active:scale-95"
+          className="pointer-events-auto group relative grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#6D28D9] to-[#2563EB] text-white shadow-[0_18px_36px_-12px_rgba(109,40,217,.75)] ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-400/50 active:scale-95"
         >
           <span className={`absolute inset-0 rounded-full bg-violet-400/40 ${open ? "" : "animate-ping [animation-duration:2.4s]"}`} aria-hidden />
           <span className={`relative transition-transform duration-300 ${open ? "rotate-90" : ""}`} aria-hidden>

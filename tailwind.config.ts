@@ -7,14 +7,14 @@ export default {
       colors: {
         // Phase 1 premium SaaS shell tokens
         deepnavy: "#102B3F",
-        emeraldbrand: "#087F65",
+        emeraldbrand: "#2563EB",
         cloudwhite: "#F8FAFC",
         slategrey: "#64748B",
         amberbrand: "#F59E0B",
         violetbrand: "#8B5CF6",
         // Government Procurement SaaS design tokens (exact palette)
         govnavy: "#102B3F",
-        procblue: "#087F65",
+        procblue: "#2563EB",
         procbluehover: "#066B55",
         softblue: "#ECFDF5",
         canvas: "#F8FAFC",
@@ -31,7 +31,7 @@ export default {
         dangerbg: "#FEE2E2",
         // Legacy token names remapped onto the procurement palette so every
         // existing page/component inherits the system without layout changes.
-        emerald2: "#087F65",
+        emerald2: "#2563EB",
         deepgreen: "#102B3F",
         navy: "#102B3F",
         topbar: "#FFFFFF",
@@ -40,7 +40,7 @@ export default {
         indigo2: "#8B5CF6",
         concrete: "#64748B",
         // Shade overrides for utility classes already in use
-        emerald: { 50: "#ECFDF5", 400: "#0FA47E" },
+        emerald: { 50: "#EFF6FF", 400: "#3B82F6" },
         indigo: { 50: "#F5F3FF" },
         amber: { 50: "#FFF4E5", 200: "#FDE68A" },
         red: { 50: "#FEE2E2", 200: "#FECACA" },

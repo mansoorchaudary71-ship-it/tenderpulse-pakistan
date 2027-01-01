@@ -37,7 +37,7 @@ export default function OrgPicker({ value, onChange }: { value: string; onChange
         onChange={(e) => { storeActiveOrganizationId(e.target.value); onChange(e.target.value); }}>
         {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
       </select>
-      <Link className="text-xs font-semibold text-[#087F65] underline" href="/dashboard/team">Manage team</Link>
+      <Link className="text-xs font-semibold text-[#2563EB] underline" href="/dashboard/team">Manage team</Link>
     </span>
   );
 }
