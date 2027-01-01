@@ -287,6 +287,8 @@ function DeadlineBar({ closing, now, tr }: { closing: string; now: number; tr: (
   );
 }
 
+type SheetKey = "all" | "category" | "department" | "province" | "district" | "amount" | "closing" | "pec" | "source" | "status";
+
 export default function DashboardClient() {
   const { t: tr } = useLanguage();
   const [sourcesSel, setSourcesSel] = useState<string[]>([]);
@@ -299,10 +301,9 @@ export default function DashboardClient() {
   const [statusSel, setStatusSel] = useState<string[]>([]);
   const [corrigendumOnly, setCorrigendumOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"closing" | "amount" | "match" | "newest">("closing");
-  const [railOpen, setRailOpen] = useState(false);
+  const [sheet, setSheet] = useState<SheetKey | null>(null);
   const [deptQuery, setDeptQuery] = useState("");
   const [districtQuery, setDistrictQuery] = useState("");
-  const [showAllDepts, setShowAllDepts] = useState(false);
   const [minBudget, setMinBudget] = useState(0);
   const [maxBudget, setMaxBudget] = useState(0);
   const [minMatch, setMinMatch] = useState(0);
@@ -462,8 +463,38 @@ export default function DashboardClient() {
     URL.revokeObjectURL(url);
   }
 
+  useEffect(() => {
+    if (!sheet) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(null); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [sheet]);
   const buyerRows = buyer ? tenders.filter((t) => t.department === buyer) : [];
   const selScore = sel ? matchScore(sel, profile) : null;
+
+  const sheetTitle = sheet === "all" ? tr("filtersWord") : sheet === "category" ? tr("workCategory") : sheet === "department" ? tr("department") : sheet === "province" ? tr("provinceWord") : sheet === "district" ? tr("district") : sheet === "amount" ? `${tr("amountWord")} (${tr("estimatedCostWord")})` : sheet === "closing" ? tr("dateFilter") : sheet === "pec" ? tr("pecCatCode") : sheet === "source" ? tr("sourceWord") : tr("statusWord");
+  const pillBtn = (key: SheetKey, label: string, active: number) => (
+    <button key={key} type="button" aria-haspopup="dialog" aria-expanded={sheet === key} data-on={active > 0} className="tp-drib-pill" onClick={() => setSheet(key)}>
+      {label}{active > 0 ? <span className="tp-drib-check" aria-label={`${active}`}>✓</span> : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="m6 9 6 6 6-6"/></svg>}
+    </button>
+  );
+  const gridPill = (label: string, on: boolean, onClick: () => void, count?: number) => (
+    <button key={label} type="button" aria-pressed={on} data-on={on} className="tp-drib-gridpill" onClick={onClick}>
+      <span className="truncate">{label}</span>{count !== undefined && <span className="tp-drib-count mono">({count})</span>}{on && <span aria-hidden className="tp-drib-tick">✓</span>}
+    </button>
+  );
+  const tagRow = (label: string, on: boolean, onClick: () => void, count: number) => (
+    <button key={label} type="button" aria-pressed={on} data-on={on} className="tp-drib-tagrow" onClick={onClick}>
+      <span className="min-w-0 truncate">{label} <span className="tp-drib-count mono">({count})</span></span>{on && <span aria-hidden className="tp-drib-tick">✓</span>}
+    </button>
+  );
+  const sheetSearch = (value: string, set: (v: string) => void, placeholder: string) => (
+    <span className="relative block">
+      <input type="search" value={value} onChange={(e) => set(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="tp-drib-sheetsearch" />
+      <svg className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-[#6e6d7a]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="m6 15 6-6 6 6"/></svg>
+    </span>
+  );
 
   return (
     <div>
@@ -533,199 +564,157 @@ export default function DashboardClient() {
               options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
           </div>
           {tenderTab === "all" && (
-            <div className="px-4 pb-2 lg:hidden">
-              <button type="button" aria-expanded={railOpen} onClick={() => setRailOpen(!railOpen)}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#B9CBD6] bg-white text-[13.5px] font-bold text-[#102B3F]">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#087F65" strokeWidth="2.2" strokeLinecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-                {tr("filtersWord")}{filterTokens.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#087F65] px-1 text-[11px] font-extrabold text-white">{filterTokens.length}</span>}
-                <span aria-hidden>{railOpen ? "▴" : "▾"}</span>
+          <div className="tp-drib px-4 pb-3">
+            <div className="tp-drib-search" role="search">
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("searchPlaceholder")} aria-label={tr("searchTenders")} />
+              {query && <button type="button" aria-label={tr("clearWord")} onClick={() => setQuery("")} className="tp-drib-clear">×</button>}
+              <span className="tp-drib-scope">{tr("tabAll")}</span>
+              <button type="button" aria-label={tr("searchWord")} className="tp-drib-go" onClick={() => document.getElementById("all-tenders")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
               </button>
             </div>
-          )}
-          <div className={tenderTab === "all" ? "grid lg:grid-cols-[302px_minmax(0,1fr)]" : ""}>
-          {tenderTab === "all" && (
-          <aside aria-label={tr("filtersWord")} className={`tp-rail border-t border-[#EDF2F5] lg:border-e lg:border-t-0 ${railOpen ? "block" : "hidden"} lg:block`}>
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("searchWord")}</span></p>
-              <span className="relative block">
-                <svg className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("searchPlaceholder")} aria-label={tr("searchTenders")} className="!mt-0 !min-h-[42px] !rounded-xl !bg-[#F8FAFC] !ps-9 !pe-9 !text-[13px]" />
-                {query && <button type="button" aria-label={tr("clearWord")} onClick={() => setQuery("")} className="absolute end-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-lg text-[#64748B] hover:bg-slate-100">×</button>}
-              </span>
-            </div>
-
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("amountWord")} ({tr("estimatedCostWord")})</span><b className="mono">{minBudget > 0 || maxBudget > 0 ? `${fmtM(minBudget)} – ${maxBudget > 0 ? fmtM(maxBudget) : "∞"}` : tr("anyAmount")}</b></p>
-              <div className="flex items-center gap-2">
-                <label className="flex-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"><span className="block text-[9.5px] font-extrabold uppercase tracking-[.12em] text-[#94A3B8]">{tr("minimumWord")}</span>
-                  <span className="flex items-baseline gap-1"><span className="text-[11px] font-bold text-[#64748B]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("minimumWord")} value={minBudget ? Math.round(minBudget / 1e6) : ""} placeholder="0" onChange={(e) => setMinBudget(Math.max(0, Math.min(+e.target.value || 0, maxBudget ? maxBudget / 1e6 : amountCapM)) * 1e6)} className="mono !mt-0 !min-h-0 !border-0 !bg-transparent !p-0 !text-[14px] !font-bold" /><span className="text-[11px] font-bold text-[#64748B]">M</span></span></label>
-                <span aria-hidden className="text-[#CBD5E1]">—</span>
-                <label className="flex-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5"><span className="block text-[9.5px] font-extrabold uppercase tracking-[.12em] text-[#94A3B8]">{tr("maximumWord")}</span>
-                  <span className="flex items-baseline gap-1"><span className="text-[11px] font-bold text-[#64748B]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("maximumWord")} value={maxBudget ? Math.round(maxBudget / 1e6) : ""} placeholder={String(amountCapM)} onChange={(e) => setMaxBudget(Math.max(minBudget / 1e6, Math.min(+e.target.value || 0, amountCapM)) * 1e6)} className="mono !mt-0 !min-h-0 !border-0 !bg-transparent !p-0 !text-[14px] !font-bold" /><span className="text-[11px] font-bold text-[#64748B]">M</span></span></label>
-              </div>
-              <div className="tp-dual mt-1.5" dir="ltr">
-                <span className="track" />
-                <span className="fill" style={{ left: `${(minBudget / 1e6 / amountCapM) * 100}%`, right: `${100 - ((maxBudget ? maxBudget / 1e6 : amountCapM) / amountCapM) * 100}%` }} />
-                <input type="range" min={0} max={amountCapM} step={1} aria-label={tr("minimumWord")} value={Math.round(minBudget / 1e6)} onChange={(e) => setMinBudget(Math.min(+e.target.value, maxBudget ? maxBudget / 1e6 : amountCapM) * 1e6)} />
-                <input type="range" min={0} max={amountCapM} step={1} aria-label={tr("maximumWord")} value={maxBudget ? Math.round(maxBudget / 1e6) : amountCapM} onChange={(e) => { const v = +e.target.value; setMaxBudget(v >= amountCapM ? 0 : Math.max(v, minBudget / 1e6) * 1e6); }} />
-              </div>
-              <div className="mono flex justify-between text-[10.5px] font-semibold text-[#94A3B8]" dir="ltr"><span>0</span><span>{Math.round(amountCapM / 4)}M</span><span>{Math.round(amountCapM / 2)}M</span><span>{amountCapM}M+</span></div>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {([[0, 10e6, `${tr("underWord")} 10M`], [10e6, 50e6, "10–50M"], [50e6, 100e6, "50–100M"], [100e6, 0, "100M+"]] as [number, number, string][]).map(([lo, hi, label]) => (
-                  <button key={label} type="button" aria-pressed={amountBand(lo, hi)} data-on={amountBand(lo, hi)} className="tp-fchip" onClick={() => setAmountBand(lo, hi)}>{label}</button>
-                ))}
-              </div>
-            </div>
-
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("provinceWord")}</span></p>
-              <button type="button" aria-pressed={!provincesSel.length} data-on={!provincesSel.length} className="tp-check" onClick={() => { setProvincesSel([]); setDistrictsSel([]); }}>
-                <span className="box" aria-hidden>{!provincesSel.length ? "✓" : ""}</span>{tr("allProvinces")}<span className="cnt mono">{tenders.length}</span></button>
-              {["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((pr) => (
-                <button key={pr} type="button" aria-pressed={provincesSel.includes(pr)} data-on={provincesSel.includes(pr)} className="tp-check" onClick={() => toggleIn(provincesSel, setProvincesSel, pr)}>
-                  <span className="box" aria-hidden>{provincesSel.includes(pr) ? "✓" : ""}</span>{pr}<span className="cnt mono">{countOf((t) => t.province === pr)}</span></button>
+            <div className="tp-drib-related">
+              <span>{tr("relatedWord")}:</span>
+              {workCategories.map((c) => (
+                <button key={c} type="button" aria-pressed={catSel.includes(c)} data-on={catSel.includes(c)} onClick={() => toggleIn(catSel, setCatSel, c)}>{c}</button>
               ))}
             </div>
-
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("district")}</span></p>
-              <input type="search" value={districtQuery} onChange={(e) => setDistrictQuery(e.target.value)} placeholder={tr("searchDistrict")} aria-label={tr("searchDistrict")} className="!mt-0 !min-h-[40px] !rounded-xl !bg-[#F8FAFC] !text-[13px]" />
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {districts.filter((d) => d.toLowerCase().includes(districtQuery.toLowerCase())).map((d) => (
-                  <button key={d} type="button" aria-pressed={districtsSel.includes(d)} data-on={districtsSel.includes(d)} className="tp-fchip" onClick={() => toggleIn(districtsSel, setDistrictsSel, d)}>{d}<span className="cnt mono">{countOf((t) => t.district === d)}</span></button>
-                ))}
-                {!districts.filter((d) => d.toLowerCase().includes(districtQuery.toLowerCase())).length && <p className="text-[12.5px] text-[#94A3B8]">{tr("noMatch")}</p>}
-              </div>
+            <div className="tp-drib-pills" role="group" aria-label={tr("filtersWord")}>
+              <button type="button" aria-haspopup="dialog" aria-label={tr("filtersWord")} className="tp-drib-sliders" onClick={() => setSheet("all")}>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg>
+                {filterTokens.length > 0 && <span className="tp-drib-badge mono">{filterTokens.length}</span>}
+              </button>
+              {pillBtn("category", tr("category"), catSel.length)}
+              {pillBtn("department", tr("department"), deptSel.length)}
+              {pillBtn("province", tr("provinceWord"), provincesSel.length)}
+              {pillBtn("district", tr("district"), districtsSel.length)}
+              {pillBtn("amount", tr("amountWord"), minBudget > 0 || maxBudget > 0 ? 1 : 0)}
+              {pillBtn("closing", tr("closingWord"), (datePreset !== "any" ? 1 : 0) + (dateFrom || dateTo ? 1 : 0) + (dateYear !== "All" ? 1 : 0) + (dateMonth !== "All" ? 1 : 0))}
+              {pillBtn("pec", "PEC", pecSel.length + codesSel.length)}
+              {pillBtn("source", tr("sourceWord"), sourcesSel.length)}
+              {pillBtn("status", tr("statusWord"), statusSel.length + (corrigendumOnly ? 1 : 0) + (minMatch >= 80 ? 1 : 0))}
             </div>
-
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("department")}</span>{deptSel.length > 0 && <b>{deptSel.length}</b>}</p>
-              <span className="relative block">
-                <input type="search" value={deptQuery} onChange={(e) => setDeptQuery(e.target.value)} placeholder={tr("searchDepartment")} aria-label={tr("searchDepartment")} className="!mt-0 !min-h-[40px] !rounded-xl !bg-[#F8FAFC] !pe-9 !text-[13px]" />
-                {deptQuery && <button type="button" aria-label={tr("clearWord")} onClick={() => setDeptQuery("")} className="absolute end-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-lg text-[#64748B] hover:bg-slate-100">×</button>}
-              </span>
-              <div className="mt-1.5">
-                {departments.filter((d) => d.toLowerCase().includes(deptQuery.toLowerCase())).slice(0, showAllDepts || deptQuery ? undefined : 4).map((d) => (
-                  <button key={d} type="button" aria-pressed={deptSel.includes(d)} data-on={deptSel.includes(d)} className="tp-check" onClick={() => toggleIn(deptSel, setDeptSel, d)}>
-                    <span className="box" aria-hidden>{deptSel.includes(d) ? "✓" : ""}</span><span className="min-w-0 truncate">{d}</span><span className="cnt mono">{countOf((t) => t.department === d)}</span></button>
-                ))}
-                {!departments.filter((d) => d.toLowerCase().includes(deptQuery.toLowerCase())).length && <p className="py-1 text-[12.5px] text-[#94A3B8]">{tr("noMatch")}</p>}
-              </div>
-              {departments.length > 4 && !deptQuery && (
-                <button type="button" aria-expanded={showAllDepts} className="mt-1 min-h-9 text-[13px] font-bold text-[#1A6FD4] hover:underline" onClick={() => setShowAllDepts(!showAllDepts)}>{showAllDepts ? tr("showLessWord") : `${tr("showAllDepartments")} ↓`}</button>
-              )}
-            </div>
-
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("workCategory")}</span></p>
-              <div className="flex flex-wrap gap-1.5">
-                {workCategories.map((c) => (
-                  <button key={c} type="button" aria-pressed={catSel.includes(c)} data-on={catSel.includes(c)} className="tp-fchip" onClick={() => toggleIn(catSel, setCatSel, c)}>{c}<span className="cnt mono">{countOf((t) => t.category === c)}</span></button>
-                ))}
-              </div>
-            </div>
-
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("sourceWord")}</span></p>
-              <div className="flex flex-wrap gap-1.5">
-                {sourceOptions.map((src) => (
-                  <button key={src} type="button" aria-pressed={sourcesSel.includes(src)} data-on={sourcesSel.includes(src)} className="tp-fchip" onClick={() => toggleIn(sourcesSel, setSourcesSel, src)}>{src}<span className="cnt mono">{countOf((t) => t.source === src)}</span></button>
-                ))}
-              </div>
-            </div>
-
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("pecCatCode")}</span></p>
-              <div className="flex flex-wrap gap-1.5">
-                {["C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"].map((c) => (
-                  <button key={c} type="button" aria-pressed={pecSel.includes(c)} data-on={pecSel.includes(c)} className="tp-fchip mono" onClick={() => toggleIn(pecSel, setPecSel, c)}>{c}</button>
-                ))}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {codes.map((c) => (
-                  <button key={c} type="button" aria-pressed={codesSel.includes(c)} data-on={codesSel.includes(c)} className="tp-fchip mono" onClick={() => toggleIn(codesSel, setCodesSel, c)}>{c}</button>
-                ))}
-              </div>
-            </div>
-
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("dateFilter")}</span></p>
-              <div className="tp-seg" role="group" aria-label={tr("dateFilter")}>
-                {[["7d", "7d"], ["14d", "14d"], ["30d", "30d"], ["any", tr("all")]].map(([v, label]) => (
-                  <button key={v} type="button" aria-pressed={datePreset === v} data-on={datePreset === v} onClick={() => setDatePreset(v)}>{label}</button>
-                ))}
-              </div>
-              <div className="relative mt-2.5">
-                <button type="button" aria-haspopup="dialog" aria-expanded={calOpen} onClick={() => setCalOpen(!calOpen)}
-                  className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-start text-[13px] font-semibold text-[#102B3F] transition hover:border-[#087F65]">
-                  <span className="mono truncate">{dateFrom || dateTo ? `${dateFrom || "…"} — ${dateTo || "…"}` : `${tr("pickDates")} · ${calMonth.toLocaleDateString("en-GB", { month: "short", year: "numeric" })}`}</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#087F65" strokeWidth="2" aria-hidden><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-                </button>
-                {calOpen && <>
-                  <button type="button" aria-label={tr("close")} className="fixed inset-0 z-[55] cursor-default bg-transparent" onClick={() => setCalOpen(false)} />
-                  <div role="dialog" aria-label={tr("deadlineTimeline")} className="tp-cal-pop !start-0 !end-auto" onKeyDown={(e) => { if (e.key === "Escape") setCalOpen(false); }}>
-                    <div className="mb-2 flex items-center justify-between">
-                      <button type="button" aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-slate-100" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}>‹</button>
-                      <b className="text-[14px] text-[#102B3F]">{calMonth.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</b>
-                      <button type="button" aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-slate-100" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}>›</button>
+          </div>
+          )}
+          {tenderTab === "all" && sheet && (
+            <div className="tp-drib-backdrop" onClick={() => setSheet(null)}>
+              <div role="dialog" aria-modal="true" aria-label={sheetTitle} className="tp-drib-sheet" onClick={(e) => e.stopPropagation()}>
+                <div className="tp-drib-sheethead">
+                  <h3>{sheetTitle}</h3>
+                  <button type="button" aria-label={tr("close")} className="tp-drib-x" onClick={() => setSheet(null)}>×</button>
+                </div>
+                <div className="tp-drib-sheetbody">
+                  {sheet === "category" && <div className="tp-drib-grid">{workCategories.map((c) => gridPill(c, catSel.includes(c), () => toggleIn(catSel, setCatSel, c), countOf((t) => t.category === c)))}</div>}
+                  {sheet === "province" && <div className="tp-drib-grid">
+                    {gridPill(tr("allProvinces"), !provincesSel.length, () => { setProvincesSel([]); setDistrictsSel([]); }, tenders.length)}
+                    {["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((pr) => gridPill(pr, provincesSel.includes(pr), () => toggleIn(provincesSel, setProvincesSel, pr), countOf((t) => t.province === pr)))}
+                  </div>}
+                  {sheet === "source" && <div className="tp-drib-grid">{sourceOptions.map((src) => gridPill(src, sourcesSel.includes(src), () => toggleIn(sourcesSel, setSourcesSel, src), countOf((t) => t.source === src)))}</div>}
+                  {sheet === "department" && <>
+                    {sheetSearch(deptQuery, setDeptQuery, tr("selectDepartments"))}
+                    <div className="tp-drib-taglist">
+                      {departments.filter((d) => d.toLowerCase().includes(deptQuery.toLowerCase())).map((d) => tagRow(d, deptSel.includes(d), () => toggleIn(deptSel, setDeptSel, d), countOf((t) => t.department === d)))}
+                      {!departments.filter((d) => d.toLowerCase().includes(deptQuery.toLowerCase())).length && <p className="tp-drib-empty">{tr("noMatch")}</p>}
                     </div>
-                    <div className="grid grid-cols-7 text-center text-[11px] font-bold text-[#94A3B8]">{["S","M","T","W","T","F","S"].map((d,i)=><span key={i} className="py-1">{d}</span>)}</div>
-                    <div className="grid grid-cols-7">
-                      {Array.from({ length: 42 }, (_, i) => {
-                        const first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
-                        const d = new Date(first); d.setDate(1 - first.getDay() + i);
-                        const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-                        const due = tenders.filter((t) => { const c = new Date(t.closing); return c.getFullYear()===d.getFullYear() && c.getMonth()===d.getMonth() && c.getDate()===d.getDate(); });
-                        const inRange = !!(dateFrom && dateTo && iso >= dateFrom && iso <= dateTo);
-                        const edge = iso === dateFrom || iso === dateTo;
-                        const isToday = d.toDateString() === new Date(now).toDateString();
-                        return <button key={iso} type="button" data-range={inRange} data-edge={edge} data-today={isToday}
-                          aria-label={`${d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}${due.length ? ` — ${due.length} ${tr("tendersWord")}` : ""}`}
-                          className={`tp-cal-day ${d.getMonth() !== calMonth.getMonth() ? "opacity-35" : ""}`}
-                          onClick={() => { if (!dateFrom || (dateFrom && dateTo)) { setDateFrom(iso); setDateTo(""); } else if (iso >= dateFrom) setDateTo(iso); else { setDateTo(dateFrom); setDateFrom(iso); } }}>
-                          {d.getDate()}{due.length > 0 && <span className="tp-cal-dot" style={{ background: urgencyOf(daysLeftOf(due[0].closing, now)).color }} />}
-                        </button>;
-                      })}
+                  </>}
+                  {sheet === "district" && <>
+                    {sheetSearch(districtQuery, setDistrictQuery, tr("selectDistricts"))}
+                    <div className="tp-drib-taglist">
+                      {districts.filter((d) => d.toLowerCase().includes(districtQuery.toLowerCase())).map((d) => tagRow(d, districtsSel.includes(d), () => toggleIn(districtsSel, setDistrictsSel, d), countOf((t) => t.district === d)))}
+                      {!districts.filter((d) => d.toLowerCase().includes(districtQuery.toLowerCase())).length && <p className="tp-drib-empty">{tr("noMatch")}</p>}
                     </div>
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                      <label className="text-[11px]">{tr("fromDate")}<input type="date" className="!min-h-10 !rounded-lg" value={dateFrom} max={dateTo||undefined} onChange={(e)=>setDateFrom(e.target.value)} /></label>
-                      <label className="text-[11px]">{tr("toDate")}<input type="date" className="!min-h-10 !rounded-lg" value={dateTo} min={dateFrom||undefined} onChange={(e)=>setDateTo(e.target.value)} /></label>
+                  </>}
+                  {sheet === "amount" && <>
+                    <div className="tp-drib-grid">
+                      {([[0, 10e6, `${tr("underWord")} 10M`], [10e6, 50e6, "10–50M"], [50e6, 100e6, "50–100M"], [100e6, 0, "100M+"]] as [number, number, string][]).map(([lo, hi, label]) => gridPill(`PKR ${label}`, amountBand(lo, hi), () => setAmountBand(lo, hi)))}
                     </div>
-                    <div className="mt-3 flex gap-2">
-                      <button type="button" className="min-h-11 flex-1 rounded-full border border-[#E2E8F0] font-bold text-[#102B3F]" onClick={() => { setDateFrom(""); setDateTo(""); }}>{tr("clearWord")}</button>
-                      <button type="button" className="min-h-11 flex-1 rounded-full bg-[#087F65] font-bold text-white" onClick={() => setCalOpen(false)}>{tr("applyDates")}</button>
+                    <div className="mt-5 flex items-center gap-2">
+                      <label className="tp-drib-amt"><span>{tr("minimumWord")}</span>
+                        <span className="flex items-baseline gap-1"><span className="text-[11px] font-semibold text-[#6e6d7a]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("minimumWord")} value={minBudget ? Math.round(minBudget / 1e6) : ""} placeholder="0" onChange={(e) => setMinBudget(Math.max(0, Math.min(+e.target.value || 0, maxBudget ? maxBudget / 1e6 : amountCapM)) * 1e6)} className="mono" /><span className="text-[11px] font-semibold text-[#6e6d7a]">M</span></span></label>
+                      <span aria-hidden className="text-[#c9c8d3]">—</span>
+                      <label className="tp-drib-amt"><span>{tr("maximumWord")}</span>
+                        <span className="flex items-baseline gap-1"><span className="text-[11px] font-semibold text-[#6e6d7a]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("maximumWord")} value={maxBudget ? Math.round(maxBudget / 1e6) : ""} placeholder={String(amountCapM)} onChange={(e) => setMaxBudget(Math.max(minBudget / 1e6, Math.min(+e.target.value || 0, amountCapM)) * 1e6)} className="mono" /><span className="text-[11px] font-semibold text-[#6e6d7a]">M</span></span></label>
                     </div>
-                  </div>
-                </>}
-              </div>
-              <div className="mt-2.5 grid grid-cols-2 gap-2">
-                <label className="text-[11px] font-bold text-[#64748B]">{tr("year")}<select className="!min-h-[40px] !rounded-xl !bg-[#F8FAFC] !text-[13px]" value={dateYear} onChange={(e)=>setDateYear(e.target.value)}>{years.map(y=><option key={y} value={y}>{y==="All"?tr("allYears"):y}</option>)}</select></label>
-                <label className="text-[11px] font-bold text-[#64748B]">{tr("month")}<select className="!min-h-[40px] !rounded-xl !bg-[#F8FAFC] !text-[13px]" value={dateMonth} onChange={(e)=>setDateMonth(e.target.value)}><option value="All">{tr("allMonths")}</option>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
+                    <div className="tp-dual mt-2" dir="ltr">
+                      <span className="track" />
+                      <span className="fill" style={{ left: `${(minBudget / 1e6 / amountCapM) * 100}%`, right: `${100 - ((maxBudget ? maxBudget / 1e6 : amountCapM) / amountCapM) * 100}%` }} />
+                      <input type="range" min={0} max={amountCapM} step={1} aria-label={tr("minimumWord")} value={Math.round(minBudget / 1e6)} onChange={(e) => setMinBudget(Math.min(+e.target.value, maxBudget ? maxBudget / 1e6 : amountCapM) * 1e6)} />
+                      <input type="range" min={0} max={amountCapM} step={1} aria-label={tr("maximumWord")} value={maxBudget ? Math.round(maxBudget / 1e6) : amountCapM} onChange={(e) => { const v = +e.target.value; setMaxBudget(v >= amountCapM ? 0 : Math.max(v, minBudget / 1e6) * 1e6); }} />
+                    </div>
+                    <div className="mono flex justify-between text-[10.5px] font-medium text-[#9e9ea7]" dir="ltr"><span>0</span><span>{Math.round(amountCapM / 4)}M</span><span>{Math.round(amountCapM / 2)}M</span><span>{amountCapM}M+</span></div>
+                    <p className="mt-3 text-center text-[13px] font-medium text-[#6e6d7a]">{minBudget > 0 || maxBudget > 0 ? `${fmtM(minBudget)} – ${maxBudget > 0 ? fmtM(maxBudget) : "∞"}` : tr("anyAmount")}</p>
+                  </>}
+                  {sheet === "closing" && <>
+                    <div className="tp-drib-grid">
+                      {([["any", tr("anyDate")], ["today", tr("closingToday")], ["7d", tr("next7")], ["14d", tr("next14")], ["30d", tr("next30")], ["month", tr("thisMonth")], ["year", tr("thisYear")]] as [string, string][]).map(([v, label]) => gridPill(label, datePreset === v, () => setDatePreset(v)))}
+                    </div>
+                    <button type="button" aria-expanded={calOpen} onClick={() => setCalOpen(!calOpen)} className="tp-drib-calbtn">
+                      <span className="mono truncate">{dateFrom || dateTo ? `${dateFrom || "…"} — ${dateTo || "…"}` : tr("pickDates")}</span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#087F65" strokeWidth="2" aria-hidden><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                    </button>
+                    {calOpen && <div className="tp-drib-cal">
+                      <div className="mb-2 flex items-center justify-between">
+                        <button type="button" aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#f3f3f4]" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}>‹</button>
+                        <b className="text-[14px] text-[#0d0c22]">{calMonth.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</b>
+                        <button type="button" aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#f3f3f4]" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}>›</button>
+                      </div>
+                      <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-[#9e9ea7]">{["S","M","T","W","T","F","S"].map((d,i)=><span key={i} className="py-1">{d}</span>)}</div>
+                      <div className="grid grid-cols-7">
+                        {Array.from({ length: 42 }, (_, i) => {
+                          const first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
+                          const d = new Date(first); d.setDate(1 - first.getDay() + i);
+                          const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+                          const due = tenders.filter((t) => { const c = new Date(t.closing); return c.getFullYear()===d.getFullYear() && c.getMonth()===d.getMonth() && c.getDate()===d.getDate(); });
+                          const inRange = !!(dateFrom && dateTo && iso >= dateFrom && iso <= dateTo);
+                          const edge = iso === dateFrom || iso === dateTo;
+                          const isToday = d.toDateString() === new Date(now).toDateString();
+                          return <button key={iso} type="button" data-range={inRange} data-edge={edge} data-today={isToday}
+                            aria-label={`${d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}${due.length ? ` — ${due.length} ${tr("tendersWord")}` : ""}`}
+                            className={`tp-cal-day ${d.getMonth() !== calMonth.getMonth() ? "opacity-35" : ""}`}
+                            onClick={() => { if (!dateFrom || (dateFrom && dateTo)) { setDateFrom(iso); setDateTo(""); } else if (iso >= dateFrom) setDateTo(iso); else { setDateTo(dateFrom); setDateFrom(iso); } }}>
+                            {d.getDate()}{due.length > 0 && <span className="tp-cal-dot" style={{ background: urgencyOf(daysLeftOf(due[0].closing, now)).color }} />}
+                          </button>;
+                        })}
+                      </div>
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <label className="text-[11px] font-medium text-[#6e6d7a]">{tr("fromDate")}<input type="date" className="tp-drib-date" value={dateFrom} max={dateTo||undefined} onChange={(e)=>setDateFrom(e.target.value)} /></label>
+                        <label className="text-[11px] font-medium text-[#6e6d7a]">{tr("toDate")}<input type="date" className="tp-drib-date" value={dateTo} min={dateFrom||undefined} onChange={(e)=>setDateTo(e.target.value)} /></label>
+                      </div>
+                      {(dateFrom || dateTo) && <button type="button" className="mt-2 min-h-10 text-[13px] font-semibold text-[#6e6d7a] hover:text-[#0d0c22]" onClick={() => { setDateFrom(""); setDateTo(""); }}>{tr("clearWord")}</button>}
+                    </div>}
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <label className="text-[11px] font-medium text-[#6e6d7a]">{tr("year")}<select className="tp-drib-date" value={dateYear} onChange={(e)=>setDateYear(e.target.value)}>{years.map(y=><option key={y} value={y}>{y==="All"?tr("allYears"):y}</option>)}</select></label>
+                      <label className="text-[11px] font-medium text-[#6e6d7a]">{tr("month")}<select className="tp-drib-date" value={dateMonth} onChange={(e)=>setDateMonth(e.target.value)}><option value="All">{tr("allMonths")}</option>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
+                    </div>
+                  </>}
+                  {sheet === "pec" && <>
+                    <div className="tp-drib-grid">{["C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"].map((c) => gridPill(c, pecSel.includes(c), () => toggleIn(pecSel, setPecSel, c)))}</div>
+                    <p className="tp-drib-subhead">{tr("code")}</p>
+                    <div className="tp-drib-grid">{codes.map((c) => gridPill(c, codesSel.includes(c), () => toggleIn(codesSel, setCodesSel, c)))}</div>
+                  </>}
+                  {sheet === "status" && <>
+                    <div className="tp-drib-grid">{["New", "Closing Soon", "Extended", "Closed"].map((st) => gridPill(st, statusSel.includes(st), () => toggleIn(statusSel, setStatusSel, st), countOf((t) => (t.status === "Corrigendum Updated" ? "Extended" : t.status) === st)))}</div>
+                    <div className="mt-4">
+                      <button type="button" role="switch" aria-checked={corrigendumOnly} className="tp-drib-switchrow" onClick={() => setCorrigendumOnly(!corrigendumOnly)}>{tr("corrigendumOnly")}<span className="tp-switch" data-on={corrigendumOnly} aria-hidden /></button>
+                      <button type="button" role="switch" aria-checked={minMatch >= 80} className="tp-drib-switchrow" onClick={() => setMinMatch(minMatch >= 80 ? 0 : 80)}>{tr("ai80Only")}<span className="tp-switch" data-on={minMatch >= 80} aria-hidden /></button>
+                    </div>
+                  </>}
+                  {sheet === "all" && <div className="tp-drib-allrows">
+                    {([["category", tr("workCategory"), catSel.join(", ")], ["department", tr("department"), deptSel.join(", ")], ["province", tr("provinceWord"), provincesSel.join(", ")], ["district", tr("district"), districtsSel.join(", ")], ["amount", tr("amountWord"), minBudget > 0 || maxBudget > 0 ? `${fmtM(minBudget)} – ${maxBudget > 0 ? fmtM(maxBudget) : "∞"}` : ""], ["closing", tr("dateFilter"), datePreset !== "any" ? datePreset : dateFrom || dateTo ? `${dateFrom || "…"} — ${dateTo || "…"}` : ""], ["pec", tr("pecCatCode"), [...pecSel, ...codesSel].join(", ")], ["source", tr("sourceWord"), sourcesSel.join(", ")], ["status", tr("statusWord"), statusSel.join(", ")]] as [SheetKey, string, string][]).map(([key, label, summary]) => (
+                      <button key={key} type="button" className="tp-drib-allrow" onClick={() => setSheet(key)}>
+                        <span>{label}</span><span className="tp-drib-allsummary">{summary || tr("all")}</span><span aria-hidden className="tp-drib-chev">›</span>
+                      </button>
+                    ))}
+                    <button type="button" role="switch" aria-checked={corrigendumOnly} className="tp-drib-switchrow" onClick={() => setCorrigendumOnly(!corrigendumOnly)}>{tr("corrigendumOnly")}<span className="tp-switch" data-on={corrigendumOnly} aria-hidden /></button>
+                    <button type="button" role="switch" aria-checked={minMatch >= 80} className="tp-drib-switchrow" onClick={() => setMinMatch(minMatch >= 80 ? 0 : 80)}>{tr("ai80Only")}<span className="tp-switch" data-on={minMatch >= 80} aria-hidden /></button>
+                    <button type="button" className="tp-drib-clearall" onClick={clearAllFilters}>{tr("clearAllFilters")}</button>
+                  </div>}
+                </div>
+                <div className="tp-drib-sheetfoot">
+                  <button type="button" className="tp-drib-apply" onClick={() => setSheet(null)}>{tr("applyWord")}{visibleList.length !== tenders.length ? ` · ${visibleList.length}` : ""}</button>
+                </div>
               </div>
             </div>
-
-            <div className="tp-rail-sec">
-              <p className="tp-rail-label"><span>{tr("statusWord")}</span></p>
-              <div className="flex flex-wrap gap-1.5">
-                {["New", "Closing Soon", "Extended", "Closed"].map((st) => (
-                  <button key={st} type="button" aria-pressed={statusSel.includes(st)} data-on={statusSel.includes(st)} className="tp-fchip" onClick={() => toggleIn(statusSel, setStatusSel, st)}>{st}<span className="cnt mono">{countOf((t) => (t.status === "Corrigendum Updated" ? "Extended" : t.status) === st)}</span></button>
-                ))}
-              </div>
-              <div className="mt-3 space-y-1">
-                <button type="button" role="switch" aria-checked={corrigendumOnly} className="flex min-h-11 w-full items-center justify-between gap-3 text-[13.5px] font-medium text-[#334155]" onClick={() => setCorrigendumOnly(!corrigendumOnly)}>
-                  {tr("corrigendumOnly")}<span className="tp-switch" data-on={corrigendumOnly} aria-hidden /></button>
-                <button type="button" role="switch" aria-checked={minMatch >= 80} className="flex min-h-11 w-full items-center justify-between gap-3 text-[13.5px] font-medium text-[#334155]" onClick={() => setMinMatch(minMatch >= 80 ? 0 : 80)}>
-                  {tr("ai80Only")}<span className="tp-switch" data-on={minMatch >= 80} aria-hidden /></button>
-              </div>
-            </div>
-
-            <div className="tp-rail-sec !border-b-0">
-              <button type="button" className="min-h-12 w-full rounded-full bg-[#087F65] text-[14.5px] font-bold text-white shadow-[0_8px_18px_rgba(8,127,101,.28)] transition hover:bg-[#066B55]"
-                onClick={() => { setRailOpen(false); document.getElementById("all-tenders")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
-                {tr("showTenders")} · <span className="mono">{visibleList.length}</span></button>
-              <button type="button" className="mt-2 min-h-12 w-full rounded-full border border-[#E2E8F0] bg-white text-[14px] font-bold text-[#102B3F] transition hover:border-[#B91C1C] hover:text-[#B91C1C]" onClick={clearAllFilters}>{tr("clearAllFilters")}</button>
-            </div>
-          </aside>
           )}
           <div className="min-w-0">
           {tenderTab === "all" && (
@@ -835,7 +824,6 @@ export default function DashboardClient() {
             </div>
             <span className="mono text-[12px] text-[#64748B]">{tr("page")} {safePage}/{totalPages}</span>
           </nav>
-          </div>
           </div>
         </section>
         </div>
