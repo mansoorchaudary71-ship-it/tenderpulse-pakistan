@@ -276,6 +276,7 @@ export default function DashboardClient() {
   const [profile, setProfile] = useState<FirmProfile>({});
   const [bidCount, setBidCount] = useState(0);
   const [added, setAdded] = useState("");
+  const [tenderTab, setTenderTab] = useState<"latest" | "all">("latest");
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
@@ -286,8 +287,11 @@ export default function DashboardClient() {
       const saved = JSON.parse(localStorage.getItem("tp-bidroom") || "[]");
       setBidCount(Array.isArray(saved) ? saved.length : 0);
     } catch { /* storage unavailable */ }
+    if (window.location.hash === "#all-tenders") setTenderTab("all");
+    const onHash = () => { if (window.location.hash === "#all-tenders") setTenderTab("all"); };
+    window.addEventListener("hashchange", onHash);
     const id = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(id);
+    return () => { clearInterval(id); window.removeEventListener("hashchange", onHash); };
   }, []);
 
   const scored = useMemo(() => tenders.map((t) => { const m = matchScore(t, profile); const hasProfile = !!(profile.pecCodes?.length || profile.pecCategory || profile.districts?.length || profile.maxValue); return { t, score: hasProfile ? m.score : t.matchScore, reasons: hasProfile ? m.reasons : t.matchReasons }; }), [profile]);
@@ -316,6 +320,10 @@ export default function DashboardClient() {
     return true;
   });
 
+  const visibleList = [...list].sort((a, b) =>
+    tenderTab === "latest"
+      ? Number(b.t.status === "New") - Number(a.t.status === "New") || +new Date(a.t.closing) - +new Date(b.t.closing)
+      : +new Date(a.t.closing) - +new Date(b.t.closing));
   const kpis: [string, number, string, string, string, number[], string][] = [
     ["Total Tenders", tenders.length, "#087F65", "#ECFDF5", "▤", [3, 5, 4, 7, 9], "All listings"],
     ["Active Tenders", tenders.filter((t) => t.status !== "Closed").length, "#16A34A", "#E6F4EA", "◉", [2, 4, 5, 6, 8], "Open / new / corrigendum"],
@@ -335,8 +343,8 @@ export default function DashboardClient() {
         localStorage.setItem("tp-bidroom", JSON.stringify(saved));
         setBidCount(saved.length);
       }
-      setAdded(`${t.id} Bid Room mein add ho gaya.`);
-    } catch { setAdded("Browser storage available nahi hai."); }
+      setAdded(`${t.id} added to Bid Room.`);
+    } catch { setAdded("Browser storage is not available."); }
   }
 
   function downloadSummary(t: Tender) {
@@ -366,7 +374,7 @@ export default function DashboardClient() {
             <h2 className="text-[32px] font-bold leading-[1.06] tracking-[-.035em] sm:text-[40px]" style={{ color: "#102B3F" }}>Good afternoon, <span style={{ color: "#087F65" }}>Mansoor</span></h2>
             <p className="mt-2.5 max-w-[440px] text-[15.5px] leading-[1.5] text-[#334155]">Discover the latest tenders, monitor deadlines,<br className="hidden sm:block" /> and get AI-powered recommendations.</p>
             <div className="mt-4 flex flex-wrap gap-2.5">
-              <Link className="inline-flex items-center gap-2 rounded-full bg-[#087F65] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_8px_18px_rgba(8,127,101,.28)] transition hover:-translate-y-0.5 hover:bg-[#066B55]" href="#latest-tenders"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> Explore Tenders <span aria-hidden>→</span></Link>
+              <Link className="inline-flex items-center gap-2 rounded-full bg-[#087F65] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_8px_18px_rgba(8,127,101,.28)] transition hover:-translate-y-0.5 hover:bg-[#066B55]" href="#all-tenders"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> Explore Tenders <span aria-hidden>→</span></Link>
               <Link className="inline-flex items-center gap-2 rounded-full border border-[#B9CBD6] bg-white/90 px-5 py-2.5 text-[13.5px] font-semibold text-[#102B3F] shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-[#087F65]" href="/dashboard/alerts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg> Create Alert</Link>
             </div>
           </div>
@@ -416,10 +424,14 @@ export default function DashboardClient() {
         </div>
 
         <div className="mt-3 grid items-stretch gap-3">
-        <section id="latest-tenders" className="card tp-panel min-w-0 scroll-mt-24 overflow-hidden">
-          <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3.5"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▤</span>Latest Tenders <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{list.length}/{tenders.length}</span></h2><button type="button" className="min-h-9 text-[12px] font-bold text-[#087F65] hover:underline" onClick={() => { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); }}>View All Tenders →</button></div>
+        <section id="all-tenders" className="card tp-panel min-w-0 scroll-mt-24 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-1 pt-3.5">
+            <h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▤</span>{tenderTab === "all" ? tr("tabAll") : tr("tabLatest")} <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{visibleList.length}/{tenders.length}</span></h2>
+            <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => setTenderTab(v as "latest" | "all")}
+              options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
+          </div>
           <div className="grid gap-2.5 p-3 md:hidden">
-            {list.map(({ t, score }) => (
+            {visibleList.map(({ t, score }) => (
               <article key={t.id} className="tp-mobile-tender">
                 <button className="block w-full text-left" onClick={() => { setSel(t); setZoom(1); }}>
                   <span className="flex items-start justify-between gap-2"><b className="text-[14px] leading-snug text-[#102B3F]">{t.title.replace(/^/,"").replace(/ \(preview listing\)$/,"")}</b><span className="shrink-0 rounded-md bg-[#E6F4EA] px-2 py-1 text-[12px] font-bold text-[#15803D]">{score}%</span></span>
@@ -436,12 +448,12 @@ export default function DashboardClient() {
                 </div>
               </article>
             ))}
-            {!list.length && <p className="p-2 text-sm text-muted">{tr("noMatch")}</p>}
+            {!visibleList.length && <p className="p-2 text-sm text-muted">{tr("noMatch")}</p>}
           </div>
           <div className="hidden overflow-x-auto md:block"><table className="tp-table">
             <thead><tr><th>Tender Title</th><th>Department</th><th>Province</th><th>Estimated Value</th><th>Closing Date</th><th>Match Score</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
-              {list.map(({ t, score, reasons }) => (
+              {visibleList.map(({ t, score, reasons }) => (
                 <tr key={t.id}>
                   <td><span className="mr-2 text-[#2563EB]" aria-hidden>▤</span><button className="text-left font-medium hover:text-[#087F65]" style={{ color: "#102B3F" }} onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/^/,"").replace(/ \(preview listing\)$/,"")}</button>
                     </td>
@@ -454,13 +466,13 @@ export default function DashboardClient() {
                   <td className="whitespace-nowrap"><span className="flex gap-1"><button aria-label={tr("addBidRoom")} title={tr("addBidRoom")} className="mr-1 grid h-8 w-8 place-items-center rounded-full bg-[#ECFDF5] font-bold text-[#087F65] transition hover:bg-[#087F65] hover:text-white" onClick={() => addToBidRoom(t)}>+</button><button aria-label="Details" title="Details" className="grid h-8 w-8 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#087F65] hover:text-[#087F65]" onClick={() => { setSel(t); setZoom(1); }}>›</button></span></td>
                 </tr>
               ))}
-              {!list.length && <tr><td colSpan={8} className="text-muted">{tr("noMatch")}</td></tr>}
+              {!visibleList.length && <tr><td colSpan={8} className="text-muted">{tr("noMatch")}</td></tr>}
             </tbody>
           </table></div>
         </section>
         </div>
         <div className="card p-4 mt-4" aria-label="Tender filters">
-          <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 className="font-bold">Tender Filters</h2><p className="text-xs text-muted">Source, province, PEC and budget — live filtering. Keyword search header ke search icon se karein.</p></div>
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 className="font-bold">Tender Filters</h2><p className="text-xs text-muted">Source, province, PEC and budget — live filtering. Use the header search icon for keyword search.</p></div>
           <button className="btn-ghost !py-1.5" onClick={() => { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); }}>Reset filters</button></div>
           {query && <p className="mb-2.5 flex flex-wrap items-center gap-2 text-[13px]"><span className="rounded-full bg-[#ECFDF5] px-3 py-1 font-semibold text-[#087F65]">Search: “{query}”</span><button type="button" className="font-semibold text-[#64748B] underline-offset-2 hover:underline" onClick={() => setQuery("")}>Clear</button></p>}
           <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-5">
@@ -476,8 +488,8 @@ export default function DashboardClient() {
             <option value={0}>{tr("aiAny")}</option><option value={65}>{tr("ai65")}</option><option value={80}>{tr("ai80")}</option></select></label>
           </div>
         </div>
-        <p className="text-xs text-muted mt-2">AI match aap ke saved PEC codes, districts aur budget band se live calculate hota hai{profile.pecCodes?.length ? "" : " — Alerts page par profile set karein, warna baseline score hai"}.</p>
-        {added && <p className="text-sm font-semibold mt-2" style={{ color: "#087F65" }}>{added} <Link className="underline" href="/dashboard/bid-room">Bid Room kholein</Link></p>}
+        <p className="text-xs text-muted mt-2">AI match is calculated live from your saved PEC codes, districts and budget band{profile.pecCodes?.length ? "" : " — set your profile on the Alerts page, otherwise a baseline score is used"}.</p>
+        {added && <p className="text-sm font-semibold mt-2" style={{ color: "#087F65" }}>{added} <Link className="underline" href="/dashboard/bid-room">Open Bid Room</Link></p>}
 
         <div className="mt-4"><AwardTracking /></div>
       </div>
@@ -489,7 +501,7 @@ export default function DashboardClient() {
             <li className="flex justify-between gap-2"><span>Email digest 12:00 PKT</span><span className="badge status-closing">Resend key needed</span></li>
             <li className="flex justify-between gap-2"><span>In-app centre</span><Link className="inline-block py-1.5 font-bold underline" style={{ color: "#087F65" }} href="/dashboard/notifications">Open</Link></li>
           </ul>
-          <p className="text-xs text-muted mt-2">Asal alert digest keys connect honay ke baad chalega.</p></section>
+          <p className="text-xs text-muted mt-2">The live alert digest will run once keys are connected.</p></section>
         <section className="card p-4"><h2 className="font-bold">Quick actions</h2>
           <div className="grid grid-cols-2 gap-2 mt-3 text-sm font-semibold">
             <Link className="btn-ghost text-center" href="/dashboard/bid-room">Bid Room</Link>
@@ -528,7 +540,7 @@ export default function DashboardClient() {
               <div>Provinces: {Array.from(new Set(buyerRows.map((t) => t.province))).join(", ")}</div>
               <div>Corrigendums: <b className="mono">{buyerRows.reduce((a, t) => a + t.corrigendums.length, 0)}</b></div>
             </dl>
-            <p className="text-xs text-muted mt-3">Historical award pattern live award notices ingest honay par ayega — koi winner claim nahi kiya gaya.</p>
+            <p className="text-xs text-muted mt-3">Historical award patterns will appear once live award notices are ingested — no winner is claimed here.</p>
             <div className="grid gap-2 mt-4">
               {buyerRows.map((t) => (
                 <button key={t.id} className="card p-3 text-left" onClick={() => { setBuyer(null); setSel(t); }}>
@@ -574,7 +586,7 @@ export default function DashboardClient() {
                     <p className="font-urdu text-lg text-ink" dir="rtl" lang="ur">{sel.titleUrdu}</p>
                     <p className="text-sm mt-2">{sel.department} · {sel.district}</p>
                     <p className="mono text-xs mt-1">{sel.id} · {sel.source}</p>
-                    <p className="text-xs mt-3">Newspaper/official notice image yahan ayegi.</p>
+                    <p className="text-xs mt-3">The newspaper/official notice image will appear here.</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 mt-4">

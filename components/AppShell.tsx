@@ -53,6 +53,7 @@ type Item = { icon: string; label: DictKey; href: string };
 const groups: { heading: string; items: Item[] }[] = [
   { heading: "Workspace", items: [
     { icon: "command", label: "sideCommand", href: "/dashboard" },
+    { icon: "invoices", label: "sideAllTenders", href: "/#all-tenders" },
     { icon: "bidroom", label: "sideBidRoom", href: "/dashboard/bid-room" },
     { icon: "tools", label: "sideTools", href: "/dashboard/tools" },
     { icon: "alerts", label: "sideAlerts", href: "/dashboard/alerts" },
