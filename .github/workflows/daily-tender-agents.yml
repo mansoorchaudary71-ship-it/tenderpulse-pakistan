@@ -33,24 +33,19 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: automation/requirements.txt
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run PPRA watcher
+      - name: Run portal scout
         if: always()
-        run: python ppra_watcher.py
+        run: python portal_scout.py
 
-      - name: Run e-paper scanner
+      - name: Run e-paper cropper
         if: always()
-        run: python epaper_scanner.py
+        run: python epaper_cropper.py
 
-      - name: Run tender analyst
+      - name: Run civil analyst
         if: always()
-        run: python tender_analyst.py
+        run: python civil_analyst.py
 
-      - name: Run digest sender
+      - name: Run client concierge
         if: always()
-        run: python digest_sender.py
+        run: python client_concierge.py
