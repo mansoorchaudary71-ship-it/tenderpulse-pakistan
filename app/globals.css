@@ -1177,3 +1177,14 @@ aside nav a .ml-auto.grid{background:rgba(255,255,255,.16)!important;color:#fff!
 @media(prefers-reduced-motion:reduce){.tp-pastel-tab,.tp-greet-cta{transition:none}}
 
 .tp-kpi .min-w-0{display:flex;flex-direction:column}.tp-kpi-label{margin-top:0!important;margin-bottom:6px}
+/* Pastel tab press fix: 44px targets, visible active state, section flash */
+.tp-pastel-row{position:relative;z-index:20;padding-bottom:6px}
+.tp-pastel-tab{min-height:44px;display:inline-flex;align-items:center;gap:7px;touch-action:manipulation;cursor:pointer}
+.tp-pastel-tab:active{transform:scale(.97)}
+.tp-pastel-dot{width:7px;height:7px;border-radius:999px;background:currentColor;flex:0 0 auto}
+.tp-range button{min-height:38px;min-width:44px;touch-action:manipulation;cursor:pointer}
+.tp-greet-art{pointer-events:none}
+#tp-overview,#tp-analytics,#tp-reports,#all-tenders{scroll-margin-top:96px}
+@keyframes tpSectionOpen{0%{box-shadow:0 0 0 0 rgba(37,99,235,.55)}100%{box-shadow:0 0 0 14px rgba(37,99,235,0)}}
+.tp-section-open{animation:tpSectionOpen 1.1s ease-out 2;border-radius:18px}
+@media(prefers-reduced-motion:reduce){.tp-section-open{animation:none;outline:2px solid #2563EB;outline-offset:2px}}

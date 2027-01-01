@@ -612,6 +612,27 @@ export default function DashboardClient() {
     </span>
   );
 
+  const openPastel = (label: string) => {
+    setPastelTab(label);
+    if (label === "Latest Tenders") { setTenderTab("latest"); clearAllFilters(); }
+    if (label === "All Tenders") setTenderTab("all");
+    const targetId = label === "Latest Tenders" || label === "All Tenders" ? "all-tenders"
+      : label === "Analytics" ? "tp-analytics"
+      : label === "Reports" ? "tp-reports" : "tp-overview";
+    /* Wait two frames so the tender list re-renders (filters mount/unmount
+       changes page height) before scrolling — scrolling immediately landed
+       on the pre-render position and looked like the tab did nothing. */
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.classList.remove("tp-section-open");
+      void el.offsetWidth;
+      el.classList.add("tp-section-open");
+      window.setTimeout(() => el.classList.remove("tp-section-open"), 2600);
+    }));
+  };
+
   return (
     <div>
       <div className="min-w-0">
@@ -639,20 +660,14 @@ export default function DashboardClient() {
           </div>
         </section>
         <div className="tp-pastel-row" role="tablist" aria-label="Dashboard views">
-          {[["Overview","#2563EB","#fff"],["Latest Tenders","#DBEAFE","#1D4ED8"],["All Tenders","#D1FAE5","#047857"],["Analytics","#FEF3C7","#B45309"],["Reports","#EDE9FE","#6D28D9"]].map(([label,bg,fg])=>(
-            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} className="tp-pastel-tab" style={pastelTab===label?{background:"#2563EB",color:"#fff"}:{background:bg,color:fg}}
-              onClick={() => { setPastelTab(label);
-                if (label==="Latest Tenders") { setTenderTab("latest"); clearAllFilters(); document.getElementById("all-tenders")?.scrollIntoView({behavior:"smooth"}); }
-                else if (label==="All Tenders") { setTenderTab("all"); document.getElementById("all-tenders")?.scrollIntoView({behavior:"smooth"}); }
-                else if (label==="Analytics") document.getElementById("tp-analytics")?.scrollIntoView({behavior:"smooth"});
-                else if (label==="Reports") document.getElementById("tp-reports")?.scrollIntoView({behavior:"smooth"});
-                else window.scrollTo({top:0,behavior:"smooth"});
-              }}>{label}</button>))}
+          {[["Overview","#DBEAFE","#1D4ED8","tp-overview"],["Latest Tenders","#E0E7FF","#4338CA","all-tenders"],["All Tenders","#D1FAE5","#047857","all-tenders"],["Analytics","#FEF3C7","#B45309","tp-analytics"],["Reports","#EDE9FE","#6D28D9","tp-reports"]].map(([label,bg,fg,target])=>(
+            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className="tp-pastel-tab" style={pastelTab===label?{background:bg,color:fg,boxShadow:"inset 0 0 0 2px currentColor,0 12px 24px -14px rgba(23,29,61,.55)"}:{background:bg,color:fg}}
+              onClick={() => openPastel(label)}>{pastelTab===label && <span aria-hidden className="tp-pastel-dot" />}{label}</button>))}
           <span className="tp-range" role="group" aria-label="Chart range">
-            {([7,30,90] as const).map(r=><button key={r} type="button" aria-pressed={chartRange===r} data-on={chartRange===r} onClick={()=>setChartRange(r)}>{r}d</button>)}
+            {([7,30,90] as const).map(r=><button key={r} type="button" aria-pressed={chartRange===r} data-on={chartRange===r} onClick={()=>{setChartRange(r);openPastel("Analytics");}}>{r}d</button>)}
           </span>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div id="tp-overview" className="mt-3 grid scroll-mt-28 grid-cols-2 gap-3 lg:grid-cols-4">
           {kpis.map(([l, v, c, bg, icon, spark, desc], i) => (
             <VelocityTilt key={l} className={`card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4 ${i===2?"tp-warm":""}`} style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
               <div className="flex items-center gap-3.5">
@@ -698,7 +713,7 @@ export default function DashboardClient() {
         <section id="all-tenders" className="card tp-panel min-w-0 scroll-mt-24 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-1 pt-3.5">
             <h2 className="text-[15px] font-bold"><span className="mr-2 text-[#2563EB]">▤</span>{tenderTab === "all" ? tr("tabAll") : tr("tabLatest")} <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{visibleList.length}/{tenders.length}</span></h2>
-            <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => { const tab = v as "latest" | "all"; setTenderTab(tab); if (tab === "latest") clearAllFilters(); }}
+            <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => { const tab = v as "latest" | "all"; setTenderTab(tab); setPastelTab(tab === "all" ? "All Tenders" : "Latest Tenders"); if (tab === "latest") clearAllFilters(); }}
               options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
             <button type="button" role="switch" aria-checked={cardView} aria-label="Card view" onClick={() => setCardView(!cardView)} className="flex min-h-11 items-center gap-2.5 rounded-full px-2 text-[13px] font-semibold text-[#334155]">
               Card view <span className="tp-switch" data-on={cardView} aria-hidden />
