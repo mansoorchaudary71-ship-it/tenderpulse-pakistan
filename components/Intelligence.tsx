@@ -51,18 +51,53 @@ export function DepartmentStrip(){
   </section>;
 }
 
-/** Regional demand analytics by province (ConstructConnect/Dodge pattern), sample-derived. */
-export function RegionalAnalytics(){
-  const max=Math.max(1,...regionalAnalytics.map(r=>r.volume));
-  return <section aria-label="Regional demand analytics" className="card p-4">
-    <div className="flex items-center justify-between gap-2"><h2 className="font-bold">Regional demand</h2></div>
-    <div className="space-y-3 mt-3">{regionalAnalytics.map(r=><div key={r.province}>
-      <div className="flex justify-between text-xs"><span className="font-semibold">{r.province}</span>
-      <span className="mono">{r.count} tender{r.count===1?"":"s"} · {fmtPKR(r.volume)}</span></div>
-      <div className="h-2 bg-slate-100 rounded mt-1"><div className="h-2 rounded bg-emerald2" style={{width:Math.round(r.volume/max*100)+"%"}}/></div>
-      <div className="text-[11px] text-muted mt-0.5">{r.topCategory}{r.closingSoon?` · ${r.closingSoon} closing soon`:""}{r.corrigendums?` · ${r.corrigendums} corrigendum`:""}</div>
-    </div>)}</div>
+
+/** Compact PKR for ranked rows: PKR 92.0M / PKR 1.2B / PKR 500K. Exact figure stays in the tooltip. */
+export function fmtCompactPKR(n:number){
+  if(Math.abs(n)>=1e9) return "PKR "+(n/1e9).toFixed(1)+"B";
+  if(Math.abs(n)>=1e6) return "PKR "+(n/1e6).toFixed(1)+"M";
+  if(Math.abs(n)>=1e3) return "PKR "+Math.round(n/1e3)+"K";
+  return fmtPKR(n);
+}
+
+export type RankedItem={key:string;label:string;meta?:string;count:number;barValue:number;display:string;tip:string};
+
+/**
+ * Plausible-style inside-text horizontal bar list: no separate progress track —
+ * a soft translucent fill sits behind the row text, proportional to the top item.
+ * Exact figures live in a hover/focus/tap tooltip so rows stay single-line on mobile.
+ */
+export function RankedBarList({title,subtitle,ariaLabel,leftHeader,items,footer,tone="emerald"}:{
+  title:string;subtitle?:string;ariaLabel:string;leftHeader:string;items:RankedItem[];footer?:string;tone?:"emerald"|"indigo";
+}){
+  const max=Math.max(1,...items.map(i=>i.barValue));
+  return <section aria-label={ariaLabel} className={`card tp-ranked-card tp-rank-${tone} p-4`}>
+    <div className="flex items-center justify-between gap-2"><h2 className="font-bold">{title}</h2></div>
+    {subtitle?<p className="text-xs text-muted mt-0.5">{subtitle}</p>:null}
+    <div className="tp-rank-head" aria-hidden="true"><span>{leftHeader}</span><span className="tp-rank-head-right"><span>Tenders</span><span>Demand</span></span></div>
+    <ul className="tp-rank-list">{items.map(i=><li key={i.key}>
+      <div className="tp-rank-row" tabIndex={0} role="note" aria-label={`${i.label}${i.meta?`, ${i.meta}`:""} — ${i.count} tender${i.count===1?"":"s"}, ${i.tip}`}>
+        <span className="tp-rank-fill" style={{width:Math.max(4,Math.round(i.barValue/max*100))+"%"}} aria-hidden="true"/>
+        <span className="tp-rank-label">{i.label}{i.meta?<span className="tp-rank-meta">{" \u2022 "}{i.meta}</span>:null}</span>
+        <span className="tp-rank-count mono">{i.count} tender{i.count===1?"":"s"}</span>
+        <span className="tp-rank-value mono">{i.display}</span>
+        <span className="tp-rank-tip mono" aria-hidden="true">{i.tip}</span>
+      </div>
+    </li>)}</ul>
+    {footer?<p className="tp-rank-footer">{footer}</p>:null}
   </section>;
+}
+
+/** Regional demand analytics by province — inside-text ranked bar list. */
+export function RegionalAnalytics(){
+  const items=[...regionalAnalytics].sort((a,b)=>b.volume-a.volume).map(r=>({
+    key:r.province,label:r.province,
+    meta:[r.topCategory!=="\u2014"?r.topCategory:null,r.closingSoon?`${r.closingSoon} closing soon`:null,r.corrigendums?`${r.corrigendums} corrigendum`:null].filter(Boolean).join(" \u00b7 ")||undefined,
+    count:r.count,barValue:r.volume,display:fmtCompactPKR(r.volume),
+    tip:`Total: ${fmtPKR(r.volume)} | Avg: ${fmtPKR(r.count?Math.round(r.volume/r.count):0)}`,
+  }));
+  return <RankedBarList title="Regional demand" ariaLabel="Regional demand analytics" leftHeader="Region" items={items}
+    footer="Live ranking updates after verified PPRA / EPADS / newspaper ingestion."/>;
 }
 
 /** Historical award/result tracking (BidAssist pattern) — placeholder workflow, sample-labelled, no winner claimed. */
@@ -81,17 +116,13 @@ export function AwardTracking(){
   </section>;
 }
 
-/** Department demand bars (ConstructConnect/Dodge pattern), sample-derived. */
+/** Department demand — inside-text ranked bar list (indigo tint). */
 export function DepartmentAnalytics(){
-  const max=Math.max(1,...departmentIntelligence.map(d=>d.volume));
-  return <section aria-label="Department demand analytics" className="card p-4">
-    <div className="flex items-center justify-between gap-2"><h2 className="font-bold">Department demand</h2></div>
-    <div className="space-y-3 mt-3">{departmentIntelligence.map(d=><div key={d.department}>
-      <div className="flex justify-between text-xs gap-2"><span className="font-semibold">{d.department}</span>
-      <span className="mono">{d.count} · {fmtPKR(d.volume)}</span></div>
-      <div className="h-2 bg-slate-100 rounded mt-1"><div className="h-2 rounded bg-indigo2" style={{width:Math.round(d.volume/max*100)+"%"}}/></div>
-      <div className="text-[11px] text-muted mt-0.5">Avg {fmtPKR(Math.round(d.volume/d.count))} · {d.provinces.join(", ")}</div>
-    </div>)}</div>
-    <p className="text-[11px] text-muted mt-2">Live ranking: NHA, C&amp;W, Local Govt, WAPDA, Irrigation, PHED after verified ingestion.</p>
-  </section>;
+  const items=departmentIntelligence.map(d=>({
+    key:d.department,label:d.department,meta:d.provinces.join(", "),
+    count:d.count,barValue:d.volume,display:fmtCompactPKR(d.volume),
+    tip:`Total: ${fmtPKR(d.volume)} | Avg: ${fmtPKR(Math.round(d.volume/d.count))}`,
+  }));
+  return <RankedBarList title="Department demand" ariaLabel="Department demand analytics" leftHeader="Department / Region" tone="indigo" items={items}
+    footer="Live ranking: NHA, C&W, Local Govt, WAPDA, Irrigation, PHED after verified ingestion."/>;
 }

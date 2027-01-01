@@ -3,9 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
 import { tenders, fmtPKR, type Tender } from "@/lib/data";
-import { AwardTracking, CorrigendumBadge, DepartmentAnalytics, MatchBadge, RegionalAnalytics, StatusBadge } from "@/components/Intelligence";
+import { AwardTracking, CorrigendumBadge, DepartmentAnalytics, MatchBadge, RankedBarList, RegionalAnalytics, StatusBadge, fmtCompactPKR } from "@/components/Intelligence";
 import heroImg from "@/public/hero-pakistan.svg";
-import robotImg from "@/public/ai-robot.svg";
 import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
 import { GlideTabs, VelocityTilt } from "@/components/Transitions";
 
@@ -278,8 +277,6 @@ export default function DashboardClient() {
   const [bidCount, setBidCount] = useState(0);
   const [added, setAdded] = useState("");
   const [now, setNow] = useState(Date.now());
-  const [ask, setAsk] = useState("");
-  const [messages, setMessages] = useState<{role:"user"|"assistant";text:string}[]>([]);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -327,22 +324,8 @@ export default function DashboardClient() {
   ];
   const sourceRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.source)))
     .map((s) => [s, tenders.filter((t) => t.source === s).length] as [string, number]).sort((a, b) => b[1] - a[1]);
-  const provinceRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.province)))
-    .map((pr) => [pr, tenders.filter((t) => t.province === pr).length] as [string, number]);
   const distributionRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.province)))
     .map((pr) => [pr, tenders.filter((t) => t.province === pr).reduce((sum, t) => sum + t.estimatedCost, 0)] as [string, number]);
-  function askAssistant(q: string) {
-    const reply = (text: string) => setMessages((m) => [...m.slice(-5), { role: "user", text: q }, { role: "assistant", text }]);
-    const s = q.toLowerCase();
-    const closing = tenders.filter((t) => t.status === "Closing Soon");
-    const best = [...scored].sort((a, b) => b.score - a.score)[0];
-    if (s.includes("closing") || s.includes("band")) reply(closing.length ? `${closing.length} tender closing soon hai: ${closing.map((t) => `${t.title} (${t.district})`).join("; ")}` : "Data mein koi closing-soon tender nahi hai.");
-    else if (s.includes("match") || s.includes("best")) reply(best ? `Sab se zyada match ${best.score}% hai: ${best.t.title} — ${best.reasons.join(", ")}.` : "Match data available nahi hai.");
-    else if (s.includes("corrigendum")) reply(`${tenders.filter((t) => t.corrigendums.length).length} tender par corrigendum linked hai. Details card mein dekhein.`);
-    else if (s.includes("cdr")) reply("CDR aam tor par estimated cost ka 2% ya 5% hota hai — exact % official notice se verify karein. Tools page par calculator hai.");
-    else reply(`Data mein ${tenders.length} tenders hain (${provinceRows.map(([p, v]) => `${p} ${v}`).join(", ")}). Closing, match ya corrigendum poochein.`);
-  }
-
   function addToBidRoom(t: Tender) {
     try {
       const saved = JSON.parse(localStorage.getItem("tp-bidroom") || "[]");
@@ -432,7 +415,7 @@ export default function DashboardClient() {
             </ul></section>
         </div>
 
-        <div className="mt-3 grid items-stretch gap-3 xl:grid-cols-[1fr_300px]">
+        <div className="mt-3 grid items-stretch gap-3">
         <section className="card tp-panel min-w-0 overflow-hidden">
           <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3.5"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▤</span>Latest Tenders <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{list.length}/{tenders.length}</span></h2><Link className="text-[12px] font-bold text-[#087F65] hover:underline" href="/tenders">View All Tenders →</Link></div>
           <div className="grid gap-2.5 p-3 md:hidden">
@@ -474,24 +457,6 @@ export default function DashboardClient() {
               {!list.length && <tr><td colSpan={8} className="text-muted">{tr("noMatch")}</td></tr>}
             </tbody>
           </table></div>
-        </section>
-        <section className="card tp-ai relative overflow-hidden p-4">
-          <div className="flex items-center gap-2"><span className="text-[#087F65]">✦</span><h2 className="text-[15px] font-bold">AI Assistant</h2><span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#087F65]">Beta</span></div>
-          <div className="relative mt-1 min-h-[148px]">
-            <img src={robotImg.src} alt="Friendly AI assistant robot" className="absolute -left-3 bottom-0 h-[152px] w-[122px] object-cover object-top [mask-image:linear-gradient(to_bottom,black_88%,transparent)]" />
-            <div className="absolute right-0 top-3 w-[132px] rounded-[14px] rounded-bl-[4px] border border-[#DCE8E2] bg-white p-3 text-[12.5px] leading-snug text-[#102B3F] shadow-[0_8px_20px_rgba(16,43,63,.10)]">Find tenders matching your preferences?</div>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {["Closing soon?", "Best match?", "Corrigendum?"].map((q) => (
-              <button key={q} className="rounded-full border border-[#DCE8E2] bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-[#475569] hover:border-[#087F65] hover:text-[#087F65]" onClick={() => { setAsk(q); askAssistant(q); }}>{q}</button>
-            ))}
-          </div>
-          <form className="mt-2.5 flex gap-2" onSubmit={(e) => { e.preventDefault(); askAssistant(ask); }}>
-            <input className="!min-h-[40px] !rounded-full !py-2" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Sawal likhein…" aria-label="Ask assistant" />
-            <button className="shrink-0 rounded-full bg-[#087F65] px-4 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(8,127,101,.25)] transition hover:bg-[#066B55]" type="submit">Ask AI →</button>
-          </form>
-          {messages.length > 0 && <div className="tp-chat mt-2.5 space-y-2" role="log" aria-live="polite">{messages.map((m,i)=><p key={i} className={m.role==="user"?"tp-bubble-user":"tp-bubble-ai"}>{m.text}</p>)}</div>}
-          <p className="mt-2 text-[10px] text-[#64748B]">Jawab dashboard data se banta hai.</p>
         </section>
         </div>
         <div className="card p-4 mt-4" aria-label="Tender filters">
@@ -538,10 +503,12 @@ export default function DashboardClient() {
             <li>● Digest scheduled 12:00 PM PKT</li>
             <li>● Bid Room: <span className="mono">{bidCount}</span> shortlisted</li>
           </ul></div>
-        <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="font-bold">Tender Sources</h2><p className="text-xs text-muted">PPRA, EPADS and newspaper share</p></div></div>
-            <ul className="space-y-3 mt-3">{sourceRows.map(([s, v]) => (
-              <li key={s}><div className="flex justify-between text-sm"><span className="font-semibold">{s}</span><span className="mono">{v} · {Math.round(v / tenders.length * 100)}%</span></div>
-              <div className="tp-sourcebar mt-1"><i style={{ width: `${v / tenders.length * 100}%` }} /></div></li>))}</ul></section>
+        <RankedBarList title="Tender Sources" subtitle="PPRA, EPADS and newspaper share" ariaLabel="Tender sources demand" leftHeader="Source"
+          items={sourceRows.map(([src, v]) => { const vol = tenders.filter((t) => t.source === src).reduce((a, t) => a + t.estimatedCost, 0); return {
+            key: src, label: src, meta: `${Math.round(v / tenders.length * 100)}% share`, count: v, barValue: vol,
+            display: fmtCompactPKR(vol), tip: `Total: ${fmtPKR(vol)} | Avg: ${fmtPKR(Math.round(vol / Math.max(1, v)))}`,
+          }; })}
+          footer="Source ranking updates after verified portal and newspaper ingestion." />
         <DepartmentAnalytics />
         <RegionalAnalytics />
         <div className="card p-4"><h2 className="font-bold">{tr("sources")}</h2>
