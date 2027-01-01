@@ -7,6 +7,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { brand } from "@/config/brand";
 import { track } from "@/lib/analytics";
 import heroImg from "@/public/hero-pakistan.svg";
+import { LogoMark } from "@/components/ContactIcons";
 
 /* Playful tender mascots: eyes follow the email, look away on password. */
 function Mascots({ look, away }: { look: number; away: boolean }) {
@@ -72,7 +73,7 @@ function Form({ mode }: { mode: "login" | "signup" }) {
           <div aria-hidden className="absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-[#FACC15]/25 blur-3xl" />
           <div className="relative">
             <Link href="/" aria-label={`${brand.name} — homepage`} className="inline-flex items-center gap-2.5 rounded-full outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70">
-              <svg width="34" height="26" viewBox="0 0 48 36" aria-hidden="true"><path d="M24 2 44 22l-7 7L24 16 11 29 4 22Z" fill="#0FA47E"/><path d="M24 16 37 29l-5 5-8-8-8 8-5-5Z" fill="#087F65" opacity=".72"/></svg>
+              <LogoMark size={38} />
               <span className="font-head text-[17px] font-bold !text-white">{brand.name}</span>
             </Link>
             <h2 className="mt-8 max-w-[340px] text-[30px] font-bold leading-[1.12] !text-white">

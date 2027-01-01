@@ -78,97 +78,182 @@ function LineChart() {
 }
 
 function Doughnut({ rows }: { rows: [string, number][] }) {
-  // 3D extruded pie: elliptical top faces + darker side walls, hover/focus lift.
-  const palette: [string, string][] = [
-    ["#2563EB", "#1E40AF"], ["#16A34A", "#166534"], ["#8B5CF6", "#6D28D9"],
-    ["#F59E0B", "#B45309"], ["#94A3B8", "#64748B"],
-  ];
+  // Reference-style 3D infographic pie: every province is a tall extruded
+  // annular segment. Segment angle AND extrusion height both encode its
+  // share of estimated tender value; hover/focus/click lifts and enlarges it.
   const [active, setActive] = useState<number | null>(null);
   const total = Math.max(1, rows.reduce((a, [, v]) => a + v, 0));
-  let acc = 0;
-  const segs = rows.map(([name, v], i) => {
-    const start = (acc / total) * 360; acc += v; const end = (acc / total) * 360;
-    return { name, v, top: palette[i % palette.length][0], side: palette[i % palette.length][1], start, end, mid: (start + end) / 2 };
+  const ranked = [...rows].sort((a, b) => b[1] - a[1]);
+  // Arrange the five provinces like the reference infographic (small green
+  // slice at the top, largest purple slice on the right, blue/orange at the
+  // front, red at upper-left) while keeping angles/heights data-true.
+  const arranged = ranked.length === 5
+    ? [ranked[3], ranked[4], ranked[0], ranked[1], ranked[2]]
+    : ranked;
+  const palette = [
+    { top: "#F43F5E", side: "#BE123C", cut: "#9F1239" }, // red
+    { top: "#65C51F", side: "#3F8F0B", cut: "#357A09" }, // green
+    { top: "#C77DDB", side: "#9B59B6", cut: "#7E3FA3" }, // purple
+    { top: "#55B9DC", side: "#2589C7", cut: "#1D6FA8" }, // blue
+    { top: "#F6A83B", side: "#E67E22", cut: "#C75B12" }, // orange
+    { top: "#2DD4BF", side: "#0F766E", cut: "#115E59" },
+  ];
+  let acc = ranked.length === 5 ? 271 : 0;
+  const segs = arranged.map(([name, v], i) => {
+    const share = v / total;
+    const start = acc; acc += share * 360; const end = acc;
+    return {
+      name, v, share, start, end, mid: (start + end) / 2,
+      height: 30 + share * 165,
+      ...palette[i % palette.length],
+    };
   });
-  const cx = 84, cy = 62, rx = 66, ry = 42, irx = 36, iry = 23, depth = 15;
+  const cx = 180, baseY = 198, rx = 116, ry = 60, irx = 50, iry = 26;
   const pt = (a: number, rX: number, rY: number, dy = 0) =>
-    [cx + rX * Math.cos((a - 90) * Math.PI / 180), cy + dy + rY * Math.sin((a - 90) * Math.PI / 180)] as const;
-  const topPath = (a0: number, a1: number) => {
+    [cx + rX * Math.cos((a - 90) * Math.PI / 180), baseY + dy + rY * Math.sin((a - 90) * Math.PI / 180)] as const;
+  const arcPath = (a0: number, a1: number, rX: number, rY: number, dy: number) => {
     const e = Math.min(a1, a0 + 359.9), large = e - a0 > 180 ? 1 : 0;
-    const [x0, y0] = pt(a0, rx, ry), [x1, y1] = pt(e, rx, ry);
-    const [ix1, iy1] = pt(e, irx, iry), [ix0, iy0] = pt(a0, irx, iry);
-    return `M ${x0} ${y0} A ${rx} ${ry} 0 ${large} 1 ${x1} ${y1} L ${ix1} ${iy1} A ${irx} ${iry} 0 ${large} 0 ${ix0} ${iy0} Z`;
+    const [x0, y0] = pt(a0, rX, rY, dy), [x1, y1] = pt(e, rX, rY, dy);
+    return { d: `M ${x0} ${y0} A ${rX} ${rY} 0 ${large} 1 ${x1} ${y1}`, x0, y0, x1, y1, large, e };
   };
-  const sidePath = (a0: number, a1: number) => {
-    const e = Math.min(a1, a0 + 359.9), large = e - a0 > 180 ? 1 : 0;
-    const [x0, y0] = pt(a0, rx, ry), [x1, y1] = pt(e, rx, ry);
-    const [bx1, by1] = pt(e, rx, ry, depth), [bx0, by0] = pt(a0, rx, ry, depth);
-    return `M ${x0} ${y0} A ${rx} ${ry} 0 ${large} 1 ${x1} ${y1} L ${bx1} ${by1} A ${rx} ${ry} 0 ${large} 0 ${bx0} ${by0} Z`;
+  const topPath = (sg: typeof segs[number]) => {
+    const outer = arcPath(sg.start, sg.end, rx, ry, -sg.height);
+    const [ix1, iy1] = pt(outer.e, irx, iry, -sg.height);
+    const [ix0, iy0] = pt(sg.start, irx, iry, -sg.height);
+    return `${outer.d} L ${ix1} ${iy1} A ${irx} ${iry} 0 ${outer.large} 0 ${ix0} ${iy0} Z`;
   };
-  const shown = active !== null ? segs[active] : segs.slice().sort((a, b) => b.v - a.v)[0];
+  const wallPath = (sg: typeof segs[number], rX: number, rY: number) => {
+    const top = arcPath(sg.start, sg.end, rX, rY, -sg.height);
+    const [bx1, by1] = pt(top.e, rX, rY, 0);
+    const [bx0, by0] = pt(sg.start, rX, rY, 0);
+    return `${top.d} L ${bx1} ${by1} A ${rX} ${rY} 0 ${top.large} 0 ${bx0} ${by0} Z`;
+  };
+  const cutPath = (sg: typeof segs[number], a: number) => {
+    const [ox, oy] = pt(a, rx, ry, -sg.height);
+    const [ix, iy] = pt(a, irx, iry, -sg.height);
+    const [bix, biy] = pt(a, irx, iry, 0);
+    const [box, boy] = pt(a, rx, ry, 0);
+    return `M ${ox} ${oy} L ${ix} ${iy} L ${bix} ${biy} L ${box} ${boy} Z`;
+  };
   const pct = (v: number) => Math.round((v / total) * 100);
+  const shown = active !== null ? segs[active] : ranked.length ? segs.find((sg) => sg.name === ranked[0][0]) : undefined;
+  const labelPos: [number, number][] = [[48, 118], [148, 24], [310, 82], [308, 276], [54, 276]];
+  const renderOrder = segs
+    .map((sg, i) => ({ sg, i }))
+    .sort((a, b) => Math.sin((a.sg.mid - 90) * Math.PI / 180) - Math.sin((b.sg.mid - 90) * Math.PI / 180));
+  const ordered = active === null ? renderOrder : [...renderOrder.filter(({ i }) => i !== active), ...renderOrder.filter(({ i }) => i === active)];
+
   return (
     <div>
-      <div className="flex flex-col items-start gap-2 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-3">
-        <svg viewBox="0 0 168 132" className="w-[138px] shrink-0 overflow-visible" role="group" aria-label="Tenders by province, 3D pie chart. Tab through segments or use the legend.">
-          <ellipse cx={cx} cy={cy + depth + ry - 4} rx={rx - 4} ry={13} fill="#0F172A" opacity="0.14" />
-          {segs.map((sg, i) => {
-            const lift = active === i;
-            const dx = lift ? Math.cos((sg.mid - 90) * Math.PI / 180) * 7 : 0;
-            const dy = lift ? Math.sin((sg.mid - 90) * Math.PI / 180) * 5 - 7 : 0;
-            return (
-              <g
-                key={sg.name}
-                tabIndex={0}
-                role="button"
-                aria-label={`${sg.name}: ${sg.v} tenders, ${pct(sg.v)} percent`}
-                aria-pressed={lift}
-                className="cursor-pointer outline-none"
-                style={{
-                  transform: `translate(${dx}px, ${dy}px) scale(${lift ? 1.045 : 1})`,
-                  transformOrigin: `${cx}px ${cy}px`,
-                  transition: "transform .35s cubic-bezier(.16,1,.3,1), filter .35s",
-                  filter: lift ? "drop-shadow(0 12px 10px rgba(15,23,42,.35)) brightness(1.07)" : "drop-shadow(0 3px 3px rgba(15,23,42,.18))",
-                }}
-                onMouseEnter={() => setActive(i)}
-                onMouseLeave={() => setActive(null)}
-                onFocus={() => setActive(i)}
-                onBlur={() => setActive(null)}
-                onClick={() => setActive(i)}
-              >
-                <path d={sidePath(sg.start, sg.end)} fill={sg.side} />
-                <path d={topPath(sg.start, sg.end)} fill={sg.top} stroke="#FFFFFF" strokeWidth={lift ? 2.4 : 1.6} strokeLinejoin="round">
-                  <title>{sg.name}: {sg.v} tenders ({pct(sg.v)}%)</title>
-                </path>
-              </g>
-            );
-          })}
-          <text x={cx} y={cy - 1} textAnchor="middle" fontSize="19" fontWeight="800" fill="#102B3F" pointerEvents="none">{shown ? pct(shown.v) : 0}%</text>
-          <text x={cx} y={cy + 14} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569" pointerEvents="none">{shown?.name}</text>
-        </svg>
-        <ul className="grid w-full grid-cols-1 gap-0.5 text-[12.5px] min-[420px]:w-auto min-[420px]:flex-1">
+      <svg viewBox="0 0 360 300" className="mx-auto w-full max-w-[360px] overflow-visible" role="group"
+        aria-label="Tender value distribution by province, 3D pie chart. Hover, tap or tab through segments; taller segments hold a larger share.">
+        <defs>
           {segs.map((sg, i) => (
-            <li key={sg.name}>
-              <button
-                type="button"
-                aria-pressed={active === i}
-                onMouseEnter={() => setActive(i)}
-                onMouseLeave={() => setActive(null)}
-                onFocus={() => setActive(i)}
-                onBlur={() => setActive(null)}
-                onClick={() => setActive(i)}
-                className={`flex w-full items-center rounded-lg px-2 py-1 text-left transition ${active === i ? "bg-[#F1F5F9] font-bold text-[#102B3F]" : "text-[#334155] hover:bg-[#F8FAFC]"}`}
-              >
-                <span className="mr-2 inline-block h-3 w-3 shrink-0 rounded-[4px] shadow-inner" style={{ background: `linear-gradient(180deg, ${sg.top} 55%, ${sg.side} 55%)` }} />
+            <linearGradient key={sg.name} id={`tpPieTop${i}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity=".38" />
+              <stop offset="42%" stopColor={sg.top} />
+              <stop offset="100%" stopColor={sg.side} />
+            </linearGradient>
+          ))}
+          {segs.map((sg, i) => (
+            <linearGradient key={`${sg.name}-side`} id={`tpPieSide${i}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={sg.top} />
+              <stop offset="100%" stopColor={sg.cut} />
+            </linearGradient>
+          ))}
+          <radialGradient id="tpPieShadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#0F172A" stopOpacity=".28" />
+            <stop offset="72%" stopColor="#0F172A" stopOpacity=".13" />
+            <stop offset="100%" stopColor="#0F172A" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        <ellipse cx={cx} cy={baseY + ry + 8} rx={rx + 18} ry={20} fill="url(#tpPieShadow)" />
+
+        {ordered.map(({ sg, i }) => {
+          const lift = active === i;
+          const dx = lift ? Math.cos((sg.mid - 90) * Math.PI / 180) * 9 : 0;
+          const dy = lift ? Math.sin((sg.mid - 90) * Math.PI / 180) * 6 - 15 : 0;
+          const small = sg.share < 0.12;
+          const [px, py] = small ? pt(sg.mid, 108, 56, -sg.height - 16) : pt(sg.mid, 80, 42, -sg.height);
+          return (
+            <g
+              key={sg.name}
+              tabIndex={0}
+              role="button"
+              aria-label={`${sg.name}: PKR ${Math.round(sg.v / 1e6)} million estimated tender value, ${pct(sg.v)} percent`}
+              aria-pressed={lift}
+              className="cursor-pointer outline-none"
+              style={{
+                transform: `translate(${dx}px, ${dy}px) scale(${lift ? 1.06 : 1})`,
+                transformOrigin: `${cx}px ${baseY}px`,
+                transition: "transform .42s cubic-bezier(.16,1,.3,1), filter .42s",
+                filter: lift
+                  ? "drop-shadow(0 22px 16px rgba(15,23,42,.38)) brightness(1.08) saturate(1.08)"
+                  : "drop-shadow(0 7px 6px rgba(15,23,42,.20))",
+              }}
+              onMouseEnter={() => setActive(i)}
+              onMouseLeave={() => setActive(null)}
+              onFocus={() => setActive(i)}
+              onBlur={() => setActive(null)}
+              onClick={() => setActive(i)}
+            >
+              <path d={wallPath(sg, rx, ry)} fill={`url(#tpPieSide${i})`} />
+              <path d={wallPath(sg, irx, iry)} fill={sg.cut} opacity=".92" />
+              <path d={cutPath(sg, sg.start)} fill={sg.cut} />
+              <path d={cutPath(sg, sg.end)} fill={sg.side} />
+              <path d={topPath(sg)} fill={`url(#tpPieTop${i})`} stroke="#FFFFFF" strokeWidth={lift ? 2.6 : 1.7} strokeLinejoin="round">
+                <title>{sg.name}: PKR {Math.round(sg.v / 1e6)}M ({pct(sg.v)}%)</title>
+              </path>
+              <text x={px} y={py + 7} textAnchor="middle" fontSize={small ? 16 : lift ? 23 : 20} fontWeight="800"
+                fill={small ? sg.side : "#FFFFFF"} stroke={small ? "none" : "rgba(15,23,42,.18)"} strokeWidth=".6" pointerEvents="none"
+                style={{ transition: "font-size .3s" }}>
+                {pct(sg.v)}%
+              </text>
+            </g>
+          );
+        })}
+
+        {segs.map((sg, i) => {
+          const [lx, ly] = labelPos[i] ?? [cx + 145 * Math.cos((sg.mid - 90) * Math.PI / 180), baseY + 88 * Math.sin((sg.mid - 90) * Math.PI / 180)];
+          const [sx, sy] = pt(sg.mid, 102, 53, -sg.height);
+          const dotY = ly + 13;
+          const elbowY = i === 1 ? dotY : sy;
+          return (
+            <g key={`${sg.name}-label`} pointerEvents="none" opacity={active === null || active === i ? 1 : .48}
+              style={{ transition: "opacity .3s" }}>
+              <polyline points={`${sx},${sy} ${lx},${elbowY} ${lx},${dotY}`} fill="none"
+                stroke={active === i ? sg.side : "#334155"} strokeWidth={active === i ? 2 : 1.25} />
+              <circle cx={lx} cy={dotY} r={active === i ? 5 : 4} fill={sg.top} stroke="#FFFFFF" strokeWidth="1.6" />
+              <text x={lx} y={ly} textAnchor="middle" fontSize="12.5" fontWeight={active === i ? 800 : 700} fill="#334155">
                 {sg.name}
-                <b className="mono ml-auto pl-2">{pct(sg.v)}%</b>
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+
+      <ul className="mt-1 grid grid-cols-2 gap-1 text-[12px]">
+        {ranked.map(([name, v]) => {
+          const i = segs.findIndex((sg) => sg.name === name);
+          const sg = segs[i];
+          return (
+            <li key={name}>
+              <button type="button" aria-pressed={active === i}
+                onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)}
+                onFocus={() => setActive(i)} onBlur={() => setActive(null)} onClick={() => setActive(i)}
+                className={`flex w-full items-center rounded-lg px-2 py-1.5 text-left transition ${active === i ? "bg-[#F1F5F9] font-bold text-[#102B3F] shadow-sm" : "text-[#334155] hover:bg-[#F8FAFC]"}`}>
+                <span className="mr-1.5 inline-block h-3 w-3 shrink-0 rounded-[4px] shadow-inner"
+                  style={{ background: `linear-gradient(180deg, ${sg.top} 52%, ${sg.side} 52%)` }} />
+                <span>{name}</span>
+                <b className="mono ml-auto pl-1">{pct(v)}%</b>
               </button>
             </li>
-          ))}
-        </ul>
-      </div>
-      <p aria-live="polite" className="mt-1 min-h-5 text-[12px] font-semibold text-[#475569]">
-        {shown ? `${shown.name}: ${shown.v} tender${shown.v === 1 ? "" : "s"} · ${pct(shown.v)}% of ${total} ` : ""}
+          );
+        })}
+      </ul>
+      <p aria-live="polite" className="mt-1.5 min-h-5 text-center text-[12px] font-semibold text-[#475569]">
+        {shown ? `${shown.name}: PKR ${Math.round(shown.v / 1e6)}M estimated value · ${pct(shown.v)}% of PKR ${Math.round(total / 1e6)}M` : ""}
       </p>
     </div>
   );
@@ -244,6 +329,8 @@ export default function DashboardClient() {
     .map((s) => [s, tenders.filter((t) => t.source === s).length] as [string, number]).sort((a, b) => b[1] - a[1]);
   const provinceRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.province)))
     .map((pr) => [pr, tenders.filter((t) => t.province === pr).length] as [string, number]);
+  const distributionRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.province)))
+    .map((pr) => [pr, tenders.filter((t) => t.province === pr).reduce((sum, t) => sum + t.estimatedCost, 0)] as [string, number]);
   function askAssistant(q: string) {
     const reply = (text: string) => setMessages((m) => [...m.slice(-5), { role: "user", text: q }, { role: "assistant", text }]);
     const s = q.toLowerCase();
@@ -324,11 +411,11 @@ export default function DashboardClient() {
           ))}
         </div>
 
-        <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.5fr_1.18fr_.82fr_1fr]">
+        <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
           <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">▥</span>Tender Analytics</h2></div></div>
             <LineChart /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#2563EB]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#16A34A]"/>Active Tenders</span></p></section>
-          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">◉</span>Tender Distribution</h2></div></div>
-            <div className="mt-2"><Doughnut rows={provinceRows} /></div></section>
+          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · taller slice = larger share</p></div></div>
+            <div className="mt-2"><Doughnut rows={distributionRows} /></div></section>
           <section className="card tp-panel tp-dash-panel min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#087F65]">⚡</span>Quick Actions</h2>
             <div className="grid grid-cols-2 gap-2.5 mt-3 text-center text-[13px] font-semibold">
               <Link className="tp-quick" href="/dashboard"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4a7 7 0 1 0 4.9 12.3L21 21"/></svg></span>Search Tenders</Link>

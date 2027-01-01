@@ -9,6 +9,7 @@ import { LanguageToggle, useLanguage, type DictKey } from "@/lib/i18n";
 import { tenders } from "@/lib/data";
 import { Magnetic, SkeletonHandoff } from "@/components/Transitions";
 import HeaderSearch from "@/components/HeaderSearch";
+import { ContactIconButtons, LogoMark } from "@/components/ContactIcons";
 
 /* Phase 1 — premium SaaS layout shell only (sidebar / header / trial banner).
    Hero, charts, stat cards and tender tables are untouched (later phases).
@@ -128,7 +129,7 @@ export default function AppShell({ title, children }: { title: string; children:
       <div className={`shrink-0 px-5 pb-4 pt-5 ${compactable ? "" : "pr-[68px]"}`}>
         <Link href="/" aria-label={`${brand.name} — homepage`} onClick={() => setDrawer(false)}
           className={`flex flex-col rounded-[10px] outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70 ${compactable ? "items-center text-center" : "items-start text-left"}`}>
-          <svg width="46" height="34" viewBox="0 0 48 36" aria-hidden="true" className="mb-1.5"><path d="M24 2 44 22l-7 7L24 16 11 29 4 22Z" fill="#0FA47E"/><path d="M24 16 37 29l-5 5-8-8-8 8-5-5Z" fill="#087F65" opacity=".72"/></svg>
+          <span className="mb-1.5"><LogoMark size={46} /></span>
           <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
             <span className={`font-head block font-bold leading-tight !text-white ${compactable ? "text-[19px] leading-[1.08]" : "text-[15px]"}`}>{brand.name}</span>
             <span className="mt-1 block text-[10.5px] leading-tight text-slate-400">{t("sideTagline")}</span>
@@ -310,6 +311,26 @@ export default function AppShell({ title, children }: { title: string; children:
         <main id="main" className="mx-auto w-full max-w-[1600px] px-3.5 py-3.5 sm:px-5 sm:py-4">
           <AuthGate><SkeletonHandoff>{children}</SkeletonHandoff></AuthGate>
         </main>
+        <footer className="mx-3.5 mb-4 mt-2 overflow-hidden rounded-[20px] bg-[#07151F] text-slate-200 shadow-[0_24px_45px_-24px_rgba(3,20,15,.7)] sm:mx-5">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-5">
+            <Link href="/" aria-label={`${brand.name} — homepage`} className="flex items-center gap-3 rounded-[12px] outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70">
+              <LogoMark size={42} />
+              <span>
+                <span className="font-head block text-[15px] font-bold leading-tight !text-white">{brand.name}</span>
+                <span className="block text-[11.5px] text-emerald-100/60">Command Center · PEC Tenders</span>
+              </span>
+            </Link>
+            <p className="min-w-[220px] flex-1 text-[12.5px] leading-relaxed text-slate-300">
+              Support ke liye WhatsApp, call ya email karein.
+              <span className="mt-0.5 block font-semibold text-white">{brand.phone} · <a className="break-all hover:underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a></span>
+            </p>
+            <ContactIconButtons variant="dark" />
+          </div>
+          <div className="flex flex-wrap gap-2 border-t border-white/10 px-5 py-3 text-[11.5px] text-slate-400">
+            <span>© 2026 {brand.name}</span>
+            <span className="ml-auto">PPRA · EPADS · Jang · Dawn · Nawaiwaqt · Express</span>
+          </div>
+        </footer>
       </div>
     </div>
   );

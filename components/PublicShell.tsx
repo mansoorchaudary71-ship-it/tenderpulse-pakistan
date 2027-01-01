@@ -5,6 +5,7 @@ import AuthStatus from "@/components/AuthStatus";
 import { LanguageToggle, useLanguage } from "@/lib/i18n";
 import { SkeletonHandoff } from "@/components/Transitions";
 import HeaderSearch from "@/components/HeaderSearch";
+import { ContactIconButtons, LogoMark } from "@/components/ContactIcons";
 
 const provinces = ["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"];
 const categories: [string, string][] = [
@@ -40,7 +41,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
     <div className="pb-[76px] md:pb-0">
       <header className="bg-white border-b border-line sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-3 py-3 flex items-center justify-between gap-2 sm:px-4 sm:gap-4">
-          <Link href="/" aria-label={`${brand.name} — homepage`} className="font-head shrink-0 whitespace-nowrap rounded-[8px] font-bold text-[15px] min-[430px]:text-lg outline-none transition hover:opacity-80 focus-visible:ring-2 focus-visible:ring-emerald-600/60"><span className="text-emerald2" aria-hidden="true">●</span> <span className="inline-block align-middle leading-[1.05]"><span className="block sm:inline">TenderPulse</span> <span className="block sm:inline">Pakistan</span></span></Link>
+          <Link href="/" aria-label={`${brand.name} — homepage`} className="font-head flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[12px] font-bold text-[15px] min-[430px]:text-lg outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-emerald-600/60"><LogoMark size={38} /><span className="inline-block align-middle leading-[1.05]"><span className="block sm:inline">TenderPulse</span> <span className="block sm:inline">Pakistan</span></span></Link>
           <nav className="hidden md:flex gap-5 text-sm font-semibold text-muted" aria-label="Main">
             <Link href="/tenders/punjab">{t("navTenders")}</Link>
             <span className="tools-menu"><Link href="/dashboard/tools">Tools ▾</Link><span className="tools-dropdown tp-origin-menu-left"><Link href="/dashboard/tools#cdr">CDR Calculator</Link><Link href="/dashboard/tools#pec">PEC Lookup</Link><Link href="/dashboard/tools#boq">BOQ Estimator</Link><Link href="/dashboard/bid-room">Bid Room</Link></span></span>
@@ -58,12 +59,15 @@ export default function PublicShell({ children }: { children: React.ReactNode })
       <footer className="bg-navy text-slate-200 mt-16">
         <div className="max-w-7xl mx-auto px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
           <div>
-            <Link href="/" aria-label={`${brand.name} — homepage`} className="rounded-[6px] font-bold text-white outline-none transition hover:opacity-80 focus-visible:ring-2 focus-visible:ring-white/70">{brand.name}</Link>
+            <Link href="/" aria-label={`${brand.name} — homepage`} className="flex items-center gap-2.5 rounded-[12px] font-bold text-white outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70"><LogoMark size={40} /><span>{brand.name}</span></Link>
             <p className="mt-2 text-slate-300 leading-6">Independent tender intelligence by {brand.owner}. Not a government department. Always verify from the official notice.</p>
-            <div className="flex flex-col gap-2 mt-4">
-              <a className="btn text-center" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp {brand.phone}</a>
-              <a className="btn-ghost text-center" href={`tel:${brand.phoneHref}`}>Call {brand.phone}</a>
-              <a className="btn-ghost text-center break-all" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+            <div className="mt-4">
+              <ContactIconButtons variant="dark" />
+              <p className="mt-3 text-[13px] leading-6 text-slate-300">
+                <a className="font-semibold text-white hover:underline" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a>
+                <br />
+                <a className="break-all hover:text-white hover:underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+              </p>
             </div>
           </div>
           <Col title="Provinces" links={provinces.map(p => [`/tenders/${p.toLowerCase()}`, `${p} tenders`] as [string, string])} />
