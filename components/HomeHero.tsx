@@ -35,28 +35,23 @@ export default function HomeHero() {
       </div>
       <div className="hero-slide min-w-0"><TenderPreview /></div>
     </section>
-    <section className="max-w-7xl mx-auto px-4 pb-14 space-y-5">
+    <section className="mx-auto max-w-7xl space-y-4 px-3 pb-14 sm:px-4">
       {feats.map((f, i) => (
-        <article key={f.title} className={`num-card overflow-hidden rounded-[22px] border border-emerald-300/15 shadow-[0_28px_55px_-24px_rgba(3,20,15,.75)] ${i % 2 ? "reveal-even" : "reveal-odd"}`} style={{ animationDelay: `${i * 0.12}s`, background: f.card }}>
-          <div className={`flex flex-col ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}>
-            <div className="relative min-h-[190px] shrink-0 overflow-hidden md:min-h-[240px] md:w-[42%]" style={{ background: f.grad }}>
+        <article key={f.title} className={`num-card overflow-hidden rounded-[14px] ${i % 2 ? "reveal-even" : "reveal-odd"}`} style={{ animationDelay: `${i * 0.12}s`, background: i % 2 ? "#FBFBEF" : "#C9E7A7" }}>
+          <div className="grid grid-cols-[30px_33%_minmax(0,1fr)] items-stretch gap-2.5 p-3 sm:grid-cols-[52px_300px_minmax(0,1fr)] sm:gap-5 sm:p-5 lg:grid-cols-[58px_350px_minmax(0,1fr)]">
+            <div className="pt-0.5 text-[19px] font-bold leading-none tracking-tight text-[#064E4B] sm:text-[27px]" style={{fontFamily:'"Arial Narrow","Plus Jakarta Sans",sans-serif'}} aria-hidden>0{i + 1}</div>
+            <div className="relative min-h-[128px] overflow-hidden rounded-[7px] sm:min-h-[150px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={f.img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-75 [filter:grayscale(.55)_contrast(1.08)]" style={{ objectPosition: f.pos }} />
-              <span className="absolute inset-0 mix-blend-multiply" style={{ background: "linear-gradient(160deg,rgba(6,78,59,.25),rgba(4,20,15,.72))" }} />
-              <span className="absolute inset-0" style={{ background: `linear-gradient(${i % 2 ? "270deg" : "90deg"},transparent 35%,rgba(5,13,20,.72))` }} />
-              <span className="absolute start-4 top-4 grid h-11 w-11 place-items-center rounded-2xl bg-black/55 text-xl font-bold shadow-lg ring-1 ring-emerald-300/30 backdrop-blur" style={{ color: f.accent }} aria-hidden>{f.glyph}</span>
-              <span className="mono absolute bottom-3 end-4 text-5xl font-bold text-emerald-100/30" aria-hidden>0{i + 1}</span>
+              <img src={f.img} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: f.pos }} />
+              <span className="absolute bottom-2 left-2 rounded-full bg-[#064E4B]/95 px-2.5 py-1 text-[8px] font-bold uppercase tracking-wide text-white sm:bottom-3 sm:left-3 sm:px-3.5 sm:text-[10px]">{f.chips[0]}</span>
             </div>
-            <div className="relative flex flex-1 flex-col justify-center p-6 md:p-8">
-              <span className="idx" style={{ color: f.accent }}>0{i + 1} — TenderPulse</span>
-              <h2 className="mt-1 text-2xl font-bold !text-white">{f.title}</h2>
-              <p className="mt-2 max-w-xl text-emerald-50/70">{f.desc}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {f.chips.map((c) => <span key={c} className="rounded-full px-3 py-1 text-xs font-bold ring-1 ring-emerald-300/20" style={{ background: f.tint, color: f.accent }}>{c}</span>)}
+            <div className="min-w-0 py-0.5 sm:py-1">
+              <h2 className="text-[15px] font-bold uppercase leading-[1.15] tracking-[.01em] !text-[#064E4B] sm:text-[22px]" style={{fontFamily:'"Arial Narrow","Plus Jakarta Sans",sans-serif'}}>{f.title}</h2>
+              <p className="mt-1.5 text-[11px] leading-[1.45] text-[#17352F] sm:mt-2 sm:max-w-[620px] sm:text-[14px]">{f.desc}</p>
+              <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-3 sm:gap-2">
+                {f.chips.map((c) => <span key={c} className="rounded-full border border-[#4D7C63] px-2 py-[3px] text-[7px] font-bold uppercase tracking-wide text-[#064E4B] sm:px-3 sm:py-1 sm:text-[9px]">{c}</span>)}
               </div>
-              <div className="mt-5">
-                <Link className="btn" href={f.href}>{f.cta} <span aria-hidden>→</span></Link>
-              </div>
+              <Link className="mt-2.5 inline-flex min-h-8 items-center rounded-full bg-[#064E4B] px-3.5 text-[11px] font-bold text-white transition hover:bg-[#087F65] sm:mt-3.5 sm:min-h-9 sm:px-5 sm:text-[13px]" href={f.href}>{f.cta}</Link>
             </div>
           </div>
         </article>
