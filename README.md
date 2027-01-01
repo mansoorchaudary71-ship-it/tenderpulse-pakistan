@@ -2,7 +2,7 @@
 
 B2B SaaS tender intelligence for Pakistani PEC contractors (C-A to C-6) and consultants. Brand is configurable in `config/brand.ts`.
 
-**Status:** production-ready codebase scaffold with clearly-labelled SAMPLE tender data. Live tenders require connecting PPRA/EPADS/newspaper ingestion, Supabase, Gemini and Resend with your own free-tier keys. No fake live claims are made.
+**Status:** Supabase/Auth, GitHub workflow and Supabase/Gemini/Resend Actions secrets are configured. Punjab PPRA is the first real source: Portal Scout queues public metadata for admin review by owner decision to proceed without permission (no permission or explicit prohibition was found; no permission is claimed). Hostinger/domain are deferred, so the GitHub Pages preview remains static/demo. No fake live claims are made.
 
 ## Stack (free-first)
 Next.js App Router + TypeScript + Tailwind CSS, Supabase (Auth/Postgres/Storage, free tier), GitHub Actions cron, Gemini API free tier, Resend free tier.
@@ -19,7 +19,7 @@ npm run build
 ## Setup checklist (owner steps)
 1. Create Supabase project, run `supabase/schema.sql`, set env vars, set `NEXT_PUBLIC_DEMO_MODE=false`.
 2. Add GitHub secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY, RESEND_API_KEY.
-3. Implement/verify per-portal parsers in `automation/` respecting robots/ToS; verify PEC limits/codes from current PEC rules.
+3. Re-run latest `supabase/schema.sql`, then verify the first Punjab PPRA Portal Scout workflow run and review queued rows in Admin before publishing. Verify PEC limits/codes from current PEC rules.
 4. Confirm final pricing, payment account details, domain in `config/brand.ts`, counsel-reviewed privacy/terms.
 5. Deploy (e.g. Vercel free / Cloudflare) after owner approval.
 

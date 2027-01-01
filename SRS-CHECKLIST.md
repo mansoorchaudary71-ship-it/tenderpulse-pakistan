@@ -28,7 +28,7 @@ Audit baseline: 62 features — 31 built, 22 partial, 9 missing; live operationa
 ## Still blocked on owner/external (unchanged)
 Supabase keys into env/secrets + schema re-run for new tables · payment
 account details + final pricing · domain + Hostinger Node deploy ·
-Gemini/Resend keys · verified portal/e-paper URLs + publisher terms ·
+Gemini/Resend keys (done later 2027-01-01) · e-paper publisher terms ·
 WhatsApp Business API · automated payment gateway (Phase 2).
 
 ## Tranche 2 built (2027-01-01, same day)
@@ -274,10 +274,52 @@ WhatsApp Business API · automated payment gateway (Phase 2).
 Tranches 8–11 are admin/reporting polish over the same preview data.
 The core product blockers are unchanged and now dominate value:
 Hostinger env + Node deploy + domain (demo mode off), final pricing +
-payment account details, Gemini/Resend keys, verified portal/e-paper
-source URLs + publisher terms for real ingestion, WhatsApp Business
-API, payment gateway (Phase 2). Further polish tranches should pause
-until at least the deploy + one real source land.
+payment account details, real-source live-run verification, WhatsApp
+Business API, payment gateway (Phase 2). Gemini/Resend keys and the
+GitHub workflow are done. Further polish tranches should pause until at
+least the deploy + first source run are verified.
+
+## PPRA permission verification (2027-01-01)
+- Gemini and Resend keys are now created and stored as GitHub Actions
+  secrets (`GEMINI_API_KEY`, `RESEND_API_KEY`; values never recorded).
+  Resend has no sending domain yet.
+- Official Punjab PPRA source URLs are verified, but automated
+  collection/republication permission is **not verified**. PPRA's public
+  pages publish no terms/privacy/copyright/reuse licence, API, open-data
+  feed or dataset; RTI access is not reuse permission. No explicit
+  prohibition was found, and silence is not permission.
+- `ep.punjab.gov.pk` / `eproc.punjab.gov.pk` could not be inspected from
+  the verification browser (connection reset/timeout); PPRA robots.txt
+  returned 403.
+- Permission-request draft prepared, **not sent**:
+  `PPRA-PERMISSION-REQUEST.md`. Official route is PPRA Online Query/MCO
+  and/or signed letter to PPRA, Al-Falah Building, The Mall Road, Lahore.
+- Owner decision (2027-01-01): **“Proceed without permission as its not
+  prohibited.”** Implemented as the first real-source tranche below. This
+  records the owner's risk decision; it does not claim permission exists.
+
+## First real source: Punjab PPRA (2027-01-01)
+- `automation/portal_scout.py` defaults to the official Active Tenders
+  listing when `PORTAL_URLS` is absent; `PORTAL_URLS` can override or
+  disable (`off`). One public listing request per source per run, capped
+  response, identifiable TenderPulse UA/contact, no login/CAPTCHA or
+  401/403/429 bypass, no pagination crawling, no document/PDF bulk fetch.
+- Parser extracts factual metadata only (title, department, district,
+  category, published/opening/closing dates, reference, status, original
+  URL), stable external ID, Punjab/source attribution, field-based
+  confidence and `pending_review`. Missing fields stay null.
+- Rows upsert into `moderation_queue` on `(source, external_id)` without
+  resetting admin decisions. Admin queue shows original-source link and
+  metadata; Approve publishes to `tenders` as verified with attribution,
+  Reject keeps the audit record. Nothing auto-publishes.
+- Schema tranche adds moderation source/external/metadata columns and
+  unique indexes plus the enabled Punjab PPRA source-registry row.
+  Re-run `supabase/schema.sql` once before the first live workflow run.
+- Fixture tests: `automation/test_portal_scout.py` (synthetic ASP.NET-style
+  table; no copied tender data).
+- Remaining verification: source reachability and parsed-row count from
+  GitHub Actions are unknown until the parent triggers/checks a live run;
+  Hostinger/domain remain deferred.
 
 ## Next possible without those
 (only if polish continues) PEC audit filter by kind/key · winner

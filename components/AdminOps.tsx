@@ -16,10 +16,12 @@ import { loadPecLimitsLocal, storePecLimitsLocal, pecLimitVerified, pecLimitCsvR
 /* Admin operations (SRS §9): source registry, moderation queue with manual
    tender entry, coupons. Browser store in demo; Supabase tables
    source_registry / moderation_queue / coupons when signed in as admin.
-   No source is enabled or scraped from here — registry is configuration only,
-   verified URLs + publisher terms stay an owner decision. */
+   Punjab PPRA is the first real source by owner decision (2027-01-01):
+   proceed without permission because no permission or explicit prohibition
+   was found; no permission is claimed. Portal Scout stores public metadata
+   here as pending_review and admin approval publishes to tenders. */
 type Source = { id: string; name: string; kind: string; url: string; enabled: boolean; note: string };
-type QueueItem = { id: string; title: string; department: string; province: string; closing: string; source: string; status: string; note: string; mergedInto?: string; duplicateOf?: string };
+type QueueItem = { id: string; title: string; department: string; province: string; closing: string; source: string; status: string; note: string; mergedInto?: string; duplicateOf?: string; district?: string; category?: string; opening?: string; published?: string; sourceUrl?: string; externalId?: string; verificationStatus?: string; confidenceScore?: number | null; rawMetadata?: Record<string, unknown>; publishedTenderId?: string };
 type Award = { id: string; tenderRef: string; tenderTitle: string; department: string; province: string; status: string; winner: string; amount: string; awardedOn: string; sourceUrl: string; note: string };
 type Coupon = { id: string; code: string; percentOff: number; active: boolean; note: string };
 type AgentControl = { agent: string; label: string; enabled: boolean; note: string };
@@ -41,7 +43,7 @@ const seedPlans: PlanConfig[] = [
 ];
 
 const seedSources: Source[] = [
-  { id: "src-punjab-ppra", name: "Punjab PPRA", kind: "Portal", url: "", enabled: false, note: "Verify official URL + terms before enabling." },
+  { id: "src-punjab-ppra", name: "Punjab PPRA", kind: "Portal", url: "http://eproc.punjab.gov.pk/ActiveTenders.aspx", enabled: true, note: "Owner decision: proceed without permission; no permission or explicit prohibition found. Public metadata only, attribution/original link, admin review before publish." },
   { id: "src-federal-ppra", name: "Federal PPRA", kind: "Portal", url: "", enabled: false, note: "Verify official URL + terms before enabling." },
   { id: "src-epads", name: "EPADS", kind: "Portal", url: "", enabled: false, note: "Verify official URL + terms before enabling." },
   { id: "src-newspapers", name: "Newspapers (Jang/Dawn/Nawaiwaqt/Express)", kind: "E-paper", url: "", enabled: false, note: "Publisher terms + attribution required." },
@@ -91,8 +93,8 @@ export default function AdminOps() {
     if (!demo && user) {
       const sb = getSupabase(); if (!sb) return;
       sb.from("source_registry").select("id,name,kind,url,enabled,note").then(({ data }) => { if (data?.length) setSources(data as Source[]); });
-      sb.from("moderation_queue").select("id,title,department,province,closing_at,source,status,note").order("created_at", { ascending: false })
-        .then(({ data }) => { if (data?.length) setQueue(data.map((r: any) => ({ ...r, closing: r.closing_at || "" }))); });
+      sb.from("moderation_queue").select("id,title,department,province,district,category,closing_at,opening_at,published_at,source,source_url,external_id,verification_status,confidence_score,raw_metadata,published_tender_id,status,note").order("created_at", { ascending: false })
+        .then(({ data }) => { if (data?.length) setQueue(data.map((r: any) => ({ ...r, closing: r.closing_at || "", opening: r.opening_at || "", published: r.published_at || "", sourceUrl: r.source_url || "", externalId: r.external_id || "", verificationStatus: r.verification_status || "pending_review", confidenceScore: r.confidence_score, rawMetadata: r.raw_metadata || {}, publishedTenderId: r.published_tender_id || "" }))); });
       sb.from("coupons").select("id,code,percent_off,active,note").then(({ data }) => {
         if (data?.length) setCoupons(data.map((r: any) => ({ id: r.id, code: r.code, percentOff: r.percent_off, active: r.active, note: r.note || "" })));
       });
@@ -212,11 +214,56 @@ export default function AdminOps() {
   }
 
   async function decide(item: QueueItem, status: "approved" | "rejected") {
-    saveQueue(queue.map((q) => (q.id === item.id ? { ...q, status } : q)));
-    if (!demo && user) await getSupabase()!.from("moderation_queue").update({ status, reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", item.id);
-    setMsg(status === "approved"
-      ? "Approved in queue. Publishing to live tenders happens after source verification — nothing was auto-published."
-      : "Rejected and kept in the queue record.");
+    if (status === "rejected") {
+      saveQueue(queue.map((q) => (q.id === item.id ? { ...q, status } : q)));
+      if (!demo && user) await getSupabase()!.from("moderation_queue").update({ status, reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", item.id);
+      setMsg("Rejected and kept in the queue record.");
+      return;
+    }
+    if (demo || !user) {
+      saveQueue(queue.map((q) => (q.id === item.id ? { ...q, status } : q)));
+      setMsg("Approved in this browser only. Sign in as admin on the live deploy to publish this tender.");
+      return;
+    }
+    const sb = getSupabase()!;
+    const tenderId = item.externalId || `MQ-${item.id}`;
+    const closingAt = item.closing
+      ? (item.closing.length === 10 ? `${item.closing}T23:59:59+05:00` : item.closing)
+      : null;
+    const raw = item.rawMetadata || {};
+    const { error: publishError } = await sb.from("tenders").upsert({
+      id: tenderId,
+      source: item.source,
+      source_external_id: item.externalId || null,
+      province: item.province || null,
+      district: item.district || null,
+      department: item.department || null,
+      title: item.title,
+      category: item.category || null,
+      closing_at: closingAt,
+      opening_at: item.opening || null,
+      published_at: item.published || null,
+      status: typeof raw.status_text === "string" && raw.status_text ? raw.status_text : "New",
+      scope: item.category || null,
+      raw_url: item.sourceUrl || null,
+      nit_number: typeof raw.reference === "string" ? raw.reference : null,
+      confidence_score: item.confidenceScore ?? null,
+      verification_status: "verified",
+      is_sample: false,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "id" });
+    if (publishError) {
+      setMsg(`Publish failed; queue item stays pending: ${publishError.message}`);
+      return;
+    }
+    const { error: queueError } = await sb.from("moderation_queue").update({
+      status, verification_status: "verified", published_tender_id: tenderId,
+      reviewed_by: user.id, reviewed_at: new Date().toISOString(),
+    }).eq("id", item.id);
+    saveQueue(queue.map((q) => (q.id === item.id ? { ...q, status, verificationStatus: "verified", publishedTenderId: tenderId } : q)));
+    setMsg(queueError
+      ? `Tender published as ${tenderId}; queue sync failed: ${queueError.message}`
+      : `Approved and published to live tenders as ${tenderId}, with original-source attribution.`);
   }
 
   /* Duplicate detection (SRS §3/§9): same normalized title tokens +
@@ -524,7 +571,7 @@ export default function AdminOps() {
 
       <section className="card p-5">
         <h2 className="font-bold">Source registry</h2>
-        <p className="mt-1 text-sm text-muted">Configuration only. A source is enabled after its official URL and terms are verified; nothing is scraped from this screen.</p>
+        <p className="mt-1 text-sm text-muted">Punjab PPRA is enabled by owner decision without a permission claim. Portal Scout reads one public listing page per run and queues metadata here; nothing publishes without admin approval.</p>
         <div className="mt-3 space-y-2">
           {sources.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3">
@@ -548,7 +595,7 @@ export default function AdminOps() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold">Moderation queue &amp; manual tender entry</h2>
           {queue.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
-            onClick={() => exportCsv("tenderpulse-moderation-queue", queue.map((q) => ({ Title: q.title, Department: q.department, Province: q.province, Closing: q.closing, Source: q.source, Status: q.status, Note: q.note })))}>Export CSV</button>}
+            onClick={() => exportCsv("tenderpulse-moderation-queue", queue.map((q) => ({ Title: q.title, Department: q.department, Province: q.province, District: q.district || "", Category: q.category || "", Closing: q.closing, Opening: q.opening || "", Published: q.published || "", Source: q.source, OriginalURL: q.sourceUrl || "", ExternalID: q.externalId || "", Verification: q.verificationStatus || "pending_review", Confidence: q.confidenceScore ?? "", Status: q.status, Note: q.note })))}>Export CSV</button>}
         </div>
         <form onSubmit={addManual} className="mt-3 grid gap-2 sm:grid-cols-2">
           <input aria-label="Tender title" required placeholder="Tender title" value={manual.title} onChange={(e) => setManual({ ...manual, title: e.target.value })} />
@@ -568,7 +615,10 @@ export default function AdminOps() {
               <div className="min-w-0 flex-1">
                 <b className="text-sm">{q.title}</b>
                 <span className={`badge ml-2 ${q.status === "approved" ? "bg-emerald-50 text-emerald2" : q.status === "rejected" ? "bg-red-50 text-crimson" : "bg-amber-50 text-amber-700"}`}>{q.status}</span>
-                <p className="text-xs text-muted">{q.department} · {q.province} · {q.source}{q.closing ? ` · closing ${q.closing}` : ""}{q.note ? ` · ${q.note}` : ""}</p>
+                <p className="text-xs text-muted">{q.department} · {q.province}{q.district ? ` · ${q.district}` : ""}{q.category ? ` · ${q.category}` : ""} · {q.source}{q.closing ? ` · closing ${q.closing}` : ""}{q.opening ? ` · opening ${q.opening.slice(0, 16).replace("T", " ")}` : ""}{q.published ? ` · published ${q.published.slice(0, 10)}` : ""}</p>
+                <p className="text-xs text-muted">{q.verificationStatus || "pending_review"}{typeof q.confidenceScore === "number" ? ` · confidence ${q.confidenceScore}%` : ""}{q.externalId ? <> · <span className="mono">{q.externalId}</span></> : ""}{q.publishedTenderId ? <> · published as <span className="mono">{q.publishedTenderId}</span></> : ""}</p>
+                {q.sourceUrl && <p className="text-xs"><a className="font-semibold text-emerald2 underline" href={q.sourceUrl} target="_blank" rel="noreferrer">Original source</a></p>}
+                {q.note && <p className="text-xs text-muted">{q.note}</p>}
               </div>
               {q.status === "pending" && <>
                 <button type="button" className="btn !py-1 text-xs" onClick={() => decide(q, "approved")}>Approve</button>

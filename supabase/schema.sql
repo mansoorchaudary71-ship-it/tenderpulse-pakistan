@@ -556,3 +556,41 @@ create policy "admin dup group history" on duplicate_group_history for all
   using(public.is_admin()) with check(public.is_admin());
 create index if not exists dup_group_history_created_idx
   on duplicate_group_history(created_at desc);
+
+-- ===== First real source (2027-01-01): Punjab PPRA public listings =====
+-- Owner decision: proceed without permission because verification found no
+-- published permission and no explicit prohibition. No permission is claimed.
+-- Portal Scout stores factual public metadata in moderation_queue only;
+-- admin approval publishes to tenders. Re-runnable.
+alter table moderation_queue add column if not exists district text;
+alter table moderation_queue add column if not exists category text;
+alter table moderation_queue add column if not exists opening_at timestamptz;
+alter table moderation_queue add column if not exists published_at timestamptz;
+alter table moderation_queue add column if not exists source_url text;
+alter table moderation_queue add column if not exists external_id text;
+alter table moderation_queue add column if not exists verification_status text default 'pending_review';
+alter table moderation_queue add column if not exists confidence_score int;
+alter table moderation_queue add column if not exists raw_metadata jsonb default '{}'::jsonb;
+alter table moderation_queue add column if not exists published_tender_id text references tenders(id);
+alter table moderation_queue add column if not exists updated_at timestamptz default now();
+alter table moderation_queue drop constraint if exists moderation_verification_check;
+alter table moderation_queue add constraint moderation_verification_check
+  check(verification_status in ('verified','pending_review','preview'));
+alter table moderation_queue drop constraint if exists moderation_confidence_check;
+alter table moderation_queue add constraint moderation_confidence_check
+  check(confidence_score is null or confidence_score between 0 and 100);
+create unique index if not exists moderation_source_external_idx
+  on moderation_queue(source,external_id) where external_id is not null;
+create unique index if not exists moderation_source_url_idx
+  on moderation_queue(source,source_url) where source_url is not null and external_id is null;
+create index if not exists moderation_pending_source_idx
+  on moderation_queue(status,source,created_at desc);
+alter table tenders add column if not exists source_external_id text;
+create unique index if not exists tenders_source_external_idx
+  on tenders(source,source_external_id) where source_external_id is not null;
+create index if not exists tenders_raw_url_idx on tenders(raw_url);
+insert into source_registry(id,name,kind,url,enabled,note) values
+  ('src-punjab-ppra','Punjab PPRA','Portal','http://eproc.punjab.gov.pk/ActiveTenders.aspx',true,
+   'Owner decision 2027-01-01: proceed without permission; no permission or explicit prohibition found. Public metadata only, attribution/original link, one listing request per run, admin review before publish.')
+on conflict(id) do update set name=excluded.name,kind=excluded.kind,url=excluded.url,
+  enabled=excluded.enabled,note=excluded.note,updated_at=now();

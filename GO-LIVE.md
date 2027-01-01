@@ -1,11 +1,16 @@
 # TenderPulse Pakistan — Step 1 Go-Live Foundation (SRS v1.2 pathway)
 
-Status 2027-01-01: Supabase project created + schema.sql run successfully. Keys not yet wired into env; demo mode stays on until /api/health proves configuration. Auth URL/provider settings: supabase/AUTH-SETUP.md. Public URL env: NEXT_PUBLIC_SITE_URL (lib/site-url.ts). Everything below
-that needs no owner account/key is already prepared in this repo. Items marked
-**OWNER** are the only blockers; nothing here invents keys, prices or accounts.
+Status 2027-01-01: Supabase project/schema/Auth/Google provider are done;
+GitHub workflow exists; Supabase, Gemini and Resend Actions secrets are set
+(values never recorded). Hostinger/domain are deferred by the owner, so the
+GitHub Pages preview remains static/demo and APIs do not run there. Punjab
+PPRA is the first real source by owner decision to proceed without
+permission because no permission or explicit prohibition was found; no
+permission is claimed. Re-run the latest schema once before its first
+workflow run.
 
 ## Prepared already (no keys needed)
-- `supabase/schema.sql` — 10 tables, RLS + `is_admin()` security-definer fix,
+- `supabase/schema.sql` — full SaaS schema, RLS + `is_admin()` security-definer fix,
   signup trigger, private `payment-receipts` + public `tender-cutouts` buckets,
   indexes. **Re-runnable**: every policy is preceded by `drop policy if exists`,
   tables/columns use `if not exists`, buckets `on conflict do nothing`.
@@ -17,12 +22,15 @@ that needs no owner account/key is already prepared in this repo. Items marked
   `npm start` = `next start -p ${PORT:-3000}` (Hostinger sets PORT).
 - Static preview stays separate: `scripts/export-preview.sh`
   (GitHub Pages, demo mode). APIs only run on the Node deploy.
-- Automation: `automation/*.py` (4 agents, stdlib only, clean skip without
-  keys/URLs, zero fake data) + `.github/workflows/daily-tender-agents.yml`
-  (11:15 PKT + every 4h, `workflow_dispatch`).
+- Automation: `automation/*.py` (4 agents, stdlib only, zero fake data) +
+  `.github/workflows/daily-tender-agents.yml` (11:15 PKT + every 4h,
+  `workflow_dispatch`). Portal Scout defaults to Punjab PPRA Active
+  Tenders when `PORTAL_URLS` is absent, makes one capped public-listing
+  request per run, stops on 401/403/429, and queues `pending_review`
+  metadata for admin approval. `PORTAL_URLS=off` disables it.
 
 ## OWNER steps, in order
-1. ~~Supabase project + schema~~ DONE 2027-01-01. Next: Authentication → URL Configuration + Email provider per `supabase/AUTH-SETUP.md`; Settings → API keys into env/secrets per that file (never chat/commit).
+1. ~~Supabase project/schema/Auth/Google provider + GitHub Supabase/Gemini/Resend secrets~~ DONE 2027-01-01. Re-run latest `supabase/schema.sql` once for the PPRA moderation columns/indexes before the first Portal Scout workflow run.
 2. **Env (Hostinger + local `.env.local`, never commit):**
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
    `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL` (owner login email),
@@ -37,20 +45,18 @@ that needs no owner account/key is already prepared in this repo. Items marked
    start `npm start`, env from step 2, attach domain + SSL.
    Verify `https://<domain>/api/health` → all needed booleans true.
    Only then set `NEXT_PUBLIC_DEMO_MODE=false` and redeploy.
-6. **GitHub Actions workflow:** the Muse GitHub App cannot push
-   `.github/workflows/*` (permission). Owner adds
-   `daily-tender-agents.yml` once via github.com → Add file → paste contents
-   of the repo file. Then repo Settings → Secrets: `SUPABASE_URL`,
-   `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `RESEND_API_KEY`,
-   `DIGEST_FROM_EMAIL`, `PORTAL_URLS`, `EPAPER_URLS` (verified URLs only,
-   publisher terms checked). Run once manually via workflow_dispatch.
-7. **First source (Step 2 of pathway):** one verified source first
-   (e.g. Punjab PPRA), admin review before publish; do not enable all
-   sources at once.
+6. **GitHub Actions:** workflow and Supabase/Gemini/Resend secrets are
+   already set. `PORTAL_URLS` is optional (blank = Punjab PPRA default;
+   `off` disables). `DIGEST_FROM_EMAIL` still needs a Resend sending
+   domain; e-paper sources remain disabled until publisher terms are set.
+7. **First source:** Punjab PPRA public metadata → `moderation_queue`
+   `pending_review` → admin Approve publishes to `tenders` with original
+   link/attribution. Verify reachability/row count on the first live run;
+   do not enable all sources at once.
 
 ## Blockers that remain owner-only
-Supabase project/keys · payment account details · final pricing ·
-domain + Hostinger Node plan · workflow file add (browser) ·
-Gemini/Resend keys · verified portal/e-paper URLs.
-Until these land, login/trial/payment/alerts run in browser demo mode and
-tender data is the preview listing set — no live claim is made anywhere.
+Payment account details · final pricing · domain + Hostinger Node deploy
+(deferred) · ADMIN_EMAIL/admin role · Resend sending domain ·
+first PPRA workflow-run verification.
+Until deploy lands, preview login/trial/payment/alerts remain browser-demo;
+PPRA rows, once ingested, stay pending until admin approval.

@@ -47,10 +47,19 @@ def supabase_select(table, query="select=*"):
     except Exception as e:
         return None, str(e)
 
-def fetch(url, timeout=30):
-    req = urllib.request.Request(url, headers={"User-Agent": "TenderPulseAgent/1.0 (+https://github.com/mansoorchaudary71-ship-it/tenderpulse-pakistan)"})
+def fetch(url, timeout=20, max_bytes=2_000_000):
+    """One respectful public-page request: identifiable UA/contact,
+    bounded timeout and response size. HTTP errors propagate so callers
+    can stop on 401/403/429 without bypass or retry."""
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "TenderPulseAgent/1.0 (+https://github.com/mansoorchaudary71-ship-it/tenderpulse-pakistan; contact: mansoorchaudary71@gmail.com)",
+        "Accept": "text/html,application/xhtml+xml,text/plain;q=0.8",
+    })
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read(), r.headers.get_content_type()
+        body = r.read(max_bytes + 1)
+        if len(body) > max_bytes:
+            raise ValueError(f"response exceeds {max_bytes} byte cap")
+        return body, r.headers.get_content_type()
 
 
 def agent_enabled(agent):
