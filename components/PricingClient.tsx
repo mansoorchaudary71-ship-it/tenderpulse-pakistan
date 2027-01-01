@@ -111,20 +111,20 @@ export default function PricingClient() {
       )}
 
       {/* Win-Win card on a soft abstract backdrop, like the reference */}
-      <section className="relative overflow-hidden rounded-[28px] border border-[#E7ECEF] bg-[linear-gradient(160deg,#F7F5F2,#EEF1F3_55%,#E9EEF1)] px-3 py-8 sm:px-8 sm:py-12">
+      <section className="relative overflow-hidden rounded-[22px] border border-[#E7ECEF] bg-[linear-gradient(160deg,#F7F5F2,#EEF1F3_55%,#E9EEF1)] px-2 py-4 sm:rounded-[28px] sm:px-8 sm:py-12">
         <div aria-hidden className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full bg-white/70 blur-2xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-40 -right-16 h-96 w-96 rounded-full bg-[#DDE8E4]/80 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-10 h-64 w-[560px] -translate-x-1/2 rounded-[100%] bg-white/50 blur-2xl" />
 
-        <div className="relative mx-auto max-w-4xl rounded-[24px] bg-white p-5 shadow-[0_30px_70px_-35px_rgba(15,23,42,.45),0_4px_14px_-8px_rgba(15,23,42,.18)] sm:p-9">
+        <div className="relative mx-auto w-full max-w-4xl rounded-[20px] bg-white p-4 shadow-[0_30px_70px_-35px_rgba(15,23,42,.45),0_4px_14px_-8px_rgba(15,23,42,.18)] sm:p-9">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h1 className="text-[32px] font-bold leading-[1.08] text-[#0F172A] sm:text-[40px]">Win-Win Pricing</h1>
-              <p className="mt-1 text-[24px] font-medium leading-tight text-[#0F172A] sm:text-[30px]">
+              <h1 className="text-[30px] font-bold leading-[1.08] text-[#0F172A] sm:text-[40px]">Win-Win Pricing</h1>
+              <p className="mt-1 text-[21px] font-medium leading-tight text-[#0F172A] min-[430px]:text-[24px] sm:text-[30px]">
                 Just <span className="mono whitespace-nowrap font-bold tracking-[-0.06em] text-[#087F65]">{pkr(price)}</span> / month
               </p>
             </div>
-            <span className="rounded-full border border-amber-200 bg-[#FFF4E5] px-3 py-1 text-[11px] font-bold text-[#B45309]">
+            <span className="w-full rounded-2xl border border-amber-200 bg-[#FFF4E5] px-3 py-2 text-[11px] font-bold leading-snug text-[#B45309] sm:w-auto sm:rounded-full sm:py-1">
               Launch placeholder — final pricing owner confirm karega
             </span>
           </div>
@@ -138,14 +138,14 @@ export default function PricingClient() {
               onChange={(id) => setPlan(plans.find((x) => x.id === id) || plans[1])}
               options={plans.map((p) => ({
                 value: p.id,
-                label: <>{p.name}{p.pop && <span className="ml-2 rounded-full bg-[#087F65] px-2 py-0.5 text-[10px] font-bold text-white">Most Popular</span>}</>,
+                label: <span className="flex min-w-0 flex-col items-center gap-0.5 sm:flex-row sm:gap-2"><span>{p.name}</span>{p.pop && <span className="rounded-full bg-[#087F65] px-1.5 py-px text-[9px] font-bold leading-tight text-white sm:px-2 sm:py-0.5 sm:text-[10px]">Most Popular</span>}</span>,
               }))}
             />
           </div>
 
           {/* Calculator */}
-          <VelocityTilt className="mt-5 rounded-[18px] border border-[#E7ECEF] bg-white p-5 shadow-[0_18px_40px_-30px_rgba(15,23,42,.45)] sm:p-6">
-            <div className="grid items-center gap-7 md:grid-cols-[1fr_1.1fr]">
+          <VelocityTilt className="mt-5 rounded-[18px] border border-[#E7ECEF] bg-white p-4 shadow-[0_18px_40px_-30px_rgba(15,23,42,.45)] sm:p-6">
+            <div className="grid min-w-0 items-center gap-6 md:grid-cols-[1fr_1.1fr]">
               <div>
                 <p className="text-[15px] font-semibold text-[#0F172A]">{plan.name} includes</p>
                 <ul className="mt-3 space-y-2 text-sm text-[#334155]">
@@ -156,17 +156,17 @@ export default function PricingClient() {
               </div>
 
               {/* Single selected price display */}
-              <div className="rounded-[18px] border-2 border-[#087F65] bg-[#F7FCFA] px-6 py-5 text-center shadow-[0_18px_36px_-24px_rgba(8,127,101,.65)]">
+              <div className="min-w-0 rounded-[18px] border-2 border-[#087F65] bg-[#F7FCFA] px-3 py-5 text-center shadow-[0_18px_36px_-24px_rgba(8,127,101,.65)]">
                 <GlideTabs
                   label="Billing cycle"
                   value={cycle}
                   onChange={setCycle}
                   options={[
                     { value: "monthly", label: "Monthly" },
-                    { value: "annual", label: <>Annual <span className="ml-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#087F65]">Save 20%</span></> },
+                    { value: "annual", label: <span className="flex items-center gap-1">Annual <span className="rounded-full bg-[#ECFDF5] px-1.5 py-0.5 text-[9px] font-bold text-[#087F65] min-[430px]:px-2 min-[430px]:text-[10px]">Save 20%</span></span> },
                   ]}
                 />
-                <p key={`${plan.id}-${cycle}`} className="pop-in mono mt-4 whitespace-nowrap text-[clamp(30px,6vw,42px)] font-bold leading-none tracking-[-0.05em] text-[#0F172A]">
+                <p key={`${plan.id}-${cycle}`} className="pop-in mono mt-4 whitespace-nowrap text-[clamp(28px,8vw,42px)] font-bold leading-none tracking-[-0.05em] text-[#0F172A]">
                   {pkr(price)}
                   {cycle === "annual" && <s className="ml-2 align-middle text-[15px] font-medium text-[#94A3B8]">{plan.monthly.toLocaleString("en-PK")}</s>}
                 </p>
@@ -176,7 +176,7 @@ export default function PricingClient() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-[#EEF2F5] pt-5">
+            <div className="mt-6 flex flex-col gap-4 border-t border-[#EEF2F5] pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
               <div className="min-w-40">
                 <p className="text-[15px] font-bold text-[#0F172A]">
                   Total:{" "}
@@ -190,15 +190,15 @@ export default function PricingClient() {
                     : `Switch to annual and save ${pkr(annualSaving)} a year`}
                 </p>
               </div>
-              <div className="ml-auto flex flex-wrap gap-2">
+              <div className="flex w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row sm:flex-wrap">
                 <button
                   type="button"
                   onClick={() => { setMsg(""); setPayOpen(true); }}
-                  className="min-h-11 rounded-xl border border-[#087F65] bg-white px-5 font-bold text-[#087F65] transition hover:-translate-y-0.5 hover:bg-[#ECFDF5]"
+                  className="min-h-12 w-full rounded-xl border border-[#087F65] bg-white px-5 font-bold text-[#087F65] transition hover:-translate-y-0.5 hover:bg-[#ECFDF5] sm:min-h-11 sm:w-auto"
                 >
                   Pay &amp; submit receipt
                 </button>
-                <Magnetic>
+                <Magnetic className="block w-full sm:inline-block sm:w-auto">
                   <ProgressButton
                     type="button"
                     busy={trialBusy}
@@ -206,7 +206,7 @@ export default function PricingClient() {
                     busyLabel="Starting trial…"
                     doneLabel="Trial active ✓"
                     onClick={startTrial}
-                    className="min-h-11 rounded-xl bg-[linear-gradient(90deg,#087F65,#0A9B78)] px-6 font-bold text-white shadow-[0_16px_30px_-16px_rgba(8,127,101,.85)]"
+                    className="min-h-12 w-full rounded-xl bg-[linear-gradient(90deg,#087F65,#0A9B78)] px-6 font-bold text-white shadow-[0_16px_30px_-16px_rgba(8,127,101,.85)] sm:min-h-11 sm:w-auto"
                   >
                     Start 7-Day Free Trial
                   </ProgressButton>
@@ -224,7 +224,7 @@ export default function PricingClient() {
 
       {payOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:items-center sm:p-4"
           onClick={() => setPayOpen(false)}
         >
           <form
@@ -233,11 +233,9 @@ export default function PricingClient() {
             role="dialog"
             aria-modal="true"
             aria-label={`Pay for ${plan.name}`}
-            className="card max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[22px] p-6"
+            className="card max-h-[94dvh] w-full min-w-0 max-w-md overflow-y-auto overscroll-contain rounded-[22px] p-5 sm:p-6"
           >
-            <h3 className="text-lg font-bold">
-              Pay for {plan.name} — <span className="tabular-data">{pkr(total)}</span>
-            </h3>
+            <h3 className="text-lg font-bold leading-snug">Pay for {plan.name} <span className="tabular-data block text-[#087F65] sm:inline">{pkr(total)}</span></h3>
             <p className="mt-1 text-[13px] text-[#64748B]">
               {plan.name} plan — <span className="mono">{pkr(price)}</span>/month, billed {cycle}
               {cycle === "annual" ? " (12 months)" : ""}. Placeholder pricing — final pricing owner confirm karega.
@@ -260,13 +258,13 @@ export default function PricingClient() {
               <div><label>Transaction reference</label><input name="reference" required minLength={4} /></div>
               <div>
                 <label>Receipt upload (JPG/PNG/WebP/PDF, max 5MB)</label>
-                <input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,.pdf" />
+                <input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,.pdf" className="min-w-0 text-sm file:mr-2 file:max-w-[45%] file:truncate" />
               </div>
             </div>
             {msg && <p className="mt-3 text-sm font-semibold text-emerald2">{msg}</p>}
-            <div className="mt-5 flex gap-2">
-              <ProgressButton className="btn flex-1" busy={busy} busyLabel="Submitting…">Submit for verification</ProgressButton>
-              <button type="button" className="btn-ghost" onClick={() => setPayOpen(false)}>Close</button>
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row">
+              <ProgressButton className="btn min-h-12 w-full flex-1 sm:min-h-11" busy={busy} busyLabel="Submitting…">Submit for verification</ProgressButton>
+              <button type="button" className="btn-ghost min-h-12 w-full sm:min-h-11 sm:w-auto" onClick={() => setPayOpen(false)}>Close</button>
             </div>
           </form>
         </div>

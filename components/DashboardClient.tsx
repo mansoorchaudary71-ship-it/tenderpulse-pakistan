@@ -408,10 +408,10 @@ export default function DashboardClient() {
         </section>
         </div>
         <div className="card p-4 mt-4" aria-label="Tender filters">
-          <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 className="font-bold">Tender Search &amp; Filters</h2><p className="text-xs text-muted">Keyword, source, province, PEC and budget — live filtering</p></div>
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-3"><div><h2 className="font-bold">Tender Filters</h2><p className="text-xs text-muted">Source, province, PEC and budget — live filtering. Keyword search header ke search icon se karein.</p></div>
           <button className="btn-ghost !py-1.5" onClick={() => { setQuery(""); setSource("All"); setProvince("All"); setDistrict("All"); setPec("All"); setCode("All"); setStatus("All"); setMinBudget(0); setMaxBudget(0); setMinMatch(0); }}>Reset filters</button></div>
+          {query && <p className="mb-2.5 flex flex-wrap items-center gap-2 text-[13px]"><span className="rounded-full bg-[#ECFDF5] px-3 py-1 font-semibold text-[#087F65]">Search: “{query}”</span><button type="button" className="font-semibold text-[#64748B] underline-offset-2 hover:underline" onClick={() => setQuery("")}>Clear</button></p>}
           <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-5">
-          <label>Search<input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Title, district, CE01…" /></label>
           <label>Source<select value={source} onChange={(e) => setSource(e.target.value)}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</select></label>
           <label>Province<select value={province} onChange={(e) => { setProvince(e.target.value); setDistrict("All"); }}>{["All", "Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((x) => <option key={x}>{x}</option>)}</select></label>
           <label>{tr("district")}<select value={district} onChange={(e) => setDistrict(e.target.value)}>{districts.map((x) => <option key={x}>{x}</option>)}</select></label>

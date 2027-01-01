@@ -10,7 +10,7 @@ export const metadata = {
 export default function Page() {
   return (
     <PublicShell>
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+      <section className="mx-auto max-w-6xl px-3 py-6 sm:px-4 sm:py-14">
         <PricingClient />
       </section>
     </PublicShell>

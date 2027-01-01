@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { LanguageToggle, useLanguage, type DictKey } from "@/lib/i18n";
 import { tenders } from "@/lib/data";
 import { Magnetic, SkeletonHandoff } from "@/components/Transitions";
+import HeaderSearch from "@/components/HeaderSearch";
 
 /* Phase 1 — premium SaaS layout shell only (sidebar / header / trial banner).
    Hero, charts, stat cards and tender tables are untouched (later phases).
@@ -74,7 +75,6 @@ export default function AppShell({ title, children }: { title: string; children:
   const router = useRouter();
   const pathname = (usePathname() || "").replace(/\/$/, "") || "/";
   const { user, demo, subscription, signOut, loading } = useAuth();
-  const [q, setQ] = useState("");
   const [drawer, setDrawer] = useState(false);
   const [profile, setProfile] = useState(false);
   const [unread, setUnread] = useState(0);
@@ -113,16 +113,12 @@ export default function AppShell({ title, children }: { title: string; children:
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName || "")) {
         e.preventDefault();
-        document.getElementById(window.innerWidth < 1024 ? "tp-search-mobile" : "tp-search-desktop")?.focus();
+        document.getElementById("tp-header-search")?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
-  const submitSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    router.push("/dashboard?q=" + encodeURIComponent(q.trim()));
-  };
   const displayName = user ? user.email.split("@")[0] : "Guest";
   const planLabel = subscription ? `${subscription.plan} · ${subscription.status}` : user ? "Free Trial" : "7-Day Free Trial";
 
@@ -213,27 +209,6 @@ export default function AppShell({ title, children }: { title: string; children:
     </div>
   );
 
-  const searchForm = (id: string, className: string) => (
-    <form className={className} role="search" onSubmit={submitSearch}>
-      <div className="relative min-w-0 flex-1">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><Icon name="search" size={17} /></span>
-        <input id={id} aria-label="Search tenders" value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Search tenders across Pakistan…"
-          className="!rounded-none !border-0 !bg-transparent min-h-[42px] !py-2 !pl-11 !pr-10 !text-[16px] lg:!text-[13.5px] !shadow-none focus:!outline-none focus:!ring-0" />
-        {q ? (
-          <button type="button" aria-label="Clear search" onClick={() => setQ("")}
-            className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-white hover:text-[#102B3F]">
-            <Icon name="close" size={14} />
-          </button>
-        ) : (
-          <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 lg:block">/</kbd>
-        )}
-      </div>
-      <Magnetic className="m-[3px] shrink-0"><button type="submit" className="min-h-[38px] shrink-0 rounded-full px-7 py-2 text-[14px] font-semibold text-white transition hover:brightness-110 active:scale-[.99]" style={{ background: EMERALD }}>
-        Search
-      </button></Magnetic>
-    </form>
-  );
 
   return (
     <div className="flex min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#0F172A]">
@@ -266,8 +241,8 @@ export default function AppShell({ title, children }: { title: string; children:
               <p className="text-[12px] font-medium leading-tight text-[#64748B]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#087F65]">{title}</span></p>
               <h1 className="truncate text-[18px] font-bold leading-tight lg:text-[19px]" style={{ color: NAVY }}>{title}</h1>
             </div>
-            {searchForm("tp-search-desktop", "tp-search-expand mx-auto hidden min-w-0 flex-1 max-w-[760px] items-center gap-0 overflow-hidden rounded-full border border-[#DCE5EC] bg-white shadow-[0_2px_10px_rgba(16,43,63,.06)] focus-within:border-[#087F65] focus-within:ring-[3px] focus-within:ring-emerald-100 lg:flex")}
             <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+              <HeaderSearch />
               <span className="hidden md:block"><LanguageToggle /></span>
               <label className="relative hidden xl:block">
                 <span className="sr-only">Department filter</span>
@@ -321,10 +296,6 @@ export default function AppShell({ title, children }: { title: string; children:
                 )}
               </div>
             </div>
-          </div>
-          {/* Mobile search row */}
-          <div className="border-t border-[#E2E8F0] px-3.5 py-3 sm:px-6 lg:hidden">
-            {searchForm("tp-search-mobile", "tp-search-expand flex items-center gap-2")}
           </div>
         </header>
 

@@ -100,25 +100,28 @@ export function GlideTabs<T extends string>({
   dark?: boolean;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
-  const [pill, setPill] = useState({ left: 0, width: 0, ready: false });
+  const [pill, setPill] = useState({ left: 0, top: 4, width: 0, height: 0, ready: false });
   useEffect(() => {
     const measure = () => {
       const el = wrap.current?.querySelector<HTMLElement>(`[data-glide="${CSS.escape(value)}"]`);
-      if (el) setPill({ left: el.offsetLeft, width: el.offsetWidth, ready: true });
+      if (el) setPill({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight, ready: true });
     };
     measure();
+    const ro = typeof ResizeObserver !== "undefined" && wrap.current ? new ResizeObserver(measure) : null;
+    if (ro && wrap.current) ro.observe(wrap.current);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => { ro?.disconnect(); window.removeEventListener("resize", measure); };
   }, [value]);
   return (
-    <div ref={wrap} role="tablist" aria-label={label} className="relative inline-flex flex-wrap gap-1 rounded-full bg-[#F1F5F9] p-1">
+    <div ref={wrap} role="tablist" aria-label={label} className="relative grid w-full gap-1 rounded-[26px] bg-[#F1F5F9] p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       <span
         aria-hidden
-        className="absolute top-1 bottom-1 rounded-full shadow-[0_10px_22px_-12px_rgba(16,43,63,.7)]"
+        className="absolute rounded-[22px] shadow-[0_10px_22px_-12px_rgba(16,43,63,.7)]"
         style={{
-          left: pill.left, width: pill.width, opacity: pill.ready ? 1 : 0,
+          left: pill.left, top: pill.top, width: pill.width, height: pill.height, opacity: pill.ready ? 1 : 0,
           background: dark ? "#102B3F" : "#087F65",
-          transition: "left .45s cubic-bezier(.16,1.3,.3,1), width .45s cubic-bezier(.16,1.3,.3,1), opacity .2s",
+          transition: "left .45s cubic-bezier(.16,1.3,.3,1), top .45s cubic-bezier(.16,1.3,.3,1), width .45s cubic-bezier(.16,1.3,.3,1), height .45s cubic-bezier(.16,1.3,.3,1), opacity .2s",
         }}
       />
       {options.map((o) => (
@@ -129,7 +132,7 @@ export function GlideTabs<T extends string>({
           data-glide={o.value}
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`tp-toggle-squash relative z-10 rounded-full px-4 py-2 text-sm font-bold transition-colors ${value === o.value ? "text-white" : "text-[#475569] hover:text-[#102B3F]"}`}
+          className={`tp-toggle-squash relative z-10 flex min-h-11 min-w-0 items-center justify-center rounded-[22px] px-1.5 py-2 text-center text-[12.5px] font-bold leading-tight transition-colors min-[430px]:px-3 min-[430px]:text-sm sm:px-4 ${value === o.value ? "text-white" : "text-[#475569] hover:text-[#102B3F]"}`}
         >
           {o.label}
         </button>

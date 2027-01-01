@@ -502,3 +502,6 @@ aside nav a.nav-active{background:linear-gradient(90deg,#087F65,#0A9B78);box-sha
   .tp-shimmer,.tp-skeleton-handoff,.tp-origin-menu{animation:none!important}
   .tp-toggle-squash:active{transform:none}
 }
+
+/* Utility visibility must win over .btn/.btn-ghost display (mobile header overflow fix). */
+@media(max-width:639px){.btn.hidden,.btn-ghost.hidden{display:none!important}}

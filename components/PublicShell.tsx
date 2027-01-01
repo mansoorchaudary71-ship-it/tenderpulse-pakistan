@@ -4,6 +4,7 @@ import { brand } from "@/config/brand";
 import AuthStatus from "@/components/AuthStatus";
 import { LanguageToggle, useLanguage } from "@/lib/i18n";
 import { SkeletonHandoff } from "@/components/Transitions";
+import HeaderSearch from "@/components/HeaderSearch";
 
 const provinces = ["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"];
 const categories: [string, string][] = [
@@ -24,7 +25,7 @@ const legal: [string, string][] = [
 
 function Col({ title, links }: { title: string; links: [string, string][] }) {
   return (
-    <div>
+    <div className="pb-[76px] md:pb-0">
       <b className="text-white">{title}</b>
       {links.map(([href, label]) => (
         <p key={href} className="mt-2"><Link className="hover:text-white hover:underline" href={href}>{label}</Link></p>
@@ -36,17 +37,17 @@ function Col({ title, links }: { title: string; links: [string, string][] }) {
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const { t } = useLanguage();
   return (
-    <div>
+    <div className="pb-[76px] md:pb-0">
       <header className="bg-white border-b border-line sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-          <Link href="/" aria-label={`${brand.name} — homepage`} className="font-head rounded-[8px] font-bold text-lg outline-none transition hover:opacity-80 focus-visible:ring-2 focus-visible:ring-emerald-600/60"><span className="text-emerald2" aria-hidden="true">●</span> {brand.name}</Link>
+        <div className="max-w-7xl mx-auto px-3 py-3 flex items-center justify-between gap-2 sm:px-4 sm:gap-4">
+          <Link href="/" aria-label={`${brand.name} — homepage`} className="font-head shrink-0 whitespace-nowrap rounded-[8px] font-bold text-[15px] min-[430px]:text-lg outline-none transition hover:opacity-80 focus-visible:ring-2 focus-visible:ring-emerald-600/60"><span className="text-emerald2" aria-hidden="true">●</span> <span className="inline-block align-middle leading-[1.05]"><span className="block sm:inline">TenderPulse</span> <span className="block sm:inline">Pakistan</span></span></Link>
           <nav className="hidden md:flex gap-5 text-sm font-semibold text-muted" aria-label="Main">
             <Link href="/tenders/punjab">{t("navTenders")}</Link>
             <span className="tools-menu"><Link href="/dashboard/tools">Tools ▾</Link><span className="tools-dropdown tp-origin-menu-left"><Link href="/dashboard/tools#cdr">CDR Calculator</Link><Link href="/dashboard/tools#pec">PEC Lookup</Link><Link href="/dashboard/tools#boq">BOQ Estimator</Link><Link href="/dashboard/bid-room">Bid Room</Link></span></span>
             <Link href="/pricing">{t("navPricing")}</Link>
             <Link href="/contact">{t("navContact")}</Link>
           </nav>
-          <div className="flex gap-2 items-center"><Link className="btn-ghost tp-search-icon-expand" href="/dashboard" aria-label="Search tenders">⌕<span className="tp-search-word" aria-hidden="true">Search</span></Link><LanguageToggle />
+          <div className="flex shrink-0 gap-1.5 items-center sm:gap-2"><HeaderSearch /><LanguageToggle />
             <Link className="btn-ghost hidden sm:inline-block" href="/dashboard">{t("navDashboard")}</Link>
             <AuthStatus />
           </div>
