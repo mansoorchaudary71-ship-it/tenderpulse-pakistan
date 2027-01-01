@@ -311,24 +311,42 @@ export default function AppShell({ title, children }: { title: string; children:
         <main id="main" className="mx-auto w-full max-w-[1600px] px-3.5 py-3.5 sm:px-5 sm:py-4">
           <AuthGate><SkeletonHandoff>{children}</SkeletonHandoff></AuthGate>
         </main>
-        <footer className="mx-3.5 mb-4 mt-2 overflow-hidden rounded-[20px] bg-[#07151F] text-slate-200 shadow-[0_24px_45px_-24px_rgba(3,20,15,.7)] sm:mx-5">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-5">
-            <Link href="/" aria-label={`${brand.name} — homepage`} className="flex items-center gap-3 rounded-[12px] outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70">
-              <LogoMark size={42} />
-              <span>
-                <span className="font-head block text-[15px] font-bold leading-tight !text-white">{brand.name}</span>
-                <span className="block text-[11.5px] text-emerald-100/60">Command Center · PEC Tenders</span>
-              </span>
-            </Link>
-            <p className="min-w-[220px] flex-1 text-[12.5px] leading-relaxed text-slate-300">
-              Support ke liye WhatsApp, call ya email karein.
-              <span className="mt-0.5 block font-semibold text-white">{brand.phone} · <a className="break-all hover:underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a></span>
-            </p>
-            <ContactIconButtons variant="dark" />
+        {/* Dashboard footer — full replica of the homepage footer */}
+        <footer className="mt-6 bg-navy text-slate-200">
+          <div className="mx-auto grid max-w-[1600px] gap-8 px-5 py-10 text-sm sm:grid-cols-2 lg:grid-cols-5">
+            <div>
+              <Link href="/" aria-label={`${brand.name} — homepage`} className="flex items-center gap-2.5 rounded-[12px] font-bold text-white outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70">
+                <LogoMark size={40} /><span>{brand.name}</span>
+              </Link>
+              <p className="mt-2 leading-6 text-slate-300">Independent tender intelligence by {brand.owner}. Not a government department. Always verify from the official notice.</p>
+              <div className="mt-4">
+                <ContactIconButtons variant="dark" />
+                <p className="mt-3 text-[13px] leading-6 text-slate-300">
+                  <a className="font-semibold text-white hover:underline" href={brand.whatsapp} target="_blank" rel="noopener noreferrer">{brand.phone}</a>
+                  <br />
+                  <a className="break-all hover:text-white hover:underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+                </p>
+              </div>
+            </div>
+            {([
+              ["Provinces", ["Punjab", "Sindh", "KPK", "Balochistan", "Islamabad"].map((pr) => [`/tenders/${pr.toLowerCase()}`, `${pr} tenders`] as [string, string])],
+              ["Categories", [["/tenders/category/roads-bridges", "Roads & Bridges"], ["/tenders/category/buildings", "Buildings"], ["/tenders/category/water-supply-sewerage", "Water Supply & Sewerage"], ["/tenders/category/solar-electrical", "Solar & Electrical"], ["/tenders/category/consultancy", "Consultancy"]] as [string, string][]],
+              ["Company", [["/about", "About"], ["/contact", "Contact"], ["/methodology", "Methodology"], ["/sources", "Sources"], ["/faq", "FAQ"], ["/help", "Help Center"], ["/sitemap", "Sitemap"]] as [string, string][]],
+              ["Legal", [["/privacy-policy", "Privacy Policy"], ["/terms", "Terms"], ["/cookie-policy", "Cookie Policy"], ["/disclaimer", "Disclaimer"]] as [string, string][]],
+            ] as [string, [string, string][]][]).map(([title, links]) => (
+              <div key={title}>
+                <b className="text-white">{title}</b>
+                {links.map(([href, label]) => (
+                  <p key={href} className="mt-2"><Link className="hover:text-white hover:underline" href={href}>{label}</Link></p>
+                ))}
+              </div>
+            ))}
           </div>
-          <div className="flex flex-wrap gap-2 border-t border-white/10 px-5 py-3 text-[11.5px] text-slate-400">
-            <span>© 2026 {brand.name}</span>
-            <span className="ml-auto">PPRA · EPADS · Jang · Dawn · Nawaiwaqt · Express</span>
+          <div className="border-t border-white/10">
+            <div className="mx-auto flex max-w-[1600px] flex-wrap justify-between gap-2 px-5 py-4 text-xs text-slate-300">
+              <span>© 2026 {brand.name}. </span>
+              <span>PPRA · EPADS · Jang · Dawn · Nawaiwaqt · Express</span>
+            </div>
           </div>
         </footer>
       </div>
