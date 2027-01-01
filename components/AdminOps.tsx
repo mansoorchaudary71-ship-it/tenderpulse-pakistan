@@ -4,7 +4,9 @@ import { useAuth } from "@/components/AuthProvider";
 import { getSupabase } from "@/lib/supabase/client";
 import { demoGet, demoSet } from "@/lib/demo-store";
 import { exportCsv } from "@/lib/exports";
-import { tenders } from "@/lib/data";
+import { tenders, type Tender } from "@/lib/data";
+import { duplicateScore, liveDuplicatePairs, tenderCandidate } from "@/lib/duplicates";
+import { TAKEDOWN_KEY, type TakedownRequest, type TakedownStatus } from "@/lib/takedown";
 
 /* Admin operations (SRS §9): source registry, moderation queue with manual
    tender entry, coupons. Browser store in demo; Supabase tables
@@ -12,8 +14,8 @@ import { tenders } from "@/lib/data";
    No source is enabled or scraped from here — registry is configuration only,
    verified URLs + publisher terms stay an owner decision. */
 type Source = { id: string; name: string; kind: string; url: string; enabled: boolean; note: string };
-type QueueItem = { id: string; title: string; department: string; province: string; closing: string; source: string; status: string; note: string; mergedInto?: string };
-type Award = { id: string; tenderTitle: string; department: string; status: string; winner: string; amount: string; awardedOn: string; sourceUrl: string; note: string };
+type QueueItem = { id: string; title: string; department: string; province: string; closing: string; source: string; status: string; note: string; mergedInto?: string; duplicateOf?: string };
+type Award = { id: string; tenderRef: string; tenderTitle: string; department: string; status: string; winner: string; amount: string; awardedOn: string; sourceUrl: string; note: string };
 type Coupon = { id: string; code: string; percentOff: number; active: boolean; note: string };
 type AgentControl = { agent: string; label: string; enabled: boolean; note: string };
 type PlanConfig = { plan: string; name: string; monthly: number; annualMonthly: number; active: boolean };
@@ -54,7 +56,8 @@ export default function AdminOps() {
   const [mergeKeep, setMergeKeep] = useState("");
   const [mergeDrop, setMergeDrop] = useState("");
   const [awards, setAwards] = useState<Award[]>([]);
-  const [award, setAward] = useState({ tenderTitle: "", department: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
+  const [award, setAward] = useState({ tenderRef: "", tenderTitle: "", department: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
+  const [takedowns, setTakedowns] = useState<TakedownRequest[]>([]);
 
   useEffect(() => {
     setSources(demoGet<Source[]>("tp-admin-sources", seedSources));
@@ -62,7 +65,8 @@ export default function AdminOps() {
     setCoupons(demoGet<Coupon[]>("tp-admin-coupons", []));
     setAgents(demoGet<AgentControl[]>("tp-admin-agents", seedAgents));
     setPlans(demoGet<PlanConfig[]>("tp-admin-plans", seedPlans));
-    setAwards(demoGet<Award[]>("tp-admin-awards", []));
+    setAwards(demoGet<Award[]>("tp-admin-awards", []).map((a) => ({ ...a, tenderRef: a.tenderRef || "" })));
+    setTakedowns(demoGet<TakedownRequest[]>(TAKEDOWN_KEY, []));
     if (!demo && user) {
       const sb = getSupabase(); if (!sb) return;
       sb.from("source_registry").select("id,name,kind,url,enabled,note").then(({ data }) => { if (data?.length) setSources(data as Source[]); });
@@ -80,11 +84,20 @@ export default function AdminOps() {
       sb.from("plan_config").select("plan,name,monthly,annual_monthly,active").then(({ data }) => {
         if (data?.length) setPlans(data.map((r: any) => ({ plan: r.plan, name: r.name, monthly: r.monthly, annualMonthly: r.annual_monthly, active: !!r.active })));
       });
-      sb.from("award_results").select("id,tender_title,department,status,winner,amount,awarded_on,source_url,note").order("created_at", { ascending: false })
+      sb.from("award_results").select("id,tender_ref,tender_title,department,status,winner,amount,awarded_on,source_url,note").order("created_at", { ascending: false })
         .then(({ data }) => { if (data?.length) setAwards(data.map((r: any) => ({
-          id: r.id, tenderTitle: r.tender_title, department: r.department || "", status: r.status,
+          id: r.id, tenderRef: r.tender_ref || "", tenderTitle: r.tender_title, department: r.department || "", status: r.status,
           winner: r.winner || "", amount: r.amount ? String(r.amount) : "",
           awardedOn: r.awarded_on || "", sourceUrl: r.source_url || "", note: r.note || "",
+        }))); });
+      sb.from("takedown_requests").select("id,reference,requester_name,requester_email,organization,tender_ref,tender_title,tender_url,reason,details,evidence_url,status,admin_note,created_at")
+        .order("created_at", { ascending: false })
+        .then(({ data }) => { if (data?.length) setTakedowns(data.map((r: any) => ({
+          id: r.id, reference: r.reference || "", requesterName: r.requester_name,
+          requesterEmail: r.requester_email, organization: r.organization || "",
+          tenderRef: r.tender_ref || "", tenderTitle: r.tender_title, tenderUrl: r.tender_url || "",
+          reason: r.reason, details: r.details, evidenceUrl: r.evidence_url || "",
+          status: r.status, adminNote: r.admin_note || "", createdAt: r.created_at,
         }))); });
       sb.from("agent_logs").select("agent,status,message,created_at").order("created_at", { ascending: false }).limit(8)
         .then(({ data }) => { if (data?.length) setAgentLogs(data as AgentLog[]); });
@@ -129,6 +142,9 @@ export default function AdminOps() {
   const closing7 = tenders.filter((t) => { const d = (new Date(t.closing).getTime() - now) / 864e5; return d >= 0 && d <= 7; }).length;
   const stale = tenders.filter((t) => new Date(t.closing).getTime() < now).length;
   const queueBy = (st: string) => queue.filter((q) => q.status === st).length;
+  const queueLiveMatchesCount = queue
+    .filter((q) => q.status === "pending" || q.status === "approved")
+    .reduce((n, q) => n + tenders.filter((t) => duplicateScore(q, tenderCandidate(t)) >= 0.6).length, 0);
   const freshness: [string, string][] = [
     ["Tenders in set", String(tenders.length)],
     ["Verified", `${verified} (${tenders.length ? Math.round(verified / tenders.length * 100) : 0}%)`],
@@ -136,6 +152,8 @@ export default function AdminOps() {
     ["Closing within 7 days", String(closing7)],
     ["Past closing (stale)", String(stale)],
     ["Queue pending / approved / rejected", `${queueBy("pending")} / ${queueBy("approved")} / ${queueBy("rejected")}`],
+    ["Queue matches vs live tenders", String(queueLiveMatchesCount)],
+    ["Takedown open / actioned", `${takedowns.filter((r) => r.status === "received" || r.status === "under_review").length} / ${takedowns.filter((r) => r.status === "actioned").length}`],
     ["Sources enabled", `${sources.filter((x) => x.enabled).length} / ${sources.length}`],
     ["Agents enabled", `${agents.filter((x) => x.enabled).length} / ${agents.length}`],
     ["Last agent run", agentLogs[0] ? `${agentLogs[0].agent} · ${agentLogs[0].status} · ${agentLogs[0].created_at.slice(0, 16).replace("T", " ")}` : "No live runs recorded yet"],
@@ -181,6 +199,47 @@ export default function AdminOps() {
     .map((b) => ({ a, b, score: similarity(a, b) }))
     .filter((x) => x.score >= 0.6)).sort((x, y) => y.score - x.score);
 
+  /* Duplicate detection against the LIVE tender set (not only the queue):
+     queue items that match a published tender, plus live-vs-live pairs.
+     Suggestion only — marking a queue item merged is an explicit admin
+     action and live records are never auto-merged or deleted. */
+  const queueLiveMatches = queue
+    .filter((q) => q.status === "pending" || q.status === "approved")
+    .flatMap((q) => tenders
+      .map((t) => ({ q, t, score: duplicateScore(q, tenderCandidate(t)) }))
+      .filter((x) => x.score >= 0.6))
+    .sort((x, y) => y.score - x.score);
+  const livePairs = liveDuplicatePairs(tenders);
+
+  async function markDuplicateOfLive(q: QueueItem, t: Tender) {
+    const note = [q.note, `Duplicate of live tender ${t.id} (${t.source}) — marked by admin, kept for audit.`]
+      .filter(Boolean).join(" · ");
+    saveQueue(queue.map((x) => x.id === q.id ? { ...x, status: "merged", mergedInto: t.id, duplicateOf: t.id, note } : x));
+    if (!demo && user) {
+      const { error } = await getSupabase()!.from("moderation_queue").update({
+        status: "merged", note, duplicate_of_label: t.id,
+        duplicate_of_tender_id: /^[0-9a-f-]{36}$/i.test(t.id) ? t.id : null,
+        reviewed_by: user.id, reviewed_at: new Date().toISOString(),
+      }).eq("id", q.id);
+      setMsg(error ? `Marked duplicate in this browser; database sync failed: ${error.message}`
+        : `Queue item marked as duplicate of live tender ${t.id}. The live record is untouched.`);
+    } else setMsg(`Queue item marked as duplicate of live tender ${t.id} in this browser. The live record is untouched.`);
+  }
+
+  /* Takedown review: status moves only by admin decision; actioned means
+     the admin has corrected/removed the listing through the normal
+     publishing path — this queue never edits live tenders itself. */
+  async function decideTakedown(req: TakedownRequest, status: TakedownStatus) {
+    const next = takedowns.map((x) => x.id === req.id ? { ...x, status } : x);
+    setTakedowns(next); demoSet(TAKEDOWN_KEY, next);
+    if (!demo && user) {
+      const { error } = await getSupabase()!.from("takedown_requests")
+        .update({ status, reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", req.id);
+      setMsg(error ? `Status saved in this browser; database sync failed: ${error.message}`
+        : `Takedown ${req.reference} marked ${status.replace("_", " ")}.`);
+    } else setMsg(`Takedown ${req.reference} marked ${status.replace("_", " ")} in this browser.`);
+  }
+
   async function mergeDuplicates() {
     const keep = queue.find((q) => q.id === mergeKeep);
     const drop = queue.find((q) => q.id === mergeDrop);
@@ -216,9 +275,10 @@ export default function AdminOps() {
     const row: Award = { id: `aw-${Date.now()}`, ...award };
     const next = [row, ...awards];
     setAwards(next); demoSet("tp-admin-awards", next);
-    setAward({ tenderTitle: "", department: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
+    setAward({ tenderRef: "", tenderTitle: "", department: "", status: "Result awaited", winner: "", amount: "", awardedOn: "", sourceUrl: "", note: "" });
     if (!demo && user) {
       const { error } = await getSupabase()!.from("award_results").insert({
+        tender_ref: row.tenderRef || null,
         tender_title: row.tenderTitle, department: row.department || null, status: row.status,
         winner: row.winner || null, amount: row.amount ? Number(row.amount) : null,
         awarded_on: row.awardedOn || null, source_url: row.sourceUrl || null,
@@ -331,6 +391,35 @@ export default function AdminOps() {
         {queue.some((q) => q.status === "merged") && (
           <p className="mt-2 text-xs text-muted"><span className="mono">{queue.filter((q) => q.status === "merged").length}</span> merged record(s) kept for audit.</p>
         )}
+        <h3 className="mt-5 text-sm font-bold">Queue vs live tenders</h3>
+        <p className="mt-1 text-sm text-muted">Pending/approved queue items that match a published tender. Marking one merged keeps it for audit and leaves the live record untouched.</p>
+        {queueLiveMatches.length ? (
+          <ul className="mt-3 space-y-1 text-sm">
+            {queueLiveMatches.slice(0, 8).map(({ q, t, score }) => (
+              <li key={q.id + t.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3">
+                <span className="badge bg-amber-50 text-amber-700">{Math.round(score * 100)}% similar</span>
+                <span className="min-w-0 flex-1"><b>{q.title}</b> <span className="text-muted">matches live</span> <b>{t.title}</b>
+                  <span className="block text-xs text-muted">{q.department} · {q.source} / <span className="mono">{t.id}</span> · {t.department} · {t.source} · closing {t.closing.slice(0, 10)}</span></span>
+                <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => markDuplicateOfLive(q, t)}>
+                  Mark queue item duplicate
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="mt-2 text-sm text-muted">No queue item currently matches a live tender at 60%+ similarity.</p>}
+        <h3 className="mt-5 text-sm font-bold">Live tender set duplicates</h3>
+        {livePairs.length ? (
+          <ul className="mt-3 space-y-1 text-sm">
+            {livePairs.slice(0, 8).map(({ a, b, score }) => (
+              <li key={a.id + b.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line p-3">
+                <span className="badge bg-red-50 text-crimson">{Math.round(score * 100)}% similar</span>
+                <span className="min-w-0 flex-1"><b>{a.title}</b> <span className="mono text-xs text-muted">{a.id}</span>
+                  <span className="text-muted"> vs </span><b>{b.title}</b> <span className="mono text-xs text-muted">{b.id}</span>
+                  <span className="block text-xs text-muted">Verify both against the official notices before merging live records — never auto-merged.</span></span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="mt-2 text-sm text-muted">No duplicate pairs inside the current live tender set (<span className="mono">{tenders.length}</span> tenders checked).</p>}
       </section>
 
       <section className="card p-5">
@@ -338,12 +427,13 @@ export default function AdminOps() {
           <h2 className="font-bold">Award / result entry</h2>
           {awards.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
             onClick={() => exportCsv("tenderpulse-award-results", awards.map((a) => ({
-              Tender: a.tenderTitle, Department: a.department, Status: a.status, Winner: a.winner,
+              TenderRef: a.tenderRef, Tender: a.tenderTitle, Department: a.department, Status: a.status, Winner: a.winner,
               Amount: a.amount, AwardedOn: a.awardedOn, Source: a.sourceUrl, Note: a.note,
             })))}>Export CSV</button>}
         </div>
         <p className="mt-1 text-sm text-muted">Record an award only from the official notice. Leave winner/amount blank until verified; a source link marks the row verified.</p>
         <form onSubmit={addAward} className="mt-3 grid gap-2 sm:grid-cols-2">
+          <input aria-label="Award tender ID" placeholder="Tender ID / NIT (links the drawer, e.g. TP-001)" value={award.tenderRef} onChange={(e) => setAward({ ...award, tenderRef: e.target.value })} />
           <input aria-label="Award tender title" required placeholder="Tender title" value={award.tenderTitle} onChange={(e) => setAward({ ...award, tenderTitle: e.target.value })} />
           <input aria-label="Award department" placeholder="Department" value={award.department} onChange={(e) => setAward({ ...award, department: e.target.value })} />
           <select aria-label="Award status" value={award.status} onChange={(e) => setAward({ ...award, status: e.target.value })}>
@@ -364,6 +454,48 @@ export default function AdminOps() {
               <span className="badge ml-2 bg-slate-100 text-muted">{a.status}</span>
               <span className={`badge ml-1 ${a.sourceUrl ? "bg-emerald-50 text-emerald2" : "bg-amber-50 text-amber-700"}`}>{a.sourceUrl ? "Source cited" : "Unverified"}</span>
               <p className="text-xs text-muted">{a.department}{a.winner ? ` · Winner: ${a.winner}` : ""}{a.amount ? ` · PKR ${Number(a.amount).toLocaleString("en-PK")}` : ""}{a.awardedOn ? ` · ${a.awardedOn}` : ""}{a.note ? ` · ${a.note}` : ""}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold">Takedown / correction requests</h2>
+          {takedowns.length > 0 && <button type="button" className="btn-ghost !py-1 text-xs"
+            onClick={() => exportCsv("tenderpulse-takedown-requests", takedowns.map((r) => ({
+              Reference: r.reference, Requester: r.requesterName, Email: r.requesterEmail,
+              Organization: r.organization, TenderRef: r.tenderRef, Tender: r.tenderTitle,
+              Reason: r.reason, Status: r.status, Created: r.createdAt,
+            })))}>Export CSV</button>}
+        </div>
+        <p className="mt-1 text-sm text-muted">Public requests from <span className="mono">/takedown</span>. Review against the official notice; “actioned” records that you corrected/removed the listing through the publishing path — this queue never edits live tenders itself.</p>
+        <div className="mt-3 space-y-2">
+          {!takedowns.length && <p className="text-sm text-muted">No takedown or correction requests yet.</p>}
+          {takedowns.map((r) => (
+            <article key={r.id} className="rounded-xl border border-line p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <b className="text-sm">{r.tenderTitle}</b>
+                <span className="mono text-xs text-muted">{r.reference}</span>
+                <span className={`badge ${r.status === "actioned" ? "bg-emerald-50 text-emerald2" : r.status === "rejected" ? "bg-red-50 text-crimson" : "bg-amber-50 text-amber-700"}`}>{r.status.replace("_", " ")}</span>
+                <span className="badge bg-slate-100 text-muted">{r.reason}</span>
+              </div>
+              <p className="mt-1 text-xs text-muted">
+                {r.requesterName} · {r.requesterEmail}{r.organization ? ` · ${r.organization}` : ""}
+                {r.tenderRef ? ` · Tender ${r.tenderRef}` : ""} · {r.createdAt.slice(0, 10)}
+              </p>
+              <p className="mt-1 text-sm">{r.details}</p>
+              <p className="mt-1 flex flex-wrap gap-3 text-xs font-semibold">
+                {r.tenderUrl && <a className="text-[#087F65] underline" href={r.tenderUrl} target="_blank" rel="noopener noreferrer">Listing link ↗</a>}
+                {r.evidenceUrl && <a className="text-[#087F65] underline" href={r.evidenceUrl} target="_blank" rel="noopener noreferrer">Evidence ↗</a>}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {r.status === "received" && <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => decideTakedown(r, "under_review")}>Start review</button>}
+                {(r.status === "received" || r.status === "under_review") && <>
+                  <button type="button" className="btn !py-1 text-xs" onClick={() => decideTakedown(r, "actioned")}>Mark actioned</button>
+                  <button type="button" className="btn-ghost !py-1 text-xs !text-crimson" onClick={() => decideTakedown(r, "rejected")}>Reject</button>
+                </>}
+              </div>
             </article>
           ))}
         </div>

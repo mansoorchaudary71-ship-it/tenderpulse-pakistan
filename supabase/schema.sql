@@ -411,7 +411,7 @@ create index if not exists moderation_dup_idx on moderation_queue(duplicate_grou
 -- notice; verified=false rows are admin-only until sourced.
 create table if not exists award_results(
   id uuid primary key default gen_random_uuid(),
-  tender_id text references tenders(id),
+  tender_id uuid references tenders(id),
   tender_title text not null, department text,
   status text check(status in ('Result awaited','Under evaluation','Awarded','Cancelled','Re-tendered'))
     default 'Result awaited',
@@ -431,3 +431,63 @@ create index if not exists award_results_tender_idx on award_results(tender_id);
 
 -- plan_config stays public-read (pricing page) + admin-write; seeded
 -- placeholders in tranche 4 remain until the owner confirms final pricing.
+
+-- ===== SRS tranche 6 (2027-01-01): award surface / duplicate vs live /
+-- saved-search alerts / quiet hours + frequency / takedown workflow =====
+-- Quiet hours + frequency on alert preferences (Asia/Karachi).
+alter table alert_preferences add column if not exists quiet_enabled boolean default false;
+alter table alert_preferences add column if not exists quiet_start time default '22:00';
+alter table alert_preferences add column if not exists quiet_end time default '07:00';
+alter table alert_preferences add column if not exists frequency text default 'instant';
+alter table alert_preferences drop constraint if exists alert_preferences_frequency_check;
+alter table alert_preferences add constraint alert_preferences_frequency_check
+  check(frequency in ('instant','daily','weekly'));
+alter table alert_preferences add column if not exists timezone text default 'Asia/Karachi';
+alter table alert_preferences add column if not exists last_alert_batch_at timestamptz;
+
+-- Saved-search alert generation: baseline tender ids captured when alerts
+-- are enabled; new matches beyond the baseline become notifications.
+alter table saved_searches add column if not exists alerts_enabled boolean default false;
+alter table saved_searches add column if not exists baseline_tender_ids text[] default '{}';
+alter table saved_searches add column if not exists last_checked_at timestamptz;
+create index if not exists saved_searches_alerts_idx
+  on saved_searches(user_id) where alerts_enabled = true;
+
+-- Duplicate detection against live tenders: queue item marked merged into
+-- a published tender (label keeps preview ids like TP-001 for audit).
+alter table moderation_queue add column if not exists duplicate_of_tender_id uuid
+  references tenders(id);
+alter table moderation_queue add column if not exists duplicate_of_label text;
+
+-- Award surface: tender_ref links an award row to the tender drawer
+-- (preview id / NIT number) before live tender UUIDs exist.
+alter table award_results add column if not exists tender_ref text;
+create index if not exists award_results_ref_idx on award_results(tender_ref);
+
+-- Takedown / correction workflow: public requests, admin review only —
+-- a listing is never auto-removed by a request.
+create table if not exists takedown_requests(
+  id uuid primary key default gen_random_uuid(),
+  reference text unique,
+  requester_name text not null, requester_email text not null,
+  organization text, tender_ref text, tender_title text not null,
+  tender_url text, reason text not null, details text not null,
+  evidence_url text,
+  status text check(status in ('received','under_review','actioned','rejected'))
+    default 'received',
+  admin_note text, submitted_by uuid references profiles(id),
+  reviewed_by uuid references profiles(id), reviewed_at timestamptz,
+  created_at timestamptz default now(), updated_at timestamptz default now());
+alter table takedown_requests enable row level security;
+drop policy if exists "admin takedown requests" on takedown_requests;
+create policy "admin takedown requests" on takedown_requests for all
+  using(public.is_admin()) with check(public.is_admin());
+drop policy if exists "submit takedown" on takedown_requests;
+create policy "submit takedown" on takedown_requests for insert to authenticated
+  with check(submitted_by = auth.uid() and status = 'received');
+drop policy if exists "own takedown requests" on takedown_requests;
+create policy "own takedown requests" on takedown_requests for select
+  using(submitted_by = auth.uid());
+create index if not exists takedown_status_idx
+  on takedown_requests(status, created_at desc);
+create index if not exists takedown_tender_idx on takedown_requests(tender_ref);

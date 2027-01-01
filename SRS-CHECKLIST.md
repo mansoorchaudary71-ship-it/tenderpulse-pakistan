@@ -127,7 +127,37 @@ WhatsApp Business API · automated payment gateway (Phase 2).
 - Schema: owner re-runs `supabase/schema.sql` once for tranche-5 columns/
   tables (notifications dedupe, moderation merged, award_results).
 
+## Tranche 6 built (2027-01-01, same day)
+- Award results surfaced: dashboard panel (`AwardResultsPanel`) + tender
+  drawer block + buyer-drawer department awards (`lib/awards.ts`,
+  `components/AwardSurface.tsx`). Winner/amount render only with a cited
+  official source; unverified rows labelled, winner hidden. Admin award
+  entry gained tender ID/NIT (`award_results.tender_ref`) linking the
+  drawer; match by ref, else title+department.
+- Duplicate detection against live tenders (`lib/duplicates.ts`): Admin
+  shows queue-vs-live matches (mark queue item duplicate of live tender,
+  audit-kept, live record untouched) and live-vs-live pairs (verify
+  before merging, never auto-merged). Freshness adds queue-vs-live count.
+- Saved-search alert generation: per-search bell toggle + alert-on-save
+  checkbox; baseline captured at enable/save so old matches never spam;
+  new matches become deduped in-app notifications (`saved_search` kind)
+  on dashboard/notifications/tracking open; baselines advance only after
+  generation. Schema: `alerts_enabled`, `baseline_tender_ids`,
+  `last_checked_at`.
+- Quiet hours + frequency (`lib/alert-prefs.ts`, Alerts page): quiet
+  window in Asia/Karachi holds non-urgent batches (held count + reason
+  shown on Notifications, nothing lost), closing ≤48h always bypasses;
+  instant/daily/weekly batching. Persisted locally +
+  `alert_preferences` columns via client and `/api/alerts`.
+- Takedown workflow: public `/takedown` form (footer + sitemap + drawer
+  link with tender prefill, honeypot, declaration, reference code),
+  `/api/takedown` (rate-limited, zod), Admin review queue
+  (received → under review → actioned/rejected, CSV export).
+  `takedown_requests` table + RLS; never auto-removal.
+- Schema: owner re-runs `supabase/schema.sql` once for tranche-6
+  columns/tables.
+
 ## Next possible without those
-Award results surfaced on dashboard/tender drawer · duplicate detection
-against live tenders (not only queue) · saved-search alert generation ·
-quiet-hours/frequency controls · takedown workflow.
+Award history analytics by department · saved-search alert digest
+preview · duplicate group assignment on live tenders · takedown SLA /
+requester status lookup by reference · PEC verified limits entry UI.

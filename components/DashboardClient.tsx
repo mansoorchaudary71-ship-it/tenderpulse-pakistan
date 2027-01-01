@@ -3,7 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
 import { tenders, fmtPKR, type Tender } from "@/lib/data";
-import { AwardTracking, CorrigendumBadge, DepartmentAnalytics, MatchBadge, RankedBarList, RegionalAnalytics, StatusBadge, fmtCompactPKR } from "@/components/Intelligence";
+import { CorrigendumBadge, DepartmentAnalytics, MatchBadge, RankedBarList, RegionalAnalytics, StatusBadge, fmtCompactPKR } from "@/components/Intelligence";
+import { AwardResultsPanel, AwardForTender, DepartmentAwards } from "@/components/AwardSurface";
+import { loadAwards, awardForTender, type AwardResult } from "@/lib/awards";
+import { syncAllAlerts } from "@/lib/notifications";
+import { matchesSavedSearch } from "@/lib/saved-searches";
 import heroImg from "@/public/hero-pakistan.svg";
 import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
 import { GlideTabs, VelocityTilt } from "@/components/Transitions";
@@ -311,6 +315,8 @@ export default function DashboardClient() {
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
   const [orgScope, setOrgScope] = useState("personal");
   const [saveName, setSaveName] = useState("");
+  const [saveAlerts, setSaveAlerts] = useState(true);
+  const [awards, setAwards] = useState<AwardResult[]>([]);
   const [saveMsg, setSaveMsg] = useState("");
   const [sourcesSel, setSourcesSel] = useState<string[]>([]);
   const [provincesSel, setProvincesSel] = useState<string[]>([]);
@@ -363,6 +369,14 @@ export default function DashboardClient() {
     const id = setInterval(() => setNow(Date.now()), 60000);
     return () => { clearInterval(id); window.removeEventListener("hashchange", onHash); };
   }, []);
+
+  useEffect(() => {
+    loadAwards(demo).then(setAwards).catch(() => {});
+    /* Saved-search + tracked alerts generate on dashboard open (deduped,
+       quiet-hours/frequency gated) so the bell count stays current. */
+    syncAllAlerts({ demo, userId: user?.id }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo, user?.id]);
 
   const scored = useMemo(() => tenders.map((t) => { const m = matchScore(t, profile); const hasProfile = !!(profile.pecCodes?.length || profile.pecCategory || profile.districts?.length || profile.maxValue); return { t, score: hasProfile ? m.score : t.matchScore, reasons: hasProfile ? m.reasons : t.matchReasons }; }), [profile]);
   const districts = useMemo(
@@ -504,20 +518,45 @@ export default function DashboardClient() {
   }
   async function saveCurrentSearch() {
     const name = saveName.trim() || summarizeFilters(currentFilters()).slice(0, 60);
-    const entry: SavedSearch = { id: `ss-${Date.now()}`, name, filters: currentFilters(), createdAt: new Date().toISOString() };
+    const filters = currentFilters();
+    const entry: SavedSearch = {
+      id: `ss-${Date.now()}`, name, filters, createdAt: new Date().toISOString(),
+      alertsEnabled: saveAlerts,
+      baselineIds: scored.filter(({ t, score }) => matchesSavedSearch(t, filters, score)).map(({ t }) => t.id),
+      lastCheckedAt: new Date().toISOString(),
+    };
     const next = [entry, ...savedSearches.filter((s) => s.name.toLowerCase() !== name.toLowerCase())];
     setSavedSearches(next); storeSavedSearches(next, orgScope); setSaveName("");
     if (!demo && user) {
       const { error } = await getSupabase()!.from("saved_searches")
-        .upsert({ user_id: user.id, name, filters: entry.filters, organization_id: isOrgUuid(orgScope) ? orgScope : null }, { onConflict: "user_id,name" });
+        .upsert({ user_id: user.id, name, filters: entry.filters, organization_id: isOrgUuid(orgScope) ? orgScope : null, alerts_enabled: entry.alertsEnabled, baseline_tender_ids: entry.baselineIds, last_checked_at: entry.lastCheckedAt }, { onConflict: "user_id,name" });
       setSaveMsg(error ? `Saved in this browser; database sync failed: ${error.message}` : `Saved search “${name}” to your account.`);
-    } else setSaveMsg(`Saved search “${name}” in this browser.`);
+    } else setSaveMsg(`Saved search “${name}” in this browser.${saveAlerts ? " New matches will alert you in-app." : ""}`);
   }
   async function deleteSavedSearch(s: SavedSearch) {
     const next = savedSearches.filter((x) => x.id !== s.id);
     setSavedSearches(next); storeSavedSearches(next, orgScope);
     if (!demo && user) await getSupabase()!.from("saved_searches").delete().eq("user_id", user.id).eq("name", s.name);
     setSaveMsg(`Deleted saved search “${s.name}”.`);
+  }
+  async function toggleSavedAlerts(s: SavedSearch) {
+    const enabling = !s.alertsEnabled;
+    const updated: SavedSearch = {
+      ...s, alertsEnabled: enabling,
+      /* Baseline = current matches, so enabling never floods old tenders. */
+      baselineIds: enabling
+        ? scored.filter(({ t, score }) => matchesSavedSearch(t, s.filters, score)).map(({ t }) => t.id)
+        : s.baselineIds,
+      lastCheckedAt: new Date().toISOString(),
+    };
+    const next = savedSearches.map((x) => x.id === s.id ? updated : x);
+    setSavedSearches(next); storeSavedSearches(next, orgScope);
+    if (!demo && user) await getSupabase()!.from("saved_searches")
+      .update({ alerts_enabled: enabling, baseline_tender_ids: updated.baselineIds, last_checked_at: updated.lastCheckedAt })
+      .eq("user_id", user.id).eq("name", s.name);
+    setSaveMsg(enabling
+      ? `Alerts on for “${s.name}” — new matches will appear in notifications.`
+      : `Alerts off for “${s.name}”.`);
   }
   const exportRows = (): ExportRow[] => visibleList.map(({ t, score }) => ({
     ID: t.id, Title: t.title, "Title (Urdu)": t.titleUrdu, Department: t.department,
@@ -811,6 +850,10 @@ export default function DashboardClient() {
                   value={saveName} onChange={(e) => setSaveName(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") saveCurrentSearch(); }} />
                 <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={saveCurrentSearch}>{tr("saveSearch")}</button>
+                <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#64748B]">
+                  <input type="checkbox" className="!w-auto" checked={saveAlerts} onChange={(e) => setSaveAlerts(e.target.checked)} />
+                  Alert on new matches
+                </label>
                 <span className="mx-1 hidden h-5 w-px bg-[#E2E8F0] sm:block" aria-hidden />
                 <span className="text-[12.5px] font-bold text-[#64748B]">{tr("exportWord")} ({visibleList.length}):</span>
                 <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!visibleList.length} onClick={() => exportCsv("tenderpulse-tenders", exportRows())}>CSV</button>
@@ -823,6 +866,10 @@ export default function DashboardClient() {
                   {savedSearches.map((s) => (
                     <span key={s.id} className="tp-token" title={summarizeFilters(s.filters)}>
                       <button type="button" className="font-semibold" onClick={() => applySavedSearch(s)}>{s.name}</button>
+                      <button type="button" aria-pressed={!!s.alertsEnabled}
+                        aria-label={`${s.alertsEnabled ? "Turn off" : "Turn on"} new-match alerts for ${s.name}`}
+                        title={s.alertsEnabled ? "New-match alerts on" : "New-match alerts off"}
+                        onClick={() => toggleSavedAlerts(s)}>{s.alertsEnabled ? "🔔" : "🔕"}</button>
                       <button type="button" aria-label={`Delete saved search ${s.name}`} onClick={() => deleteSavedSearch(s)}>×</button>
                     </span>
                   ))}
@@ -927,7 +974,7 @@ export default function DashboardClient() {
         <p className="text-xs text-muted mt-2">AI match is calculated live from your saved PEC codes, districts and budget band{profile.pecCodes?.length ? "" : " — set your profile on the Alerts page, otherwise a baseline score is used"}.</p>
         {added && <p className="text-sm font-semibold mt-2" style={{ color: "#087F65" }}>{added} <Link className="underline" href="/dashboard/bid-room">Open Bid Room</Link></p>}
 
-        <div className="mt-4"><AwardTracking /></div>
+        <div className="mt-4"><AwardResultsPanel awards={awards} /></div>
       </div>
 
       <aside className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -976,7 +1023,8 @@ export default function DashboardClient() {
               <div>Provinces: {Array.from(new Set(buyerRows.map((t) => t.province))).join(", ")}</div>
               <div>Corrigendums: <b className="mono">{buyerRows.reduce((a, t) => a + t.corrigendums.length, 0)}</b></div>
             </dl>
-            <p className="text-xs text-muted mt-3">Historical award patterns will appear once live award notices are ingested — no winner is claimed here.</p>
+            <p className="text-xs text-muted mt-3">Award patterns come only from recorded, source-cited notices — no winner is claimed without one.</p>
+            <DepartmentAwards awards={awards} department={buyer} />
             <div className="grid gap-2 mt-4">
               {buyerRows.map((t) => (
                 <button key={t.id} className="card p-3 text-left" onClick={() => { setBuyer(null); setSel(t); }}>
@@ -1022,6 +1070,7 @@ export default function DashboardClient() {
                       </ul>
                       {!entitled && <p className="mt-2 text-xs font-semibold text-[#087F65]">Exact cost, CDR and fee are blurred. <Link className="underline" href="/pricing">Start the 7-day free trial</Link> to reveal them.</p>}
                     </div>
+                  <AwardForTender award={awardForTender(awards, sel)} tender={sel} />
                   {sel.corrigendums.length > 0 && (
                     <div className="border border-red-200 bg-red-50 rounded-card p-3">
                       <b className="text-crimson text-sm">{tr("corrigendumHistory")}</b>

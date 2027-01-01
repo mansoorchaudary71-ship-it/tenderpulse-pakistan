@@ -17,6 +17,8 @@ export async function POST(req: Request) {
   const { error } = await svc.from("alert_preferences").upsert({
     user_id: user.id, whatsapp: d.whatsapp, digest_time: d.digestTime,
     districts: d.districts, min_value: d.minValue, max_value: d.maxValue, pec_codes: d.pecCodes,
+    quiet_enabled: d.quietEnabled, quiet_start: d.quietStart, quiet_end: d.quietEnd,
+    frequency: d.frequency, timezone: "Asia/Karachi",
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true, stored: true });

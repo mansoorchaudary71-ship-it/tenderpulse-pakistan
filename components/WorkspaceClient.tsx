@@ -9,7 +9,7 @@ import { DemoBanner, EmptyState, LoadingState } from "@/components/States";
 import { track } from "@/lib/analytics";
 import { brand } from "@/config/brand";
 import { HoldToConfirm } from "@/components/Transitions";
-import { syncTrackedAlerts } from "@/lib/notifications";
+import { syncAllAlerts } from "@/lib/notifications";
 
 const PEC = ["C-A", "C-B", "C-1", "C-2", "C-3", "C-4", "C-5", "C-6"];
 const CODES = ["CE01", "CE02", "CE09", "CE10", "EE04", "ME06"];
@@ -186,20 +186,24 @@ export function InvoicesClient() {
 }
 
 /* ---------------- Notifications ---------------- */
-type Notif = { id: string; title: string; body: string; read: boolean; created_at?: string };
+type Notif = { id: string; title: string; body: string; read: boolean; created_at?: string; href?: string; kind?: string };
 export function NotificationsClient() {
   const { demo, user } = useAuth();
   const [rows, setRows] = useState<Notif[] | null>(null);
+  const [heldNote, setHeldNote] = useState("");
   useEffect(() => {
-    /* Tracked-organization alerts land here first (deduped). */
-    syncTrackedAlerts({ demo, userId: user?.id }).catch(() => {}).finally(() => {
+    /* Tracked-organization + saved-search alerts land here first (deduped,
+       quiet-hours/frequency gated — held batches are reported, not lost). */
+    syncAllAlerts({ demo, userId: user?.id })
+      .then((r) => { if (r.held) setHeldNote(`${r.held} alert(s) held by your delivery settings (${r.heldReason}). They will appear after that window; urgent closing ≤48h alerts always come through.`); })
+      .catch(() => {}).finally(() => {
     if (demo) {
       setRows(demoGet<Notif[]>("tp-notifications", [
         { id: "demo-1", title: "Closing soon", body: "Deadline is near — see details on the dashboard.", read: false },
         { id: "demo-2", title: "Corrigendum updated", body: "Closing date has been updated — check the details.", read: false },
       ])); return;
     }
-    getSupabase()?.from("notifications").select("id,title,body,read,created_at").order("created_at", { ascending: false }).limit(50)
+    getSupabase()?.from("notifications").select("id,title,body,read,created_at,href,kind").order("created_at", { ascending: false }).limit(50)
       .then(({ data }) => setRows(data || []));
     });
   }, [demo, user]);
@@ -209,13 +213,16 @@ export function NotificationsClient() {
     else getSupabase()?.from("notifications").update({ read: true }).eq("read", false);
   }
   if (!rows) return <LoadingState />;
-  if (!rows.length) return <EmptyState title="No notifications yet" text="Closing-soon, corrigendum and payment alerts will appear here." href="/dashboard/alerts" cta="Alert preferences" />;
+  if (!rows.length) return <div>{heldNote && <p className="card mb-3 p-4 text-sm font-semibold text-amber-700" role="status">{heldNote}</p>}
+    <EmptyState title="No notifications yet" text="Saved-search matches, tracked-organization, corrigendum and payment alerts will appear here." href="/dashboard/alerts" cta="Alert preferences" /></div>;
   return <div>{demo && <DemoBanner text="Tracked-organization alerts appear here from the current tender set. Live ingestion alerts join once sources are connected." />}
+    {heldNote && <p className="card mb-3 p-4 text-sm font-semibold text-amber-700" role="status">{heldNote}</p>}
     <button className="btn-ghost mb-3" onClick={markAll}>Mark all as read</button>
     <div className="space-y-2">{rows.map(r =>
       <article key={r.id} className={`card p-4 ${r.read ? "opacity-70" : "border-l-4 !border-l-emerald2"}`}>
         <h2 className="font-bold text-sm">{r.title} {!r.read && <span className="badge bg-emerald-50 text-emerald2">New</span>}</h2>
         <p className="text-sm text-muted mt-1">{r.body}</p>
+        {r.href && <a className="mt-1 inline-block py-1 text-xs font-bold text-[#087F65] underline" href={r.href}>View tenders →</a>}
       </article>)}</div></div>;
 }
 

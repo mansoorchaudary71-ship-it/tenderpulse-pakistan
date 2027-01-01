@@ -7,8 +7,8 @@ const groups: [string, [string, string][]][] = [
   ["Main", [["/", "Home"], ["/pricing", "Pricing"], ["/dashboard", "Dashboard"], ["/faq", "FAQ"], ["/help", "Help Center"]]],
   ["Provinces", provinces.map(p => [`/tenders/${p.toLowerCase()}`, `${p} tenders`] as [string, string])],
   ["Categories", categories.map(c => [`/tenders/category/${c.slug}`, c.name] as [string, string])],
-  ["Company", [["/about", "About"], ["/contact", "Contact"], ["/methodology", "Methodology"], ["/sources", "Sources"]]],
-  ["Legal", [["/privacy-policy", "Privacy Policy"], ["/terms", "Terms"], ["/cookie-policy", "Cookie Policy"], ["/disclaimer", "Disclaimer"]]],
+  ["Company", [["/about", "About"], ["/contact", "Contact"], ["/methodology", "Methodology"], ["/sources", "Sources"], ["/submit-tender", "Submit a Tender"]]],
+  ["Legal", [["/privacy-policy", "Privacy Policy"], ["/terms", "Terms"], ["/cookie-policy", "Cookie Policy"], ["/disclaimer", "Disclaimer"], ["/takedown", "Report / Takedown"]]],
 ];
 export default function Page() {
   return <PublicShell><section className="max-w-4xl mx-auto px-4 py-12">

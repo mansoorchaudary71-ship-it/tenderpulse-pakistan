@@ -22,6 +22,7 @@ const company: [string, string][] = [
 const legal: [string, string][] = [
   ["/privacy-policy", "Privacy Policy"], ["/terms", "Terms"],
   ["/cookie-policy", "Cookie Policy"], ["/disclaimer", "Disclaimer"],
+  ["/takedown", "Report / Takedown"],
 ];
 
 function Col({ title, links }: { title: string; links: [string, string][] }) {

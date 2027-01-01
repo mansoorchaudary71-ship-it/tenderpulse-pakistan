@@ -41,4 +41,23 @@ export const alertSchema = z.object({
   maxValue: z.number().nonnegative().max(1e12),
   pecCodes: z.array(z.string().trim().max(12)).max(20),
   pecCategory: z.string().max(8).optional(),
+  quietEnabled: z.boolean().default(false),
+  quietStart: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default("22:00"),
+  quietEnd: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).default("07:00"),
+  frequency: z.enum(["instant", "daily", "weekly"]).default("instant"),
 }).strict().refine((d) => d.maxValue === 0 || d.maxValue >= d.minValue, { message: "maxValue below minValue" });
+
+export const takedownSchema = z.object({
+  requesterName: z.string().trim().min(2).max(120),
+  requesterEmail: z.string().trim().email().max(160),
+  organization: z.string().trim().max(160).optional().default(""),
+  tenderRef: z.string().trim().max(80).optional().default(""),
+  tenderTitle: z.string().trim().min(3).max(300),
+  tenderUrl: z.string().trim().max(500).optional().default("")
+    .refine((v) => !v || /^https?:\/\//i.test(v), { message: "URL must start with http(s)://" }),
+  reason: z.string().trim().min(3).max(80),
+  details: z.string().trim().min(10).max(4000),
+  evidenceUrl: z.string().trim().max(500).optional().default("")
+    .refine((v) => !v || /^https?:\/\//i.test(v), { message: "URL must start with http(s)://" }),
+  reference: z.string().trim().max(40).optional().default(""),
+}).strict();

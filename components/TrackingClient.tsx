@@ -6,7 +6,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { tenders, departmentIntelligence } from "@/lib/data";
 import { loadTracked, storeTracked, type TrackedOrg } from "@/lib/tracking";
 import { DemoBanner, EmptyState } from "@/components/States";
-import { syncTrackedAlerts } from "@/lib/notifications";
+import { syncAllAlerts } from "@/lib/notifications";
 
 /* Organization tracking (SRS §4): follow departments / buyer organizations.
    Counts come from the current tender set — nothing invented. Alert delivery
@@ -20,7 +20,7 @@ export default function TrackingClient() {
 
   useEffect(() => {
     setTracked(loadTracked());
-    syncTrackedAlerts({ demo, userId: user?.id }).catch(() => {});
+    syncAllAlerts({ demo, userId: user?.id }).catch(() => {});
     if (!demo && user) {
       getSupabase()?.from("tracked_organizations")
         .select("id,name,kind,province,alerts,created_at").order("created_at", { ascending: false })
@@ -42,7 +42,7 @@ export default function TrackingClient() {
     if (!clean || isTracked(clean)) { setMsg("Already tracking that organization."); return; }
     const row: TrackedOrg = { id: `trk-${Date.now()}`, name: clean, kind, province: prov, alerts: true, createdAt: new Date().toISOString() };
     persist([row, ...tracked]); setName("");
-    syncTrackedAlerts({ demo, userId: user?.id }).catch(() => {});
+    syncAllAlerts({ demo, userId: user?.id }).catch(() => {});
     if (!demo && user) {
       const { error } = await getSupabase()!.from("tracked_organizations")
         .insert({ user_id: user.id, name: clean, kind, province: prov || null, alerts: true });
