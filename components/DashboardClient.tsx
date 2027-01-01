@@ -258,6 +258,37 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
   );
 }
 
+/* Variant 3C — Deadline Timeline helpers */
+export function daysLeftOf(closing: string, now: number) {
+  const a = new Date(now); a.setHours(0,0,0,0);
+  const b = new Date(closing); b.setHours(0,0,0,0);
+  return Math.round((+b - +a) / 86400000);
+}
+export function urgencyOf(days: number) {
+  if (days < 0) return { key: "closed", rank: 3, color: "#DC2626", chipBg: "#FEF2F2", chipFg: "#991B1B" };
+  if (days <= 2) return { key: "week", rank: 0, color: "#EF4444", chipBg: "#FEF2F2", chipFg: "#B91C1C" };
+  if (days <= 7) return { key: "week", rank: 0, color: "#F59E0B", chipBg: "#FFFBEB", chipFg: "#B45309" };
+  if (days <= 14) return { key: "next", rank: 1, color: "#059669", chipBg: "#ECFDF5", chipFg: "#047857" };
+  return { key: "later", rank: 2, color: "#6366F1", chipBg: "#EEF2FF", chipFg: "#4338CA" };
+}
+function DeadlineBar({ closing, now, tr }: { closing: string; now: number; tr: (k: any) => string }) {
+  const days = daysLeftOf(closing, now);
+  const u = urgencyOf(days);
+  const width = days < 0 ? 100 : Math.min(100, Math.max(9, (Math.max(days, 0.6) / 30) * 100));
+  const dateLabel = new Date(closing).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const chip = days < 0 ? `${dateLabel} · ${tr("groupClosed")}`
+    : days === 0 ? `${tr("closingToday")} · 0 ${tr("daysLeft")}`
+    : days === 1 ? `${tr("tomorrowWord")} · 1 ${tr("dayLeft")}`
+    : `${days} ${tr("daysLeft")} · ${dateLabel}`;
+  return (
+    <div className="tp-gantt" role="img" aria-label={`${tr("deadlineTimeline")}: ${chip}`}>
+      <div className="tp-gantt-scale"><span>{tr("todayToClosing").split("→")[0].trim()}</span><span className="mono">{dateLabel}</span></div>
+      <div className="tp-gantt-track"><span className="tp-gantt-fill" style={{ width: `${width}%`, background: `linear-gradient(90deg, ${u.color}CC, ${u.color})` }} /></div>
+      <span className="tp-gantt-chip" style={{ background: u.chipBg, color: u.chipFg }}>◷ {chip}</span>
+    </div>
+  );
+}
+
 export default function DashboardClient() {
   const { t: tr } = useLanguage();
   const [source, setSource] = useState("All");
@@ -285,6 +316,9 @@ export default function DashboardClient() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [now, setNow] = useState(Date.now());
+  const [calOpen, setCalOpen] = useState(false);
+  const [calMonth, setCalMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
     setProfile(loadProfile());
@@ -345,9 +379,11 @@ export default function DashboardClient() {
   });
 
   const visibleList = [...list].sort((a, b) =>
-    tenderTab === "latest"
-      ? Number(b.t.status === "New") - Number(a.t.status === "New") || +new Date(a.t.closing) - +new Date(b.t.closing)
-      : +new Date(a.t.closing) - +new Date(b.t.closing));
+    urgencyOf(daysLeftOf(a.t.closing, now)).rank - urgencyOf(daysLeftOf(b.t.closing, now)).rank
+    || (tenderTab === "latest" ? Number(b.t.status === "New") - Number(a.t.status === "New") : 0)
+    || +new Date(a.t.closing) - +new Date(b.t.closing));
+  const groupCounts = visibleList.reduce<Record<string, number>>((acc, x) => { const k = urgencyOf(daysLeftOf(x.t.closing, now)).key; acc[k] = (acc[k] || 0) + 1; return acc; }, {});
+  const groupLabel = (k: string) => k === "week" ? tr("groupWeek") : k === "next" ? tr("groupNextWeek") : k === "closed" ? tr("groupClosed") : tr("groupLater");
   const totalPages = Math.max(1, Math.ceil(visibleList.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const pagedList = visibleList.slice((safePage - 1) * pageSize, safePage * pageSize);
@@ -459,7 +495,7 @@ export default function DashboardClient() {
               options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
           </div>
           <div className="border-y border-[#E2E8F0] bg-[#F8FAFC] px-3 py-3 sm:px-4">
-            <div className="grid gap-2.5 lg:grid-cols-[minmax(240px,1.5fr)_repeat(5,minmax(120px,1fr))]">
+            <div className="grid gap-2.5 lg:grid-cols-[minmax(240px,1.5fr)_repeat(4,minmax(130px,1fr))]">
               <label className="text-[12px] font-bold text-[#475569]">{tr("searchTenders")}
                 <span className="relative mt-1 block">
                   <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -470,8 +506,54 @@ export default function DashboardClient() {
               <label className="text-[12px] font-bold text-[#475569]">{tr("dateFilter")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={datePreset} onChange={(e)=>setDatePreset(e.target.value)}><option value="any">{tr("anyDate")}</option><option value="today">{tr("closingToday")}</option><option value="7d">{tr("next7")}</option><option value="30d">{tr("next30")}</option><option value="month">{tr("thisMonth")}</option><option value="year">{tr("thisYear")}</option></select></label>
               <label className="text-[12px] font-bold text-[#475569]">{tr("year")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={dateYear} onChange={(e)=>setDateYear(e.target.value)}>{years.map(y=><option key={y} value={y}>{y==="All"?tr("allYears"):y}</option>)}</select></label>
               <label className="text-[12px] font-bold text-[#475569]">{tr("month")}<select className="!min-h-[44px] !rounded-xl !bg-white" value={dateMonth} onChange={(e)=>setDateMonth(e.target.value)}><option value="All">{tr("allMonths")}</option>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
-              <label className="text-[12px] font-bold text-[#475569]">{tr("fromDate")}<input type="date" className="!min-h-[44px] !rounded-xl !bg-white" value={dateFrom} max={dateTo||undefined} onChange={(e)=>setDateFrom(e.target.value)} /></label>
-              <label className="text-[12px] font-bold text-[#475569]">{tr("toDate")}<input type="date" className="!min-h-[44px] !rounded-xl !bg-white" value={dateTo} min={dateFrom||undefined} onChange={(e)=>setDateTo(e.target.value)} /></label>
+              <div className="relative text-[12px] font-bold text-[#475569]">{tr("pickDates")}
+                <button type="button" aria-haspopup="dialog" aria-expanded={calOpen} onClick={() => setCalOpen(!calOpen)}
+                  className="mt-1 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 text-left text-[13px] font-semibold text-[#102B3F] transition hover:border-[#087F65]">
+                  <span className="mono truncate">{dateFrom || dateTo ? `${dateFrom || "…"} — ${dateTo || "…"}` : tr("anyDate")}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#087F65" strokeWidth="2" aria-hidden><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                </button>
+                {calOpen && <>
+                  <button type="button" aria-label={tr("close")} className="fixed inset-0 z-[55] cursor-default bg-transparent" onClick={() => setCalOpen(false)} />
+                  <div role="dialog" aria-label={tr("deadlineTimeline")} className="tp-cal-pop" onKeyDown={(e) => { if (e.key === "Escape") setCalOpen(false); }}>
+                    <div className="mb-2 flex items-center justify-between">
+                      <button type="button" aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-slate-100" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}>‹</button>
+                      <b className="text-[14px] text-[#102B3F]">{calMonth.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</b>
+                      <button type="button" aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-slate-100" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}>›</button>
+                    </div>
+                    <div className="grid grid-cols-7 text-center text-[11px] font-bold text-[#94A3B8]">{["S","M","T","W","T","F","S"].map((d,i)=><span key={i} className="py-1">{d}</span>)}</div>
+                    <div className="grid grid-cols-7">
+                      {Array.from({ length: 42 }, (_, i) => {
+                        const first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
+                        const d = new Date(first); d.setDate(1 - first.getDay() + i);
+                        const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+                        const due = tenders.filter((t) => { const c = new Date(t.closing); return c.getFullYear()===d.getFullYear() && c.getMonth()===d.getMonth() && c.getDate()===d.getDate(); });
+                        const inRange = !!(dateFrom && dateTo && iso >= dateFrom && iso <= dateTo);
+                        const edge = iso === dateFrom || iso === dateTo;
+                        const isToday = d.toDateString() === new Date(now).toDateString();
+                        return <button key={iso} type="button" data-range={inRange} data-edge={edge} data-today={isToday}
+                          aria-label={`${d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}${due.length ? ` — ${due.length} ${tr("tendersWord")}` : ""}`}
+                          className={`tp-cal-day ${d.getMonth() !== calMonth.getMonth() ? "opacity-35" : ""}`}
+                          onClick={() => { if (!dateFrom || (dateFrom && dateTo)) { setDateFrom(iso); setDateTo(""); } else if (iso >= dateFrom) setDateTo(iso); else { setDateTo(dateFrom); setDateFrom(iso); } }}>
+                          {d.getDate()}{due.length > 0 && <span className="tp-cal-dot" style={{ background: urgencyOf(daysLeftOf(due[0].closing, now)).color }} />}
+                        </button>;
+                      })}
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold text-[#64748B]">
+                      <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#EF4444]"/>{tr("groupWeek")}</span>
+                      <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#059669]"/>{tr("groupNextWeek")}</span>
+                      <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#6366F1]"/>{tr("groupLater")}</span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <label className="text-[11px]">{tr("fromDate")}<input type="date" className="!min-h-10 !rounded-lg" value={dateFrom} max={dateTo||undefined} onChange={(e)=>setDateFrom(e.target.value)} /></label>
+                      <label className="text-[11px]">{tr("toDate")}<input type="date" className="!min-h-10 !rounded-lg" value={dateTo} min={dateFrom||undefined} onChange={(e)=>setDateTo(e.target.value)} /></label>
+                    </div>
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" className="min-h-11 flex-1 rounded-full border border-[#E2E8F0] font-bold text-[#102B3F]" onClick={() => { setDateFrom(""); setDateTo(""); }}>{tr("clearWord")}</button>
+                      <button type="button" className="min-h-11 flex-1 rounded-full bg-[#087F65] font-bold text-white" onClick={() => setCalOpen(false)}>{tr("applyDates")}</button>
+                    </div>
+                  </div>
+                </>}
+              </div>
             </div>
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#64748B]">
               <span aria-live="polite"><b className="mono text-[#102B3F]">{visibleList.length}</b> {tr("results")}{visibleList.length>0 && <> · {tr("showing")} <span className="mono">{(safePage-1)*pageSize+1}–{Math.min(safePage*pageSize,visibleList.length)}</span></>}</span>
@@ -479,42 +561,84 @@ export default function DashboardClient() {
             </div>
           </div>
           <div className="grid gap-2.5 p-3 md:hidden">
-            {pagedList.map(({ t, score }) => (
-              <article key={t.id} className="tp-mobile-tender">
-                <button className="block w-full text-left" onClick={() => { setSel(t); setZoom(1); }}>
-                  <span className="flex items-start justify-between gap-2"><b className="text-[14px] leading-snug text-[#102B3F]">{t.title.replace(/^/,"").replace(/ \(preview listing\)$/,"")}</b><span className="shrink-0 rounded-md bg-[#E6F4EA] px-2 py-1 text-[12px] font-bold text-[#15803D]">{score}%</span></span>
-                  <span className="mt-1 block text-[12.5px] text-slate-500">{t.department.replace(/^/,"")} · {t.province}</span>
-                </button>
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
-                  <span className="mono font-bold text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</span>
-                  <span className="mono text-slate-500">Closes {new Date(t.closing).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span>
-                  <StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} />
-                </div>
-                <div className="mt-2.5 flex gap-2">
-                  <button className="tp-touch flex-1 rounded-full bg-[#087F65] px-3 text-[13px] font-bold text-white" onClick={() => addToBidRoom(t)}>+ Bid Room</button>
-                  <button className="tp-touch flex-1 rounded-full border border-slate-200 bg-white px-3 text-[13px] font-bold text-[#102B3F]" onClick={() => { setSel(t); setZoom(1); }}>Details ›</button>
-                </div>
-              </article>
-            ))}
+            {pagedList.flatMap(({ t, score }, idx) => {
+              const g = urgencyOf(daysLeftOf(t.closing, now)).key;
+              const showGroup = idx === 0 || urgencyOf(daysLeftOf(pagedList[idx-1].t.closing, now)).key !== g;
+              const expanded = expandedId === t.id;
+              return [
+                ...(showGroup ? [<div key={`g-${g}`} className={`tp-group-row tp-group-${g} rounded-xl px-3 py-2 text-[13px] font-bold`} style={{ background: g==="week"?"#FFFBEB":g==="next"?"#ECFDF5":g==="closed"?"#FEF2F2":"#EEF2FF", color: g==="week"?"#92400E":g==="next"?"#065F46":g==="closed"?"#991B1B":"#3730A3", boxShadow: `inset 4px 0 0 ${g==="week"?"#F59E0B":g==="next"?"#059669":g==="closed"?"#DC2626":"#6366F1"}` }}>◷ {groupLabel(g)}<span className="tp-group-count">{groupCounts[g]} {groupCounts[g]===1?"tender":tr("tendersWord")}</span></div>] : []),
+                <article key={t.id} className="tp-mobile-tender">
+                  <button className="block w-full text-left" onClick={() => { setSel(t); setZoom(1); }}>
+                    <span className="flex items-start justify-between gap-2"><b className="text-[14px] leading-snug text-[#102B3F]">{t.title.replace(/ \(preview listing\)$/,"")}</b><span className="shrink-0 rounded-md bg-[#E6F4EA] px-2 py-1 text-[12px] font-bold text-[#15803D]">{score}%</span></span>
+                    <span className="mt-1 block text-[12px] text-slate-500"><span className="mono">{t.id}</span> · {t.category} · {t.source}</span>
+                    <span className="mt-0.5 block text-[12.5px] text-slate-500">{t.department} · {t.province}</span>
+                  </button>
+                  <div className="mt-2.5"><DeadlineBar closing={t.closing} now={now} tr={tr} /></div>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
+                    <span className="mono font-bold text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</span>
+                    <StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} />
+                    <button type="button" aria-expanded={expanded} className="ml-auto min-h-9 rounded-full px-2 font-bold text-[#087F65]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"} {tr("tenderDetails")}</button>
+                  </div>
+                  {expanded && <div className="mt-2 rounded-xl bg-[#F0FAF6] p-3 text-[12.5px] leading-relaxed text-[#334155]">
+                    <p>{t.scope}</p>
+                    <p className="mono mt-1.5">PEC {t.pecCategory} · {t.pecCodes.join(" ")} · CDR {t.cdrPercent}% {fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))} · {tr("tenderFee")} {fmtPKR(t.tenderFee)}</p>
+                  </div>}
+                  <div className="mt-2.5 flex gap-2">
+                    <button className="tp-touch flex-1 rounded-full bg-[#087F65] px-3 text-[13px] font-bold text-white" onClick={() => addToBidRoom(t)}>+ Bid Room</button>
+                    <button className="tp-touch flex-1 rounded-full border border-slate-200 bg-white px-3 text-[13px] font-bold text-[#102B3F]" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} ›</button>
+                  </div>
+                </article>,
+              ];
+            })}
             {!visibleList.length && <p className="p-2 text-sm text-muted">{tr("noMatch")}</p>}
           </div>
           <div className="hidden overflow-x-auto md:block"><table className="tp-table">
-            <thead><tr><th>Tender Title</th><th>Department</th><th>Province</th><th>Estimated Value</th><th>Closing Date</th><th>Match Score</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th>Tender</th><th>{tr("department")}</th><th>Budget PKR</th><th>{tr("deadlineTimeline")}<span className="block text-[10px] font-semibold normal-case text-[#94A3B8]">{tr("todayToClosing")}</span></th><th>{tr("matchWord")} %</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
-              {pagedList.map(({ t, score, reasons }) => (
-                <tr key={t.id}>
-                  <td><span className="mr-2 text-[#2563EB]" aria-hidden>▤</span><button className="text-left font-medium hover:text-[#087F65]" style={{ color: "#102B3F" }} onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/^/,"").replace(/ \(preview listing\)$/,"")}</button>
-                    </td>
-                  <td><button className="font-medium hover:text-[#087F65] hover:underline" onClick={() => setBuyer(t.department)}>{t.department.replace(/^/,"")}</button></td>
-                  <td>{t.province}</td>
-                  <td className="mono whitespace-nowrap font-semibold text-[#102B3F]">PKR {t.estimatedCost>=1e7?`${(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M`:fmtPKR(t.estimatedCost).replace("PKR ","")}</td>
-                  <td className="mono whitespace-nowrap">{new Date(t.closing).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</td>
-                  <td><span title={reasons.join(", ")} className="inline-block min-w-[52px] rounded-md bg-[#E6F4EA] px-2 py-1 text-center text-[12px] font-bold text-[#15803D]">{score}%</span></td>
-                  <td className="whitespace-nowrap"><StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} /> <CorrigendumBadge tender={t} /></td>
-                  <td className="whitespace-nowrap"><span className="flex gap-1"><button aria-label={tr("addBidRoom")} title={tr("addBidRoom")} className="mr-1 grid h-8 w-8 place-items-center rounded-full bg-[#ECFDF5] font-bold text-[#087F65] transition hover:bg-[#087F65] hover:text-white" onClick={() => addToBidRoom(t)}>+</button><button aria-label="Details" title="Details" className="grid h-8 w-8 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#087F65] hover:text-[#087F65]" onClick={() => { setSel(t); setZoom(1); }}>›</button></span></td>
-                </tr>
-              ))}
-              {!visibleList.length && <tr><td colSpan={8} className="text-muted">{tr("noMatch")}</td></tr>}
+              {pagedList.flatMap(({ t, score, reasons }, idx) => {
+                const g = urgencyOf(daysLeftOf(t.closing, now)).key;
+                const showGroup = idx === 0 || urgencyOf(daysLeftOf(pagedList[idx-1].t.closing, now)).key !== g;
+                const expanded = expandedId === t.id;
+                return [
+                  ...(showGroup ? [<tr key={`g-${g}`} className={`tp-group-row tp-group-${g}`}><td colSpan={7}>◷ {groupLabel(g)}<span className="tp-group-count">{groupCounts[g]} {groupCounts[g]===1?"tender":tr("tendersWord")}</span><span className="float-right text-[11.5px] font-semibold opacity-75">{new Date(Math.min(...visibleList.filter(x=>urgencyOf(daysLeftOf(x.t.closing,now)).key===g).map(x=>+new Date(x.t.closing)))).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"})}</span></td></tr>] : []),
+                  <tr key={t.id} style={{ boxShadow: `inset 4px 0 0 ${urgencyOf(daysLeftOf(t.closing, now)).color}` }}>
+                    <td><span className="flex items-start gap-1.5">
+                      <button type="button" aria-expanded={expanded} aria-label={tr("tenderDetails")} className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#64748B] hover:bg-[#ECFDF5] hover:text-[#087F65]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"}</button>
+                      <span className="min-w-0">
+                        <button className="text-left font-semibold leading-snug hover:text-[#087F65]" style={{ color: "#102B3F" }} onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/,"")}</button>
+                        <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]"><span className="mono">{t.id}</span><span className="rounded-md bg-[#EEF2FF] px-1.5 py-0.5 font-semibold text-[#4338CA]">{t.category}</span><span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-semibold">{t.source}</span></span>
+                      </span></span></td>
+                    <td><button className="text-left font-medium leading-snug hover:text-[#087F65] hover:underline" onClick={() => setBuyer(t.department)}>{t.department}</button><span className="block text-[11.5px] text-[#64748B]">{t.district}, {t.province}</span></td>
+                    <td className="mono whitespace-nowrap"><b className="text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</b><span className="block text-[11px] font-normal text-[#94A3B8]">{tr("estValue")}</span></td>
+                    <td><DeadlineBar closing={t.closing} now={now} tr={tr} /></td>
+                    <td><span title={reasons.join(", ")} className="inline-grid h-11 w-11 place-items-center rounded-full text-[12px] font-extrabold text-[#15803D]" style={{ background: `conic-gradient(#16A34A ${score*3.6}deg, #E6F4EA 0deg)` }}><span className="grid h-9 w-9 place-items-center rounded-full bg-white">{score}%</span></span></td>
+                    <td><StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} /> <CorrigendumBadge tender={t} /></td>
+                    <td className="whitespace-nowrap"><span className="flex gap-1">
+                      <button aria-label={tr("viewFull")} title={tr("viewFull")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#087F65] hover:text-[#087F65]" onClick={() => { setSel(t); setZoom(1); }}>◉</button>
+                      <button aria-label={tr("addBidRoom")} title={tr("addBidRoom")} className="grid h-9 w-9 place-items-center rounded-full bg-[#ECFDF5] font-bold text-[#087F65] transition hover:bg-[#087F65] hover:text-white" onClick={() => addToBidRoom(t)}>＋</button>
+                      <button aria-label={tr("setAlert")} title={tr("setAlert")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#087F65] hover:text-[#087F65]" onClick={() => { window.location.href = "/dashboard/alerts"; }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
+                    </span></td>
+                  </tr>,
+                  ...(expanded ? [<tr key={`${t.id}-x`}><td colSpan={7} className="!bg-[#F0FAF6]">
+                    <div className="grid gap-3 py-1 lg:grid-cols-[1.4fr_1fr_auto]">
+                      <div><p className="text-[10.5px] font-extrabold uppercase tracking-[.12em] text-[#087F65]">{tr("tenderDetails")}</p>
+                        <p className="mt-1 text-[13px] leading-relaxed text-[#334155]">{t.scope}</p>
+                        <p className="mono mt-2 text-[12px] text-[#475569]">{t.id} · {t.source} · PEC {t.pecCategory} {t.pecCodes.join(" ")} · {tr("closing")} {new Date(t.closing).toLocaleString("en-PK")} · Opening {new Date(t.opening).toLocaleString("en-PK")}</p></div>
+                      <div className="text-[12.5px] leading-loose text-[#334155]">
+                        <p>CDR {t.cdrPercent}%: <b className="mono">{fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))}</b></p>
+                        <p>{tr("tenderFee")}: <b className="mono">{fmtPKR(t.tenderFee)}</b></p>
+                        <p>{tr("estimatedFull")}: <b className="mono">{fmtPKR(t.estimatedCost)}</b></p>
+                        {t.corrigendums.length > 0 && <p className="font-semibold text-[#B91C1C]">⚠ {t.corrigendums[t.corrigendums.length-1].note}</p>}
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <button className="min-h-10 rounded-full bg-[#087F65] px-4 text-[13px] font-bold text-white" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} →</button>
+                        <Link className="grid min-h-10 place-items-center rounded-full border border-[#B9CBD6] bg-white px-4 text-[13px] font-bold text-[#102B3F]" href="/dashboard/alerts">♩ {tr("setAlert")}</Link>
+                        <button className="min-h-10 rounded-full border border-[#B9CBD6] bg-white px-4 text-[13px] font-bold text-[#102B3F]" onClick={() => addToBidRoom(t)}>＋ {tr("addBidRoom")}</button>
+                      </div>
+                    </div></td></tr>] : []),
+                ];
+              })}
+              {!visibleList.length && <tr><td colSpan={7} className="text-muted">{tr("noMatch")}</td></tr>}
             </tbody>
           </table></div>
           <nav aria-label="Tender pages" className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E2E8F0] px-3 py-3 sm:px-4">

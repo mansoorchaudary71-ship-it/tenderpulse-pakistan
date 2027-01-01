@@ -537,3 +537,31 @@ aside nav a.nav-active{background:linear-gradient(90deg,#087F65,#0A9B78);box-sha
 /* Keep scrolled-to controls clear of the mobile sticky CTA bar + AI button. */
 html{scroll-padding-bottom:104px;scroll-padding-top:84px}
 @media(min-width:768px){html{scroll-padding-bottom:32px}}
+
+/* Variant 3C — Deadline Timeline Table */
+.tp-gantt{min-width:150px}
+.tp-gantt-scale{display:flex;justify-content:space-between;font-size:10px;color:#94A3B8;font-variant-numeric:tabular-nums;margin-bottom:3px}
+.tp-gantt-track{position:relative;height:12px;border-radius:999px;background:#EEF2F7;overflow:hidden}
+.tp-gantt-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(100,116,139,.25) calc(25% - 1px) 25%)}
+.tp-gantt-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;transition:width .7s cubic-bezier(.16,1,.3,1)}
+.tp-gantt-fill::after{content:"";position:absolute;right:2px;top:50%;width:7px;height:7px;border-radius:50%;background:#fff;transform:translateY(-50%);box-shadow:0 0 0 2px rgba(15,23,42,.12)}
+.tp-gantt-chip{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp-group-row td{padding:.55rem .7rem!important;font-weight:700}
+.tp-group-week td{background:#FFFBEB;box-shadow:inset 4px 0 0 #F59E0B;color:#92400E}
+.tp-group-next td{background:#ECFDF5;box-shadow:inset 4px 0 0 #059669;color:#065F46}
+.tp-group-later td{background:#EEF2FF;box-shadow:inset 4px 0 0 #6366F1;color:#3730A3}
+.tp-group-closed td{background:#FEF2F2;box-shadow:inset 4px 0 0 #DC2626;color:#991B1B}
+.tp-group-count{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.75);font-size:11px;font-variant-numeric:tabular-nums}
+.tp-cal-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:330px;max-width:calc(100vw - 2rem);background:#fff;border:1px solid #E2E8F0;border-radius:18px;box-shadow:0 28px 60px -20px rgba(15,23,42,.4);padding:14px;transform-origin:top right;animation:tpOriginMenu .3s cubic-bezier(.16,1.35,.3,1) both}
+.tp-cal-day{position:relative;display:grid;place-items:center;height:38px;border-radius:10px;font-size:13px;font-variant-numeric:tabular-nums;color:#0F172A}
+.tp-cal-day:hover{background:#ECFDF5}
+.tp-cal-day[data-range="true"]{background:#D1FAE5}
+.tp-cal-day[data-edge="true"]{background:#059669;color:#fff;font-weight:800}
+.tp-cal-day[data-today="true"]{box-shadow:inset 0 0 0 2px #DC2626;font-weight:800}
+.tp-cal-dot{position:absolute;bottom:3px;width:6px;height:6px;border-radius:50%}
+.tp-table th:nth-child(1){width:25%}.tp-table th:nth-child(2){width:14%}.tp-table th:nth-child(3){width:10%}.tp-table th:nth-child(4){width:20%}.tp-table th:nth-child(5){width:8%}.tp-table th:nth-child(6){width:9%}.tp-table th:nth-child(7){width:104px}
+@media(max-width:767px){.tp-gantt{min-width:0}}
+@media(prefers-reduced-motion:reduce){.tp-gantt-fill,.tp-cal-pop{transition:none;animation:none}}
+
+.tp-table tbody tr{animation:none}
+.tp-table td:nth-child(6) .badge{white-space:normal;line-height:1.25}
