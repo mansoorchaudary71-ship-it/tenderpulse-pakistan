@@ -1,0 +1,56 @@
+name: Daily Tender Agents
+
+on:
+  schedule:
+    - cron: "15 6 * * *"
+    - cron: "15 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agents:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: automation
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      PORTAL_URLS: ${{ secrets.PORTAL_URLS }}
+      EPAPER_URLS: ${{ secrets.EPAPER_URLS }}
+      DIGEST_FROM_EMAIL: ${{ secrets.DIGEST_FROM_EMAIL }}
+      ANALYST_INPUT_FILE: ${{ secrets.ANALYST_INPUT_FILE }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: automation/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run PPRA watcher
+        if: always()
+        run: python ppra_watcher.py
+
+      - name: Run e-paper scanner
+        if: always()
+        run: python epaper_scanner.py
+
+      - name: Run tender analyst
+        if: always()
+        run: python tender_analyst.py
+
+      - name: Run digest sender
+        if: always()
+        run: python digest_sender.py
