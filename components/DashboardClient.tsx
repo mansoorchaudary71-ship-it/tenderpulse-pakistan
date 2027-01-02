@@ -103,10 +103,10 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
   const total = Math.max(1, rows.reduce((a, [, v]) => a + v, 0));
   const ranked = [...rows].sort((a, b) => b[1] - a[1]);
   const colours: Record<string, string> = {
-    Punjab: "#8A63E0", Sindh: "#6547B8", KPK: "#2283C7",
+    Punjab: "#D97706", Sindh: "#6547B8", KPK: "#2283C7",
     Balochistan: "#D94F78", Islamabad: "#171927",
   };
-  const palette = ["#6547B8", "#8A63E0", "#2283C7", "#D94F78", "#171927", "#24365E"];
+  const palette = ["#6547B8", "#D97706", "#2283C7", "#D94F78", "#171927", "#24365E"];
   const R = 70, C = 2 * Math.PI * R;
   let acc = 0;
   const segs = ranked.map(([name, v], i) => {
