@@ -1826,3 +1826,18 @@ td b,td .mono{color:#0F172A}
 .tp-range,.tp-viewtoggle,.tp-seg{background:#DCE3F0!important}
 .tp-range button,.tp-viewtoggle button,.tp-seg button{color:#24365E!important;font-weight:700!important}
 :focus-visible{outline:2px solid #6547B8;outline-offset:2px}
+
+/* ===== Restore Plausible-style inside-text ranked bars (bhai 2027-01-02):
+   Department / Regional / Tender Sources — tinted fill behind row text,
+   black/solid bottom progress bars removed. Data/order unchanged. ===== */
+.tp-rank-row{background:#F8FAFC!important;padding:0 12px!important;height:38px!important;min-height:38px!important;border-radius:8px}
+.tp-rank-row::before{content:none!important;display:none!important}
+.tp-rank-fill{left:0!important;top:0!important;bottom:0!important;height:auto!important;max-width:none!important;border-radius:8px;background:rgba(31,111,184,.30)!important}
+.tp-rank-indigo .tp-rank-fill{background:rgba(101,71,184,.32)!important}
+.tp-rank-emerald .tp-rank-fill{background:rgba(31,111,184,.30)!important}
+.tp-rank-label{color:#0F172A!important;font-weight:700}
+.tp-rank-meta{color:#334155!important}
+.tp-rank-count{color:#334155!important;font-weight:600}
+.tp-rank-value{color:#0F172A!important;font-weight:800}
+.tp-rank-row:hover,.tp-rank-row:focus-visible{box-shadow:inset 3px 0 0 #BE3A63!important}
+@media(max-width:639px){.tp-rank-row{padding:0 10px!important}}
