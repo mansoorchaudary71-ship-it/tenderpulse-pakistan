@@ -1851,3 +1851,22 @@ td b,td .mono{color:#0F172A}
 .tp-greet-chip .mono{color:#A34A66!important;font-weight:700!important}
 .tp-greet-cta{background:rgba(23,25,39,.88)!important;color:#FFFFFF!important;border:0!important;box-shadow:none!important;font-weight:600!important}
 .tp-greet-cta:hover{background:rgba(23,25,39,.94)!important;transform:none;box-shadow:none!important}
+
+/* Five dashboard tabs below Good Morning: less opacity like earlier
+   (bhai correction 2027-01-02) — pale translucent tint fills with
+   saturated hue text, flat Extended pill, no border/shadow. Active tab
+   deeper tint with ink text so it stays clearly distinguishable.
+   Greet chips, KPI cards and charts unchanged. */
+.tp-pastel-row .tp-pastel-tab{border:0!important;box-shadow:none!important;font-weight:600!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(1){background:rgba(36,54,94,.14)!important;color:#24365E!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(2){background:rgba(31,111,184,.14)!important;color:#1A639F!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(3){background:rgba(101,71,184,.15)!important;color:#6547B8!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(4){background:rgba(190,58,99,.14)!important;color:#BE3A63!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(5){background:rgba(158,42,78,.14)!important;color:#9E2A4E!important}
+.tp-pastel-row .tp-pastel-tab:hover{filter:brightness(.97) saturate(1.12);box-shadow:none!important}
+.tp-pastel-row .tp-pastel-tab.active{color:#171927!important;font-weight:700!important;border:0!important;box-shadow:none!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(1).active{background:rgba(36,54,94,.34)!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(2).active{background:rgba(31,111,184,.32)!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(3).active{background:rgba(101,71,184,.34)!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(4).active{background:rgba(190,58,99,.32)!important}
+.tp-pastel-row .tp-pastel-tab:nth-child(5).active{background:rgba(158,42,78,.32)!important}
