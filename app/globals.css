@@ -1937,3 +1937,39 @@ td b,td .mono{color:#0F172A}
 .tp-sb9c>.tp-sb9c-rail{position:absolute!important}
 .tp-sb9c nav a .tp-chev{display:none}
 aside[role="dialog"]{border-radius:0!important}
+
+/* SB9-C fix 2027-01-02: no black rail, Upgrade in scroll flow, no overlap */
+.tp-sb9c{padding-left:0!important}
+.tp-sb9c-scroll{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+.tp-sb9c-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.tp-sb9c nav{overflow:visible!important;flex:none!important}
+.tp-sb9c-brand{position:relative}
+.tp-sb9c .tp-collapse-btn{position:static!important;transform:none!important;margin-left:auto!important;flex:0 0 36px}
+.tp-sb9c nav a,.tp-sb9c .tp-side-parent{position:relative;min-height:42px}
+.tp-sb9c nav a>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-sb9c-footer{margin-top:auto}
+.tp-sb9c[data-rail="true"]{padding-left:0!important}
+.tp-sb9c[data-rail="true"]>div{display:block!important}
+.tp-sb9c[data-rail="true"] .tp-sb9c-brand{flex-direction:column;padding-left:10px;padding-right:10px}
+.tp-sb9c[data-rail="true"] .tp-collapse-btn{margin-left:0!important}
+.tp-sb9c[data-rail="true"] .tp-workspace-switch{justify-content:center}
+.tp-sb9c[data-rail="true"] .tp-workspace-switch>span:first-child{display:block!important}
+.tp-sb9c[data-rail="true"] .tp-workspace-switch>span:nth-child(2){display:none!important}
+.tp-sb9c[data-rail="true"] nav p,.tp-sb9c[data-rail="true"] nav a>span:not(:first-child),.tp-sb9c[data-rail="true"] .tp-side-parent>span:not(:first-child),.tp-sb9c[data-rail="true"] .tp-submenu{display:none!important}
+.tp-sb9c[data-rail="true"] nav a,.tp-sb9c[data-rail="true"] .tp-side-parent{justify-content:center;padding-left:0;padding-right:0}
+.tp-sb9c[data-rail="true"] .tp-sb9c-footer{padding-left:10px;padding-right:10px}
+.tp-sb9c[data-rail="true"] .tp-upgrade{padding:8px!important}
+.tp-sb9c[data-rail="true"] .tp-upgrade p{display:none!important}
+.tp-sb9c[data-rail="true"] .tp-upgrade a{font-size:0!important;padding:10px 4px!important;margin-top:0!important}
+.tp-sb9c[data-rail="true"] .tp-upgrade a::after{content:"Pro";font-size:13px;font-weight:800}
+.tp-sb9c[data-rail="true"] .tp-sb9c-theme{flex-direction:column}
+.tp-sb9c[data-rail="true"] .tp-sb9c-theme button{font-size:0;padding:8px 0}
+.tp-sb9c[data-rail="true"] .tp-sb9c-theme button:first-child::after{content:"☀";font-size:15px}
+.tp-sb9c[data-rail="true"] .tp-sb9c-theme button:last-child::after{content:"☾";font-size:15px}
+.tp-sb9c[data-rail="true"] .tp-sb9c-profile{justify-content:center}
+.tp-sb9c[data-rail="true"] .tp-sb9c-profile>span:last-child{display:none}
+.tp-sb9c[data-rail="true"]>div:not(.tp-sb9c-rail){display:block!important}
+.tp-sb9c[data-rail="true"]>div.tp-sb9c-brand:not(.tp-sb9c-rail){display:flex!important}
+/* Sidebar scrolls with the site: no sticky, no independent desktop scroll */
+.tp-aside{position:static!important;height:auto!important}
+.tp-aside .tp-sb9c{height:auto!important;max-height:none!important;overflow:visible!important}

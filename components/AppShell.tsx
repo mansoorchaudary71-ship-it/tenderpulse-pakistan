@@ -142,17 +142,9 @@ export default function AppShell({ title, children }: { title: string; children:
   const planLabel = subscription ? `${subscription.plan} · ${subscription.status}` : user ? "Free Trial" : "7-Day Free Trial";
 
   const sidebar = (compactable: boolean) => { const rail = compactable && collapsed; return (
-    <div data-rail={rail} data-side-theme={sideTheme} className="tp-sidebar tp-sb9c flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
-      <div className="tp-sb9c-rail" aria-label="Quick navigation">
-        <Link href="/" aria-label="TenderPulse homepage" onClick={()=>setDrawer(false)} className="tp-sb9c-tp">TP</Link>
-        {[["command","/dashboard","Command Center"],["invoices","/#all-tenders","All Tenders"],["bidroom","/dashboard/bid-room","Bid Room"],["tools","/dashboard/tools","Tools"],["alerts","/dashboard/alerts","Alerts"]].map(([ic,href,label])=>(
-          <Link key={href} href={href} title={label} aria-label={label} onClick={()=>setDrawer(false)} className="tp-sb9c-railbtn" data-active={isActive(href)}><Icon name={ic} size={18}/></Link>))}
-        <span className="tp-sb9c-railsp"/>
-        {compactable && <button type="button" onClick={toggleCollapsed} aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} className="tp-sb9c-railbtn tp-sb9c-railchev">{collapsed?"»":"«"}</button>}
-        <button type="button" onClick={()=>setTheme(sideTheme==="dark"?"light":"dark")} aria-label="Toggle light dark sidebar" title="Light / Dark" className="tp-sb9c-railbtn">{sideTheme==="dark"?"☾":"☀"}</button>
-      </div>
+    <div data-rail={rail} data-side-theme={sideTheme} className={`tp-sidebar tp-sb9c flex w-full flex-col ${compactable ? "h-auto" : "tp-sb9c-scroll h-full max-h-full min-h-0 flex-1 overflow-y-auto overscroll-contain"}`}>
       {/* Brand (mobile: right padding reserves space for the close button) */}
-      <div className={`shrink-0 px-5 pb-4 pt-5 ${compactable ? "" : "pr-[68px]"}`}>
+      <div className={`tp-sb9c-brand flex shrink-0 items-center gap-2 px-5 pb-4 pt-5 ${compactable ? "" : "pr-[68px]"}`}>
         <Link href="/" aria-label={`${brand.name} — homepage`} onClick={() => setDrawer(false)}
           className={`tp-workspace-switch flex items-center gap-2.5 rounded-[12px] outline-none transition focus-visible:ring-2 focus-visible:ring-blue-600/40 ${compactable ? "justify-center lg:justify-start" : "justify-start"}`}>
           <span className="shrink-0"><LogoMark size={34} /></span>
@@ -163,7 +155,7 @@ export default function AppShell({ title, children }: { title: string; children:
       </div>
 
       {/* Grouped nav */}
-      <nav aria-label="Workspace" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-8 [-webkit-overflow-scrolling:touch]">
+      <nav aria-label="Workspace" className="shrink-0 px-3 pb-4">
         {groups.map((g) => (
           <div key={g.heading} className={`${compactable ? "mt-2.5" : "mt-3"} first:mt-1`}>
             <p className={`px-3 pb-1 text-[9.5px] opacity-70 font-bold uppercase tracking-[.14em] text-slate-400 ${compactable ? "hidden lg:block" : ""}`}>{g.heading}</p>
@@ -207,7 +199,7 @@ export default function AppShell({ title, children }: { title: string; children:
       </nav>
 
       {/* Footer: upgrade card + account/region */}
-      <div className={`relative shrink-0 px-3.5 pb-3.5 ${compactable ? "hidden lg:block" : "px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))]"}`}>
+      <div className={`tp-sb9c-footer relative shrink-0 px-3.5 pb-3.5 ${compactable ? "" : "px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))]"}`}>
         <div className={`tp-upgrade tp-glass-card relative overflow-hidden rounded-[16px] text-left ${compactable ? "p-4" : "p-3"}`}>
           <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] w-full" viewBox="0 0 200 90" preserveAspectRatio="none">
             {[0,1,2,3,4].map((r) => <path key={r} d={`M-10 ${34 + r * 13} C 40 ${12 + r * 13}, 80 ${56 + r * 13}, 125 ${30 + r * 13} S 190 ${18 + r * 13}, 215 ${38 + r * 13}`} fill="none" stroke="#94A3B8" strokeWidth="2.6" strokeDasharray="0.1 7" strokeLinecap="round" opacity={0.95 - r * 0.12} />)}
@@ -246,7 +238,7 @@ export default function AppShell({ title, children }: { title: string; children:
   return (
     <div className="flex min-h-screen overflow-x-clip bg-[#F5F6FA] text-[#0F172A]">
       {/* Desktop full sidebar / tablet compact rail */}
-      <aside style={{width:collapsed?64:284}} className="tp-aside sticky top-0 hidden h-screen shrink-0 lg:block">{sidebar(true)}</aside>
+      <aside style={{width:collapsed?76:252}} className="tp-aside hidden shrink-0 self-start lg:block">{sidebar(true)}</aside>
 
       {/* Mobile drawer + backdrop */}
       <div className={`fixed inset-0 z-50 lg:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
