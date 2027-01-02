@@ -39,11 +39,20 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,u
   const patch=(id:string,fn:(i:Item)=>Item)=>setItems(items.map(x=>x.id===id?fn(x):x));
   const tenderOf=(id:string)=>tenders.find(t=>t.id===id)!;
   const readiness=(i:Item)=>Math.round(i.docs.filter(Boolean).length/docNames.length*100);
+  const daysLeft=(i:Item)=>Math.ceil((new Date(tenderOf(i.id).closing).getTime()-Date.now())/86400000);
+  const missing=(i:Item)=>docNames.filter((_,d)=>!i.docs[d]);
+  const nextAction=(i:Item)=>{const m=missing(i);const openTask=i.tasks.find(k=>!k.done);
+    if(daysLeft(i)<0)return "Deadline passed — confirm submission status";
+    if(m.length)return `Complete missing document: ${m[0]}`;
+    if(openTask)return `Next task: ${openTask.label} (${openTask.owner})`;
+    return i.stage==="Submitted"?"Await opening / award result":"Ready — move to next stage";};
   const detail=(i:Item)=>{
     const t=tenderOf(i.id);
     return <div className="mt-3 space-y-4 text-sm">
       <div className="flex flex-wrap gap-1"><MatchBadge tender={t} score={matchScore(t,profile).score} reasons={matchScore(t,profile).reasons}/><CorrigendumBadge tender={t}/></div>
       <p className="mono text-xs">{tr("estimated")} {fmtPKR(t.estimatedCost)} · CDR {t.cdrPercent}% = {fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))} · {tr("closing")} {new Date(t.closing).toLocaleDateString("en-PK")}</p>
+      <div className="tp-bid-next"><b>Next action:</b> {nextAction(i)}</div>
+      {missing(i).length>0&&<div className="tp-bid-missing" role="alert"><b>⚠ {missing(i).length} missing requirement{missing(i).length>1?"s":""}:</b> {missing(i).join(", ")}</div>}
       <fieldset><legend className="font-bold">{tr("docReadiness")} — <span className="mono">{readiness(i)}%</span></legend>
         <div className="h-2 bg-slate-100 rounded mt-1"><div className="h-2 rounded bg-emerald2" style={{width:readiness(i)+"%"}}/></div>
         {docNames.map((d,dIdx)=><label key={d} className="flex items-center gap-2 mt-2 font-normal text-ink">
@@ -75,10 +84,13 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,u
         onChange={e=>patch(i.id,x=>({...x,stage:e.target.value}))}>{stages.map(x=><option key={x} value={x}>{stageLabel(x)}</option>)}</select></label>
     </div>;
   };
-  const card=(i:Item)=>{const t=tenderOf(i.id);return <article key={i.id} className="card p-3 mt-2">
+  const card=(i:Item)=>{const t=tenderOf(i.id);return <article key={i.id} className="card tp-bid-card p-3 mt-2" data-urgent={daysLeft(i)<=14&&missing(i).length>0}>
     <button className="text-left w-full" onClick={()=>setOpen(open===i.id?null:i.id)} aria-expanded={open===i.id}>
       <b className="text-sm">{t.title}</b>
       <div className="text-xs text-muted mt-1">{t.department} · {t.district} · {tr("docs")} <span className="mono">{readiness(i)}%</span></div>
+      <div className="tp-bid-meta"><span className="tp-bid-deadline" data-urgent={daysLeft(i)<=14}>{daysLeft(i)<0?"Closed":daysLeft(i)+"d left"} · {new Date(t.closing).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span><span>{missing(i).length?missing(i).length+" docs missing":"Docs complete"}</span></div>
+      <div className="tp-bid-progress" role="progressbar" aria-valuenow={readiness(i)} aria-valuemin={0} aria-valuemax={100} aria-label="Document readiness"><span style={{width:readiness(i)+"%"}}/></div>
+      <div className="tp-bid-cardnext">{nextAction(i)}</div>
     </button>
     {open===i.id&&detail(i)}
   </article>};
@@ -92,6 +104,13 @@ export default function BidRoomClient(){const {t:tr}=useLanguage();const {demo,u
       </span>
       <GlideTabs label="Bid Room view" value={view} onChange={setView} options={[{value:"kanban",label:tr("kanban")},{value:"list",label:tr("list")}]} />
     </div>
+    <section className="tp-bid-summary" aria-label="Bid Room summary">
+      <div><span>Selected tenders</span><b className="mono">{items.length}</b></div>
+      <div data-alert={items.some(i=>daysLeft(i)<=14)}><span>Urgent deadlines</span><b className="mono">{items.filter(i=>daysLeft(i)>=0&&daysLeft(i)<=14).length}</b><small>closing in 14 days</small></div>
+      <div data-alert={items.some(i=>missing(i).length>0)}><span>Missing documents</span><b className="mono">{items.reduce((a,i)=>a+missing(i).length,0)}</b><small>across tracked bids</small></div>
+      <div><span>Avg. readiness</span><b className="mono">{items.length?Math.round(items.reduce((a,i)=>a+readiness(i),0)/items.length):0}%</b><small>document checklist</small></div>
+      <div><span>Next deadline</span><b className="mono">{items.length?new Date(Math.min(...items.map(i=>+new Date(tenderOf(i.id).closing)))).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"—"}</b><small>{items.length?"earliest tracked closing":"no bids tracked"}</small></div>
+    </section>
     {view==="kanban"
       ? <div className="grid md:grid-cols-5 gap-3">{stages.map(s=><section key={s} className="bg-slate-100 border border-line rounded-card p-2 min-h-40">
           <h2 className="font-bold text-sm px-1">{stageLabel(s)} <span className="mono text-muted">({items.filter(i=>i.stage===s).length})</span></h2>
