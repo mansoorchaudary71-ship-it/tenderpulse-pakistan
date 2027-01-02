@@ -82,15 +82,15 @@ function LineChart({ range, setRange }: { range: 7 | 30 | 90; setRange: (r: 7 | 
           options={([7, 30, 90] as const).map((r) => ({ value: String(r), label: `${r}d` }))} />
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Tender trend, last ${range} days`}>
-        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7A4FD0" stopOpacity=".55" /><stop offset="100%" stopColor="#7A4FD0" stopOpacity=".10" /></linearGradient></defs>
+        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2F6FED" stopOpacity=".55" /><stop offset="100%" stopColor="#2F6FED" stopOpacity=".10" /></linearGradient></defs>
         {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
         <path d={`${smooth(xy)} L ${w - 20},${h - 16} L 20,${h - 16} Z`} fill="url(#tpArea)" />
         <path d={smooth(xy)} fill="none" stroke="#0F172A" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#6547B8" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#0D9488" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         {[max, Math.ceil(max*0.75), Math.ceil(max/2), Math.ceil(max/4), 0].map((v,i)=><text key={i} x="2" y={24+i*28} fontSize="9" fill="#64748B">{v}</text>)}
         {[0, 0.25, 0.5, 0.75, 1].map((f,i)=><text key={i} x={28+i*76} y={h-2} fontSize="9" fill="#64748B">+{Math.round(range*f)}d</text>)}
         {xy[active] && <g pointerEvents="none"><line x1={xy[active][0]} x2={xy[active][0]} y1="14" y2={h-16} stroke="#CBD5E1" strokeDasharray="3 3"/><rect x={Math.min(w-86,Math.max(24,xy[active][0]-34))} y="12" width="68" height="36" rx="8" fill="#102B3F"/><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{pts[active]} tenders</text><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="41" textAnchor="middle" fontSize="8" fill="#CBD5E1">closing · next {range}d</text></g>}
-        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#7A4FD0":"#171927"} stroke="#fff" strokeWidth="1.8"><title>Point {i + 1}: {pts[i]} tenders</title></circle></g>)}
+        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#2F6FED":"#14243A"} stroke="#fff" strokeWidth="1.8"><title>Point {i + 1}: {pts[i]} tenders</title></circle></g>)}
       </svg>
     </div>
   );
@@ -402,10 +402,10 @@ export default function DashboardClient() {
     corrigendum: tenders.filter((t) => t.corrigendums.length).length,
   };
   const kpis: [string, number, string, string, string, number[], string][] = [
-    ["New Today", stats.newCount, "#6547B8", "#E2D6FA", "▤", [3, 5, 4, 7, 9], "New-status listings"],
-    ["Closing in 7 Days", stats.closing7, "#BE3A63", "#FBD9E4", "◷", [2, 3, 5, 4, 6], "Today + next 7 days (PKT)"],
-    ["Total Value", stats.totalValue, "#6D4FC2", "#E2D6FA", "◉", [2, 4, 5, 6, 8], "Sum of listed estimated costs"],
-    ["Matching Opportunities", stats.matching, "#1F6FB8", "#CDE6F8", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
+    ["New Tenders", stats.newCount, "#2F6FED", "#E3ECFD", "▤", [3, 5, 4, 7, 9], "New-status listings"],
+    ["Upcoming Deadlines", stats.closing7, "#C2413B", "#FBEAEA", "◷", [2, 3, 5, 4, 6], "Today + next 7 days (PKT)"],
+    ["Financial Intelligence", stats.totalValue, "#0D9488", "#DDF3F0", "◉", [2, 4, 5, 6, 8], "Sum of listed estimated costs"],
+    ["Matched Opportunities", stats.matching, "#6B4BC3", "#EAE4F8", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
   ];
   const sourceRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.source)))
     .map((s) => [s, tenders.filter((t) => t.source === s).length] as [string, number]).sort((a, b) => b[1] - a[1]);
@@ -591,11 +591,16 @@ export default function DashboardClient() {
               <span className="tp-ai-icon" aria-hidden>✦</span>
               <p className="text-[13px] leading-relaxed text-[#171927]"><b>AI Daily Briefing.</b> {(() => { const top = [...scored].sort((a, b) => b.score - a.score)[0]; return top ? <>Top match <b>{top.t.title.replace(/ \(preview listing\)$/, "")}</b> at <span className="mono font-bold">{top.score}%</span> ({top.t.department}, {top.t.province}). </> : null; })()}{stats.matching} opportunities match 80%+; {stats.corrigendum} corrigendum update needs review. Figures from listed tenders only.</p>
             </div>
+            <div className="tp-ai-actions mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={() => { const top=[...scored].sort((a,b)=>b.score-a.score)[0]; if(top) setSel(top.t); }}>Review top match</button>
+              <button type="button" onClick={() => { setTenderTab("all"); setPastelTab("All Tenders"); setCorrigendumOnly(true); document.getElementById("all-tenders")?.scrollIntoView({behavior:"smooth"}); }}>Review corrigendum ({stats.corrigendum})</button>
+              <Link href="/dashboard/bid-room">Continue bid preparation →</Link>
+            </div>
           </div>
         </section>
         <div className="tp-pastel-row tp-tabs" role="tablist" aria-label="Dashboard views">
-          {[["Overview","#24365E","#FFFFFF","tp-overview"],["Latest Tenders","#1F6FB8","#FFFFFF","all-tenders"],["All Tenders","#6547B8","#FFFFFF","all-tenders"],["Analytics","#BE3A63","#FFFFFF","tp-analytics"],["Reports","#9E2A4E","#FFFFFF","tp-reports"]].map(([label,bg,fg,target])=>(
-            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className={`tp-pastel-tab tp-tab${pastelTab===label?" active":""}`} style={pastelTab===label?{background:"#0E1018",color:"#fff"}:{background:bg,color:fg}}
+          {[["Overview","#E8EDF5","#14243A","tp-overview"],["Latest Tenders","#E3ECFD","#245BD1","all-tenders"],["All Tenders","#EAE4F8","#54399E","all-tenders"],["Analytics","#DDF3F0","#0B7A6E","tp-analytics"],["Reports","#FBEAEA","#9E3530","tp-reports"]].map(([label,bg,fg,target])=>(
+            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className={`tp-pastel-tab tp-tab${pastelTab===label?" active":""}`} style={pastelTab===label?{background:"#14243A",color:"#fff"}:{background:bg,color:fg}}
               onClick={() => openPastel(label)}>{pastelTab===label && <span aria-hidden className="tp-pastel-dot" />}{label}</button>))}
           <span className="tp-range" role="group" aria-label="Chart range">
             {([7,30,90] as const).map(r=><button key={r} type="button" aria-pressed={chartRange===r} data-on={chartRange===r} onClick={()=>{setChartRange(r);openPastel("Analytics");}}>{r}d</button>)}
@@ -605,7 +610,7 @@ export default function DashboardClient() {
           {kpis.map(([l, v, c, bg, icon, spark, desc], i) => (
             <VelocityTilt key={l} className={`card tp-card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4 ${i===2?"tp-warm":""}`} style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
               <div className="flex items-center gap-3.5">
-                <span className="tp-kpi-icon grid h-[46px] w-[46px] sm:h-[50px] sm:w-[50px] shrink-0 place-items-center rounded-[13px] text-white" style={{ background: `linear-gradient(145deg, ${["#8A63E0","#D94F78","#6547B8","#2F8FD6"][i]}, ${c})` }} aria-hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
+                <span className="tp-kpi-icon grid h-[46px] w-[46px] sm:h-[50px] sm:w-[50px] shrink-0 place-items-center rounded-[13px] text-white" style={{ background: `linear-gradient(145deg, ${["#2F6FED","#C2413B","#0D9488","#6B4BC3"][i]}, ${c})` }} aria-hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
                 <span className="min-w-0">
                   <span className="tp-kpi-num block font-bold leading-none">{i === 2 ? <>PKR <CountUp value={Math.round(v / 1e6)} />M</> : <CountUp value={v} />}</span>
                   <span className="tp-kpi-label mt-1.5 block leading-tight">{l}</span>
@@ -617,9 +622,21 @@ export default function DashboardClient() {
           ))}
         </div></div>
 
+        <section className="tp-ops mt-3" aria-label="Operational priorities">
+          {([
+            ["New tenders", String(stats.newCount), "Latest listings", () => openPastel("Latest Tenders")],
+            ["Upcoming deadlines", String(stats.closing7), "Closing in 7 days · PKT", () => { setTenderTab("all"); setPastelTab("All Tenders"); setDatePreset("7d"); document.getElementById("all-tenders")?.scrollIntoView({behavior:"smooth"}); }],
+            ["Matched opportunities", String(stats.matching), "AI match 80%+", () => { setTenderTab("all"); setPastelTab("All Tenders"); setMinMatch(80); document.getElementById("all-tenders")?.scrollIntoView({behavior:"smooth"}); }],
+            ["Corrigendum updates", String(stats.corrigendum), "Needs review", () => { setTenderTab("all"); setPastelTab("All Tenders"); setCorrigendumOnly(true); document.getElementById("all-tenders")?.scrollIntoView({behavior:"smooth"}); }],
+          ] as [string,string,string,()=>void][]).map(([l,v,d,fn])=>(
+            <button key={l} type="button" className="tp-ops-item" onClick={fn}><span>{l}</span><b className="mono">{v}</b><small>{d} →</small></button>
+          ))}
+          <Link className="tp-ops-item" href="/dashboard/bid-room"><span>Bid preparation</span><b className="mono">{bidItems.length}</b><small>Tracked in Bid Room →</small></Link>
+          <button type="button" className="tp-ops-item" onClick={() => openPastel("Analytics")}><span>Financial intelligence</span><b className="mono">PKR {Math.round(stats.totalValue/1e6)}M</b><small>Listed total value →</small></button>
+        </section>
         <div className="tp-analytics-grid mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
           <section id="tp-analytics" className="card tp-panel tp-dash-panel tp-cell-chart min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">Closing deadlines · next days, listed tenders</p></div></div>
-            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#171927]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#7A4FD0]"/>Active Tenders</span></p>
+            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#171927]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#0D9488]"/>Active Tenders</span></p>
           </section>
           <section className="card tp-panel tp-dash-panel tp-cell-doughnut min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#6547B8]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · share of listed total</p></div></div>
             <div className="mt-2"><Doughnut rows={distributionRows} /></div></section>

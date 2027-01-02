@@ -2291,3 +2291,40 @@ footer.bg-navy p,footer.bg-navy span{color:#C9D4E2}
 .tp-cardbtn:hover{background:#D3BEF7!important;color:#37256E!important}
 .tp-drib-headsearch-submit{background:#46516B!important}
 .tp-aside{position:static!important;height:auto!important;border-radius:0!important}
+
+/* Prompt 03 — Command Center premium procurement intelligence */
+.tp-welcome{background:var(--mi-card)!important;border:1px solid var(--mi-border)!important;border-left:4px solid var(--mi-navy)!important;border-radius:var(--mi-r-lg)!important;box-shadow:var(--mi-shadow)!important;min-height:0!important}
+.tp-welcome::before{display:none!important}
+.tp-greet-art{display:none!important}
+.tp-welcome-title{font-size:24px!important;color:var(--mi-text)!important;letter-spacing:-.02em}
+.tp-welcome .relative{max-width:none!important;padding:16px 20px!important}
+.tp-greet-chip{background:#EDF2FA!important;border:1px solid var(--mi-border)!important;color:var(--mi-navy)!important}
+.tp-greet-cta{background:var(--mi-cobalt)!important;color:#fff!important;border-radius:var(--mi-r-md)!important;box-shadow:none!important;min-height:36px}
+.tp-ai-panel{background:#F5F1FC!important;border:1px solid #E2D8F5!important;border-left:3px solid var(--mi-ai)!important;border-radius:var(--mi-r-md)!important;padding:10px 12px!important}
+.tp-ai-icon{color:var(--mi-ai)!important}
+.tp-ai-actions button,.tp-ai-actions a{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border-radius:var(--mi-r-md);border:1px solid var(--mi-border-strong);background:#fff;color:var(--mi-navy);font-size:12.5px;font-weight:650}
+.tp-ai-actions button:hover,.tp-ai-actions a:hover{border-color:var(--mi-cobalt);color:var(--mi-cobalt)}
+.tp-ops{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tp-ops-item{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:var(--mi-card);border:1px solid var(--mi-border);border-top:3px solid var(--mi-cobalt);border-radius:var(--mi-r-md);padding:10px 12px;box-shadow:var(--mi-shadow);min-height:76px}
+.tp-ops-item:nth-child(2){border-top-color:var(--mi-danger)}
+.tp-ops-item:nth-child(3){border-top-color:var(--mi-ai)}
+.tp-ops-item:nth-child(4){border-top-color:#B45309}
+.tp-ops-item:nth-child(5){border-top-color:var(--mi-navy)}
+.tp-ops-item:nth-child(6){border-top-color:var(--mi-teal)}
+.tp-ops-item span{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mi-text-2)}
+.tp-ops-item b{font-size:20px;line-height:1.15;color:var(--mi-text)}
+.tp-ops-item small{font-size:11px;color:var(--mi-text-2)}
+.tp-ops-item:hover{border-color:var(--mi-border-strong);box-shadow:var(--mi-shadow-hover)}
+.tp-kpi{border-top:1px solid var(--mi-border)!important}
+.tp-kpi-num{font-size:28px;color:var(--mi-text)}
+.tp-kpi-label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tp-panel h2,.tp-dash-panel h2{color:var(--mi-text);letter-spacing:-.01em}
+@media(max-width:1100px){.tp-ops{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.tp-ops{grid-template-columns:repeat(2,1fr)}.tp-welcome-title{font-size:21px!important}.tp-welcome .relative{padding:14px!important}}
+.tp-kpi-icon{display:grid!important;width:44px!important;height:44px!important;border-radius:12px!important;box-shadow:none!important}
+.tp-pastel-tab:nth-child(1){background:#E8EDF5!important;color:#14243A!important}
+.tp-pastel-tab:nth-child(2){background:#E3ECFD!important;color:#245BD1!important}
+.tp-pastel-tab:nth-child(3){background:#EAE4F8!important;color:#54399E!important}
+.tp-pastel-tab:nth-child(4){background:#DDF3F0!important;color:#0B7A6E!important}
+.tp-pastel-tab:nth-child(5){background:#FBEAEA!important;color:#9E3530!important}
+.tp-pastel-tab[data-active="true"]{background:#14243A!important;color:#fff!important}
