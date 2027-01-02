@@ -54,13 +54,13 @@ function Icon({ name, size = 19 }: { name: string; size?: number }) {
 
 type Item = { icon: string; label: DictKey; href: string };
 const groups: { heading: string; items: Item[] }[] = [
-  { heading: "MAIN", items: [
+  { heading: "MENU", items: [
     { icon: "command", label: "sideCommand", href: "/dashboard" },
     { icon: "bidroom", label: "sideBidRoom", href: "/dashboard/bid-room" },
     { icon: "tools", label: "sideTools", href: "/dashboard/tools" },
     { icon: "alerts", label: "sideAlerts", href: "/dashboard/alerts" },
   ]},
-  { heading: "SETTINGS", items: [
+  { heading: "WORKSPACE", items: [
     { icon: "vault", label: "sideVault", href: "/dashboard/vault" },
     { icon: "team", label: "sideTeam", href: "/dashboard/team" },
     { icon: "tracking", label: "sideTracking", href: "/dashboard/tracking" },
@@ -84,6 +84,9 @@ export default function AppShell({ title, children }: { title: string; children:
   const [collapsed, setCollapsed] = useState(false);
   useEffect(()=>{try{setCollapsed(localStorage.getItem("tp-sidebar")==="collapsed")}catch{}},[]);
   const toggleCollapsed=()=>setCollapsed(v=>{try{localStorage.setItem("tp-sidebar",v?"expanded":"collapsed")}catch{};return !v});
+  const [sideTheme,setSideTheme]=useState<"light"|"dark">("light");
+  useEffect(()=>{try{setSideTheme(localStorage.getItem("tp-sidebar-theme")==="dark"?"dark":"light")}catch{}},[]);
+  const setTheme=(v:"light"|"dark")=>{setSideTheme(v);try{localStorage.setItem("tp-sidebar-theme",v)}catch{}};
   const [profile, setProfile] = useState(false);
   const [unread, setUnread] = useState(0);
   const [bidBadge, setBidBadge] = useState(0);
@@ -139,7 +142,15 @@ export default function AppShell({ title, children }: { title: string; children:
   const planLabel = subscription ? `${subscription.plan} · ${subscription.status}` : user ? "Free Trial" : "7-Day Free Trial";
 
   const sidebar = (compactable: boolean) => { const rail = compactable && collapsed; return (
-    <div data-rail={rail} className="tp-sidebar flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+    <div data-rail={rail} data-side-theme={sideTheme} className="tp-sidebar tp-sb9c flex h-full max-h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+      <div className="tp-sb9c-rail" aria-label="Quick navigation">
+        <Link href="/" aria-label="TenderPulse homepage" onClick={()=>setDrawer(false)} className="tp-sb9c-tp">TP</Link>
+        {[["command","/dashboard","Command Center"],["invoices","/#all-tenders","All Tenders"],["bidroom","/dashboard/bid-room","Bid Room"],["tools","/dashboard/tools","Tools"],["alerts","/dashboard/alerts","Alerts"]].map(([ic,href,label])=>(
+          <Link key={href} href={href} title={label} aria-label={label} onClick={()=>setDrawer(false)} className="tp-sb9c-railbtn" data-active={isActive(href)}><Icon name={ic} size={18}/></Link>))}
+        <span className="tp-sb9c-railsp"/>
+        {compactable && <button type="button" onClick={toggleCollapsed} aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} className="tp-sb9c-railbtn tp-sb9c-railchev">{collapsed?"»":"«"}</button>}
+        <button type="button" onClick={()=>setTheme(sideTheme==="dark"?"light":"dark")} aria-label="Toggle light dark sidebar" title="Light / Dark" className="tp-sb9c-railbtn">{sideTheme==="dark"?"☾":"☀"}</button>
+      </div>
       {/* Brand (mobile: right padding reserves space for the close button) */}
       <div className={`shrink-0 px-5 pb-4 pt-5 ${compactable ? "" : "pr-[68px]"}`}>
         <Link href="/" aria-label={`${brand.name} — homepage`} onClick={() => setDrawer(false)}
@@ -147,8 +158,8 @@ export default function AppShell({ title, children }: { title: string; children:
           <span className="shrink-0"><LogoMark size={34} /></span>
           <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
             <span className={`font-head block font-bold leading-tight text-[#16283A] ${compactable ? "text-[14.5px] leading-[1.15]" : "text-[14px]"}`}>TenderPulse</span>
-            <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-slate-500">Pakistan · Premium Depth</span></span><span aria-hidden className={`tp-switch-plus ${compactable ? "hidden lg:grid" : "grid"}`}>+</span>
-        </Link>{compactable && <button type="button" onClick={toggleCollapsed} aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed} className="tp-collapse-btn" title={collapsed?"Expand":"Collapse"}>{collapsed?"›":"‹"}</button>}
+            <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-slate-500">Pakistan · PEC Tenders</span></span><span aria-hidden className="tp-switch-plus hidden">+</span>
+        </Link>{compactable && <button type="button" onClick={toggleCollapsed} aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed} className="tp-collapse-btn" title={collapsed?"Expand":"Collapse"}>{collapsed?"»":"«"}</button>}
       </div>
 
       {/* Grouped nav */}
@@ -210,13 +221,17 @@ export default function AppShell({ title, children }: { title: string; children:
             </Link>
           </div>
         </div>
-        <div className={`flex items-center gap-2.5 px-1 ${compactable ? "mt-4" : "mt-2"}`}>
+        <div className="tp-sb9c-theme" role="group" aria-label="Sidebar light dark mode">
+          <button type="button" data-on={sideTheme==="light"} aria-pressed={sideTheme==="light"} onClick={()=>setTheme("light")}>☀ Light</button>
+          <button type="button" data-on={sideTheme==="dark"} aria-pressed={sideTheme==="dark"} onClick={()=>setTheme("dark")}>☾ Dark</button>
+        </div>
+        <div className={`tp-sb9c-profile flex items-center gap-2.5 px-1 ${compactable ? "mt-3" : "mt-2"}`}>
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white" style={{ background: EMERALD }} aria-hidden="true">
             {displayName.charAt(0).toUpperCase()}
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[12.5px] font-medium text-[#16283A]">{user ? user.email : "Guest"}</span>
-            <span className="block text-[11px] text-slate-500">Pakistan · PEC Tenders</span>
+            <span className="block text-[11px] text-slate-500">Guest · {planLabel}</span>
           </span>
         </div>
         <div className="mt-3 flex items-center gap-2.5 border-t border-slate-900/[.07] px-1 pt-3 text-[13px] font-medium text-[#16283A]">
@@ -231,13 +246,13 @@ export default function AppShell({ title, children }: { title: string; children:
   return (
     <div className="flex min-h-screen overflow-x-clip bg-[#F5F6FA] text-[#0F172A]">
       {/* Desktop full sidebar / tablet compact rail */}
-      <aside style={{width:collapsed?72:220}} className="tp-aside sticky top-0 hidden h-screen shrink-0 p-2 pr-0 lg:block">{sidebar(true)}</aside>
+      <aside style={{width:collapsed?64:284}} className="tp-aside sticky top-0 hidden h-screen shrink-0 lg:block">{sidebar(true)}</aside>
 
       {/* Mobile drawer + backdrop */}
       <div className={`fixed inset-0 z-50 lg:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
         <button type="button" aria-label="Close navigation" tabIndex={drawer ? 0 : -1} onClick={() => setDrawer(false)}
           className={`absolute inset-0 bg-[#102B3F]/60 backdrop-blur-[2px] transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
-        <aside className={`absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-[250px] max-w-[85vw] flex-col overflow-hidden rounded-r-[22px] shadow-[24px_0_48px_-24px_rgba(22,40,58,.35)] transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
+        <aside className={`absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-[300px] max-w-[88vw] flex-col overflow-hidden rounded-none shadow-[24px_0_48px_-24px_rgba(22,40,58,.35)] transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
           role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)}
             className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-[10px] text-slate-500 transition hover:bg-white/70 hover:text-[#16283A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
