@@ -52,9 +52,9 @@ export function exportPrintPdf(title: string, rows: ExportRow[]) {
   const w = window.open("", "_blank");
   if (!w) return false;
   w.document.write(`<!doctype html><html><head><title>${escHtml(title)}</title><meta charset="utf-8">
-<style>body{font-family:system-ui,sans-serif;color:#14201A;margin:24px}h1{font-size:18px}
-table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #E7ECE8;padding:5px 7px;text-align:left;vertical-align:top}
-th{background:#F0FAF6}p{color:#64748B;font-size:11px}</style></head><body>
+<style>body{font-family:system-ui,sans-serif;color:#0F7A70;margin:24px}h1{font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #F5F7FB;padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#E6F5F3}p{color:#356DF3;font-size:11px}</style></head><body>
 <h1>${escHtml(title)}</h1><p>Exported ${stamp()} · TenderPulse Pakistan · Verify details from the official notice before bidding.</p>
 <table><thead><tr>${cols.map((c) => `<th>${escHtml(c)}</th>`).join("")}</tr></thead>
 <tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${escHtml(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table>

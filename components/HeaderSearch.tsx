@@ -58,20 +58,20 @@ export default function HeaderSearch() {
           router.push("/dashboard?q=" + encodeURIComponent(q.trim()));
           setOpen(false);
         }}
-className="tp-g1a-search flex h-11 w-full items-center overflow-hidden rounded-full border border-[#E7E7E9] bg-white shadow-[0_10px_28px_-20px_rgba(23,29,61,.45)] transition focus-within:border-[#BFDBFE] focus-within:ring-[3px] focus-within:ring-blue-100"
+className="tp-g1a-search flex h-11 w-full items-center overflow-hidden rounded-full border border-[#F5F7FB] bg-white shadow-[0_10px_28px_-20px_rgba(28,43,67,.45)] transition focus-within:border-[#E7ECF3] focus-within:ring-[3px] focus-within:ring-blue-100"
       >
         <button
           type="button"
           aria-label={open ? "Search tenders" : "Open tender search"}
           aria-expanded={open}
           onClick={() => (open ? inputRef.current?.focus() : setOpen(true))}
-          className="hidden h-11 w-11 shrink-0 place-items-center rounded-full text-[#46516B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#46516B]/60"
+          className="hidden h-11 w-11 shrink-0 place-items-center rounded-full text-[#2458D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2458D9]/60"
         >
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
           </svg>
         </button>
-        <span className="hidden shrink-0 items-center gap-1 border-r border-[#E7E7E9] pl-4 pr-3 text-[13px] font-semibold text-[#0d0c22] md:flex">All Tenders <span aria-hidden>⌄</span></span>
+        <span className="hidden shrink-0 items-center gap-1 border-r border-[#F5F7FB] pl-4 pr-3 text-[13px] font-semibold text-[#101B2D] md:flex">All Tenders <span aria-hidden>⌄</span></span>
         <input
           ref={inputRef}
           id="tp-header-search"
@@ -88,7 +88,7 @@ className="tp-g1a-search flex h-11 w-full items-center overflow-hidden rounded-f
             type="button"
             aria-label="Clear search"
             onClick={() => { setQ(""); inputRef.current?.focus(); }}
-            className="mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-[#F1F5F9] hover:text-[#102B3F]"
+            className="mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-[#EEF3FE] hover:text-[#1C2B43]"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
           </button>
@@ -96,7 +96,7 @@ className="tp-g1a-search flex h-11 w-full items-center overflow-hidden rounded-f
         {open && (
           <button
             type="submit"
-            aria-label="Search" className="m-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#46516B] text-white transition hover:brightness-110 active:scale-[.98]"
+            aria-label="Search" className="m-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#2458D9] text-white transition hover:brightness-110 active:scale-[.98]"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
           </button>

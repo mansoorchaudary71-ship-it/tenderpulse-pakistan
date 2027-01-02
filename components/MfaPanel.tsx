@@ -60,7 +60,7 @@ export default function MfaPanel() {
               onClick={() => confirm(state.verifiedFactorId!)}>Verify code</button>
           </div>}
         </>}
-      {msg && <p className="mt-3 rounded-xl bg-[#F0FAF6] p-3 text-sm" role="status">{msg}</p>}
+      {msg && <p className="mt-3 rounded-xl bg-[#E6F5F3] p-3 text-sm" role="status">{msg}</p>}
     </section>
   );
 }

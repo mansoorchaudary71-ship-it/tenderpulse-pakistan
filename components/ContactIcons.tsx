@@ -4,21 +4,21 @@ import { brand } from "@/config/brand";
 /** TenderPulse logo mark: blush/lavender pulse-roof over a navy/black rounded tile. */
 export function LogoMark({ size = 38 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0 drop-shadow-[0_8px_16px_rgba(37,99,235,.35)]">
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0 drop-shadow-[0_8px_16px_rgba(75,145,216,.35)]">
       <defs>
         <linearGradient id="tpLogoBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#12344C" />
-          <stop offset="100%" stopColor="#050D14" />
+          <stop offset="0%" stopColor="#2458D9" />
+          <stop offset="100%" stopColor="#101B2D" />
         </linearGradient>
         <linearGradient id="tpLogoPulse" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#B96F85" />
-          <stop offset="100%" stopColor="#8B7BC0" />
+          <stop offset="0%" stopColor="#4B91D8" />
+          <stop offset="100%" stopColor="#4B91D8" />
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#tpLogoBg)" />
       <rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.25" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="1.5" />
       <path d="M24 8 40 23l-5.5 5.5L24 18 13.5 28.5 8 23Z" fill="url(#tpLogoPulse)" />
-      <path d="M10 36h8l3-6 4.5 9 3.5-3H38" fill="none" stroke="#E4DBF7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 36h8l3-6 4.5 9 3.5-3H38" fill="none" stroke="#DCE7FD" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -59,14 +59,14 @@ export function ContactIconButtons({ variant = "dark", withLabels = false }: { v
     : "grid h-11 w-11 place-items-center rounded-full transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70";
   const styles = variant === "dark"
     ? [
-        "bg-[#25D366] text-[#052E16] shadow-[0_10px_22px_-10px_rgba(37,211,102,.8)] hover:brightness-105",
+        "bg-[#7FCFC5] text-[#0F7A70] shadow-[0_10px_22px_-10px_rgba(127,207,197,.8)] hover:brightness-105",
         "bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20",
         "bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20",
       ]
     : [
-        "bg-[#25D366] text-[#052E16] shadow-[0_10px_22px_-10px_rgba(37,211,102,.8)] hover:brightness-105",
-        "bg-[#102B3F] text-white hover:bg-[#173A55]",
-        "bg-white text-[#102B3F] ring-1 ring-[#DCE5EC] hover:bg-[#F8FAFC]",
+        "bg-[#7FCFC5] text-[#0F7A70] shadow-[0_10px_22px_-10px_rgba(127,207,197,.8)] hover:brightness-105",
+        "bg-[#1C2B43] text-white hover:bg-[#2458D9]",
+        "bg-white text-[#1C2B43] ring-1 ring-[#DCE7FD] hover:bg-[#EEF3FE]",
       ];
   const items = [
     { href: brand.whatsapp, label: `WhatsApp ${brand.phone}`, text: `WhatsApp ${brand.phone}`, icon: <WhatsAppGlyph />, external: true },

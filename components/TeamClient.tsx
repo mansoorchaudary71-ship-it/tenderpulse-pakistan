@@ -112,11 +112,11 @@ export default function TeamClient() {
             <span className="mono">{seatsUsed(org)} / {org.seatLimit} seats used · {seatsLeft(org)} left</span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Seats used">
-            <div className="h-full rounded-full bg-[#46516B] transition-all" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-[#2458D9] transition-all" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-2 text-xs text-muted">
             Starter {seatLimitForPlan("starter")} seat · Pro {seatLimitForPlan("pro")} seats · Enterprise {seatLimitForPlan("enterprise")} seats.{" "}
-            <Link className="font-semibold text-[#46516B] underline" href="/pricing">Compare plans</Link>
+            <Link className="font-semibold text-[#2458D9] underline" href="/pricing">Compare plans</Link>
           </p>
         </div>
 
@@ -172,7 +172,7 @@ export default function TeamClient() {
           <li><b className="text-ink">Billing</b> — subscription and invoices only.</li>
           <li><b className="text-ink">Content reviewer</b> — moderation queue (staff).</li>
         </ul>
-        {msg && <p className="mt-4 rounded-xl bg-[#F0FAF6] p-3 text-sm" role="status">{msg}</p>}
+        {msg && <p className="mt-4 rounded-xl bg-[#E6F5F3] p-3 text-sm" role="status">{msg}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
           <Link className="btn-ghost text-xs" href="/dashboard/bid-room">Shared Bid Room</Link>
           <Link className="btn-ghost text-xs" href="/dashboard/vault">Compliance Vault</Link>

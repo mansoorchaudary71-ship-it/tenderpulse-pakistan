@@ -25,7 +25,7 @@ export function AwardResultRows({ awards }: { awards: AwardResult[] }) {
                 {a.awardedOn && <span className="mono block text-xs text-muted">{a.awardedOn}</span>}</>
             : <span className="badge bg-amber-50 text-amber-700">Unverified — winner hidden</span>}</td>
           <td>{verified
-            ? <a className="font-semibold text-[#46516B] underline" href={a.sourceUrl} target="_blank" rel="noopener noreferrer">Official notice ↗</a>
+            ? <a className="font-semibold text-[#2458D9] underline" href={a.sourceUrl} target="_blank" rel="noopener noreferrer">Official notice ↗</a>
             : <span className="text-muted">Not cited yet</span>}
             {a.note && <span className="block text-xs text-muted">{a.note}</span>}</td>
         </tr>);
@@ -194,7 +194,7 @@ export function WinnerAnalytics({ awards }: { awards: AwardResult[] }) {
               <li key={a.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-line px-2 py-1.5">
                 <span className="min-w-0 flex-1"><b>{a.tenderTitle}</b>
                   <span className="block text-xs text-muted">{a.department || "Department not recorded"}{a.awardedOn ? ` · ${a.awardedOn}` : ""}{a.amount ? ` · ${fmtPKR(Number(a.amount))}` : ""}</span></span>
-                <a className="py-1 text-xs font-semibold text-[#46516B] underline" href={a.sourceUrl} target="_blank" rel="noopener noreferrer">Official notice ↗</a>
+                <a className="py-1 text-xs font-semibold text-[#2458D9] underline" href={a.sourceUrl} target="_blank" rel="noopener noreferrer">Official notice ↗</a>
               </li>))}
           </ul>
           {drill.rows.length > 10 && <p className="mt-1 text-xs text-muted">Showing latest 10 of <span className="mono">{drill.rows.length}</span> verified awards.</p>}
@@ -221,7 +221,7 @@ export function AwardForTender({ award, tender }: { award: AwardResult | null; t
           {award.awardedOn && <p className="mono text-xs text-muted">Award date: {award.awardedOn}</p>}
           {award.note && <p className="text-xs text-muted">{award.note}</p>}
           {awardVerified(award)
-            ? <a className="inline-block py-1 font-semibold text-[#46516B] underline" href={award.sourceUrl} target="_blank" rel="noopener noreferrer">Official award notice ↗</a>
+            ? <a className="inline-block py-1 font-semibold text-[#2458D9] underline" href={award.sourceUrl} target="_blank" rel="noopener noreferrer">Official award notice ↗</a>
             : <p className="text-xs text-muted">Winner/amount stay hidden until an official source is cited.</p>}
         </div>
       ) : (
@@ -230,7 +230,7 @@ export function AwardForTender({ award, tender }: { award: AwardResult | null; t
           official notices — no winner is claimed before then.
         </p>
       )}
-      <Link className="mt-1 inline-block py-1 text-xs font-semibold text-[#64748B] underline"
+      <Link className="mt-1 inline-block py-1 text-xs font-semibold text-[#356DF3] underline"
         href={`/takedown?tender=${encodeURIComponent(tender.id)}&title=${encodeURIComponent(tender.title)}`}>
         Report incorrect information / request takedown
       </Link>

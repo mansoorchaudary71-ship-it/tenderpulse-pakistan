@@ -46,13 +46,13 @@ function PakistanMap() {
   return (
     <svg viewBox="0 0 240 240" className="mx-auto w-full max-w-[220px] sm:max-w-[240px]" role="img" aria-label="Schematic map of Pakistan with tender provinces">
       <path d="M105 18 L138 30 L158 58 L178 82 L196 118 L188 152 L168 188 L142 222 L112 228 L88 202 L52 188 L34 150 L44 108 L66 76 L84 44 Z"
-        fill="#E4DBF7" stroke="#8B7BC0" strokeWidth="2" />
-      <path d="M84 44 L118 86 L104 140 L88 202 M118 86 L178 82 M104 140 L168 188 M66 76 L118 86" stroke="#B9A8DC" fill="none" strokeWidth="1.5" />
+        fill="#DCE7FD" stroke="#4B91D8" strokeWidth="2" />
+      <path d="M84 44 L118 86 L104 140 L88 202 M118 86 L178 82 M104 140 L168 188 M66 76 L118 86" stroke="#B9CFFB" fill="none" strokeWidth="1.5" />
       {dots.map(([name, x, y]) => (
         <g key={name} className="tp-mapdot"><title>{name}: {counts(name)} tender(s) — hover marker</title>
-          <circle className="tp-pulse" cx={x} cy={y} r="9" fill="#8B7BC0" opacity=".35" />
-          <circle cx={x} cy={y} r="5" fill="#7FA8C9" stroke="#fff" strokeWidth="1.5" />
-          <text x={x + 8} y={y + 4} fontSize="10" fill="#171927" fontWeight="700">{name === "Khyber Pakhtunkhwa" ? "KPK" : name}</text></g>
+          <circle className="tp-pulse" cx={x} cy={y} r="9" fill="#4B91D8" opacity=".35" />
+          <circle cx={x} cy={y} r="5" fill="#4B91D8" stroke="#FFFFFF" strokeWidth="1.5" />
+          <text x={x + 8} y={y + 4} fontSize="10" fill="#1C2B43" fontWeight="700">{name === "Khyber Pakhtunkhwa" ? "KPK" : name}</text></g>
       ))}
     </svg>
   );
@@ -82,15 +82,15 @@ function LineChart({ range, setRange }: { range: 7 | 30 | 90; setRange: (r: 7 | 
           options={([7, 30, 90] as const).map((r) => ({ value: String(r), label: `${r}d` }))} />
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Tender trend, last ${range} days`}>
-        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7A4FD0" stopOpacity=".55" /><stop offset="100%" stopColor="#7A4FD0" stopOpacity=".10" /></linearGradient></defs>
-        {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
+        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#4B91D8" stopOpacity=".55" /><stop offset="100%" stopColor="#4B91D8" stopOpacity=".10" /></linearGradient></defs>
+        {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#DCE7FD" />)}
         <path d={`${smooth(xy)} L ${w - 20},${h - 16} L 20,${h - 16} Z`} fill="url(#tpArea)" />
-        <path d={smooth(xy)} fill="none" stroke="#0F172A" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#6547B8" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-        {[max, Math.ceil(max*0.75), Math.ceil(max/2), Math.ceil(max/4), 0].map((v,i)=><text key={i} x="2" y={24+i*28} fontSize="9" fill="#64748B">{v}</text>)}
-        {[0, 0.25, 0.5, 0.75, 1].map((f,i)=><text key={i} x={28+i*76} y={h-2} fontSize="9" fill="#64748B">+{Math.round(range*f)}d</text>)}
-        {xy[active] && <g pointerEvents="none"><line x1={xy[active][0]} x2={xy[active][0]} y1="14" y2={h-16} stroke="#CBD5E1" strokeDasharray="3 3"/><rect x={Math.min(w-86,Math.max(24,xy[active][0]-34))} y="12" width="68" height="36" rx="8" fill="#102B3F"/><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{pts[active]} tenders</text><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="41" textAnchor="middle" fontSize="8" fill="#CBD5E1">closing · next {range}d</text></g>}
-        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#7A4FD0":"#171927"} stroke="#fff" strokeWidth="1.8"><title>Point {i + 1}: {pts[i]} tenders</title></circle></g>)}
+        <path d={smooth(xy)} fill="none" stroke="#1C2B43" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#356DF3" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        {[max, Math.ceil(max*0.75), Math.ceil(max/2), Math.ceil(max/4), 0].map((v,i)=><text key={i} x="2" y={24+i*28} fontSize="9" fill="#356DF3">{v}</text>)}
+        {[0, 0.25, 0.5, 0.75, 1].map((f,i)=><text key={i} x={28+i*76} y={h-2} fontSize="9" fill="#356DF3">+{Math.round(range*f)}d</text>)}
+        {xy[active] && <g pointerEvents="none"><line x1={xy[active][0]} x2={xy[active][0]} y1="14" y2={h-16} stroke="#DCE7FD" strokeDasharray="3 3"/><rect x={Math.min(w-86,Math.max(24,xy[active][0]-34))} y="12" width="68" height="36" rx="8" fill="#1C2B43"/><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="#FFFFFF">{pts[active]} tenders</text><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="41" textAnchor="middle" fontSize="8" fill="#DCE7FD">closing · next {range}d</text></g>}
+        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#4B91D8":"#1C2B43"} stroke="#FFFFFF" strokeWidth="1.8"><title>Point {i + 1}: {pts[i]} tenders</title></circle></g>)}
       </svg>
     </div>
   );
@@ -103,10 +103,10 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
   const total = Math.max(1, rows.reduce((a, [, v]) => a + v, 0));
   const ranked = [...rows].sort((a, b) => b[1] - a[1]);
   const colours: Record<string, string> = {
-    Punjab: "#D97706", Sindh: "#6547B8", KPK: "#2283C7",
-    Balochistan: "#D94F78", Islamabad: "#171927",
+    Punjab: "#E5A23B", Sindh: "#356DF3", KPK: "#356DF3",
+    Balochistan: "#4B91D8", Islamabad: "#1C2B43",
   };
-  const palette = ["#6547B8", "#D97706", "#2283C7", "#D94F78", "#171927", "#24365E"];
+  const palette = ["#356DF3", "#E5A23B", "#356DF3", "#4B91D8", "#1C2B43", "#2458D9"];
   const R = 70, C = 2 * Math.PI * R;
   let acc = 0;
   const segs = ranked.map(([name, v], i) => {
@@ -122,7 +122,7 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
       <div className="relative mx-auto w-full max-w-[230px]">
         <svg viewBox="0 0 200 200" className="w-full -rotate-90" role="group"
           aria-label="Tender value distribution by province, doughnut chart. Hover, tap or tab through segments.">
-          <circle cx="100" cy="100" r={R} fill="none" stroke="#EEF0F3" strokeWidth="26" />
+          <circle cx="100" cy="100" r={R} fill="none" stroke="#EEF3FE" strokeWidth="26" />
           {segs.map((sg, i) => (
             <circle key={sg.name} cx="100" cy="100" r={R} fill="none"
               stroke={sg.colour} strokeWidth={active === i ? 32 : 26}
@@ -141,8 +141,8 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
         </svg>
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
           <div>
-            <p className="mono text-[20px] font-extrabold leading-none text-[#171927]">PKR {Math.round(total / 1e6)}M</p>
-            <p className="mt-1 text-[10.5px] font-semibold uppercase tracking-[.12em] text-[#788092]">Total value</p>
+            <p className="mono text-[20px] font-extrabold leading-none text-[#1C2B43]">PKR {Math.round(total / 1e6)}M</p>
+            <p className="mt-1 text-[10.5px] font-semibold uppercase tracking-[.12em] text-[#8995A7]">Total value</p>
             {shown && <p className="mt-1 text-[11.5px] font-bold" style={{ color: shown.colour }}>{shown.name} · {pct(shown.v)}%</p>}
           </div>
         </div>
@@ -150,18 +150,18 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
       <table className="mt-3 w-full text-[12.5px]" aria-label="Regional demand by estimated tender value">
         <tbody>
           {segs.map((sg, i) => (
-            <tr key={sg.name} className={active === i ? "bg-[#F8EFF2] font-bold" : ""}>
+            <tr key={sg.name} className={active === i ? "bg-[#EEF3FE] font-bold" : ""}>
               <td className="py-1.5 pl-2"><span className="mr-2 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: sg.colour }} />
-                <button type="button" aria-pressed={active === i} className="min-h-8 font-semibold text-[#171927]"
+                <button type="button" aria-pressed={active === i} className="min-h-8 font-semibold text-[#1C2B43]"
                   onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)}
                   onFocus={() => setActive(i)} onBlur={() => setActive(null)} onClick={() => setActive(i)}>{sg.name}</button></td>
-              <td className="mono py-1.5 text-right text-[#788092]">PKR {Math.round(sg.v / 1e6)}M</td>
-              <td className="mono py-1.5 pr-2 text-right font-bold text-[#171927]">{pct(sg.v)}%</td>
+              <td className="mono py-1.5 text-right text-[#8995A7]">PKR {Math.round(sg.v / 1e6)}M</td>
+              <td className="mono py-1.5 pr-2 text-right font-bold text-[#1C2B43]">{pct(sg.v)}%</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p aria-live="polite" className="mt-1 min-h-5 text-center text-[12px] font-semibold text-[#788092]">
+      <p aria-live="polite" className="mt-1 min-h-5 text-center text-[12px] font-semibold text-[#8995A7]">
         {shown ? `${shown.name}: PKR ${Math.round(shown.v / 1e6)}M estimated value · ${pct(shown.v)}% of PKR ${Math.round(total / 1e6)}M` : ""}
       </p>
     </div>
@@ -181,11 +181,11 @@ export function daysLeftOf(closing: string, now: number) {
   return pktDayNumber(new Date(closing).getTime()) - pktDayNumber(now);
 }
 export function urgencyOf(days: number) {
-  if (days < 0) return { key: "closed", rank: 3, color: "#DC2626", chipBg: "#FEF2F2", chipFg: "#991B1B" };
-  if (days <= 2) return { key: "week", rank: 0, color: "#EF4444", chipBg: "#FEF2F2", chipFg: "#B91C1C" };
-  if (days <= 7) return { key: "week", rank: 0, color: "#BE3A63", chipBg: "#FBD9E4", chipFg: "#8E1F45" };
-  if (days <= 14) return { key: "next", rank: 1, color: "#1F6FB8", chipBg: "#CDE6F8", chipFg: "#144E82" };
-  return { key: "later", rank: 2, color: "#6547B8", chipBg: "#E2D6FA", chipFg: "#46308A" };
+  if (days < 0) return { key: "closed", rank: 3, color: "#DC626B", chipBg: "#FBEAEA", chipFg: "#DC626B" };
+  if (days <= 2) return { key: "week", rank: 0, color: "#F0B3B8", chipBg: "#FBEAEA", chipFg: "#DC626B" };
+  if (days <= 7) return { key: "week", rank: 0, color: "#356DF3", chipBg: "#DCE7FD", chipFg: "#2458D9" };
+  if (days <= 14) return { key: "next", rank: 1, color: "#356DF3", chipBg: "#DCE7FD", chipFg: "#2458D9" };
+  return { key: "later", rank: 2, color: "#356DF3", chipBg: "#DCE7FD", chipFg: "#2458D9" };
 }
 function DeadlineBar({ closing, now, tr }: { closing: string; now: number; tr: (k: any) => string }) {
   const days = daysLeftOf(closing, now);
@@ -402,10 +402,10 @@ export default function DashboardClient() {
     corrigendum: tenders.filter((t) => t.corrigendums.length).length,
   };
   const kpis: [string, number, string, string, string, number[], string][] = [
-    ["New Today", stats.newCount, "#6547B8", "#E2D6FA", "▤", [3, 5, 4, 7, 9], "New-status listings"],
-    ["Closing in 7 Days", stats.closing7, "#BE3A63", "#FBD9E4", "◷", [2, 3, 5, 4, 6], "Today + next 7 days (PKT)"],
-    ["Total Value", stats.totalValue, "#6D4FC2", "#E2D6FA", "◉", [2, 4, 5, 6, 8], "Sum of listed estimated costs"],
-    ["Matching Opportunities", stats.matching, "#1F6FB8", "#CDE6F8", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
+    ["New Today", stats.newCount, "#356DF3", "#DCE7FD", "▤", [3, 5, 4, 7, 9], "New-status listings"],
+    ["Closing in 7 Days", stats.closing7, "#356DF3", "#DCE7FD", "◷", [2, 3, 5, 4, 6], "Today + next 7 days (PKT)"],
+    ["Total Value", stats.totalValue, "#4B91D8", "#DCE7FD", "◉", [2, 4, 5, 6, 8], "Sum of listed estimated costs"],
+    ["Matching Opportunities", stats.matching, "#356DF3", "#DCE7FD", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
   ];
   const sourceRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.source)))
     .map((s) => [s, tenders.filter((t) => t.source === s).length] as [string, number]).sort((a, b) => b[1] - a[1]);
@@ -538,7 +538,7 @@ export default function DashboardClient() {
   const sheetSearch = (value: string, set: (v: string) => void, placeholder: string) => (
     <span className="relative block">
       <input type="search" value={value} onChange={(e) => set(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="tp-drib-sheetsearch" />
-      <svg className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-[#6e6d7a]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="m6 15 6-6 6 6"/></svg>
+      <svg className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-[#8995A7]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="m6 15 6-6 6 6"/></svg>
     </span>
   );
 
@@ -569,18 +569,18 @@ export default function DashboardClient() {
         <div className="tp-g1a-top">
         <section className="tp-greet tp-welcome" aria-label="Greeting">
           <svg className="tp-greet-art" viewBox="0 0 520 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-            <defs><linearGradient id="tpSkyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1E3A8A"/><stop offset="1" stopColor="#172554"/></linearGradient></defs>
-            <circle cx="468" cy="42" r="27" fill="#E7E0F2"/><circle cx="468" cy="42" r="40" fill="#F3E3E9" opacity=".28"/>
-            <g fill="#EFF6FF" opacity=".92"><ellipse cx="330" cy="42" rx="42" ry="13"/><ellipse cx="358" cy="34" rx="28" ry="11"/><ellipse cx="92" cy="30" rx="34" ry="10" opacity=".5"/></g>
-            <g stroke="#DBEAFE" strokeWidth="3" strokeLinecap="round"><path d="M382 190V28M382 28h92M474 28v34M382 52l58-24M382 76l92-48" fill="none"/></g>
-            <rect x="462" y="62" width="24" height="16" rx="3" fill="#C18D9B"/>
-            {[[238,92,42,98],[288,58,48,132],[344,82,44,108],[396,44,52,146],[456,76,46,114]].map(([x,y,w,h],i)=>(<g key={i}><rect x={x} y={y} width={w} height={h} rx="5" fill="url(#tpSkyB)"/>{[0,1,2,3,4].map(r=>[0,1].map(c=><rect key={r+"-"+c} x={x+9+c*18} y={y+14+r*20} width="8" height="10" rx="1.5" fill="#F3E3E9" opacity={((r+c+i)%3)?".95":".35"}/>))}</g>))}
-            <path d="M210 178 C300 160 390 186 520 168" stroke="#7DD3FC" strokeWidth="3" fill="none" opacity=".8"/>
+            <defs><linearGradient id="tpSkyB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2458D9"/><stop offset="1" stopColor="#2458D9"/></linearGradient></defs>
+            <circle cx="468" cy="42" r="27" fill="#DCE7FD"/><circle cx="468" cy="42" r="40" fill="#EEF3FE" opacity=".28"/>
+            <g fill="#EEF3FE" opacity=".92"><ellipse cx="330" cy="42" rx="42" ry="13"/><ellipse cx="358" cy="34" rx="28" ry="11"/><ellipse cx="92" cy="30" rx="34" ry="10" opacity=".5"/></g>
+            <g stroke="#EEF3FE" strokeWidth="3" strokeLinecap="round"><path d="M382 190V28M382 28h92M474 28v34M382 52l58-24M382 76l92-48" fill="none"/></g>
+            <rect x="462" y="62" width="24" height="16" rx="3" fill="#4B91D8"/>
+            {[[238,92,42,98],[288,58,48,132],[344,82,44,108],[396,44,52,146],[456,76,46,114]].map(([x,y,w,h],i)=>(<g key={i}><rect x={x} y={y} width={w} height={h} rx="5" fill="url(#tpSkyB)"/>{[0,1,2,3,4].map(r=>[0,1].map(c=><rect key={r+"-"+c} x={x+9+c*18} y={y+14+r*20} width="8" height="10" rx="1.5" fill="#EEF3FE" opacity={((r+c+i)%3)?".95":".35"}/>))}</g>))}
+            <path d="M210 178 C300 160 390 186 520 168" stroke="#B9CFFB" strokeWidth="3" fill="none" opacity=".8"/>
           </svg>
           <div className="relative z-10 max-w-[640px] px-5 py-5 sm:px-7 sm:py-6">
-            <p className="text-[14px] font-semibold text-[#6547B8]">{(() => { const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Karachi" }).format(new Date(now))); return h < 12 ? "Good morning," : h < 17 ? "Good afternoon," : "Good evening,"; })()}</p>
+            <p className="text-[14px] font-semibold text-[#356DF3]">{(() => { const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Karachi" }).format(new Date(now))); return h < 12 ? "Good morning," : h < 17 ? "Good afternoon," : "Good evening,"; })()}</p>
             <h2 className="tp-welcome-title mt-0.5">Muhammad Mansoor Haidar</h2>
-            <p className="mt-1.5 text-[13.5px] font-medium text-[#33415E]">{new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Karachi" })} · Pakistan time · Your tender intelligence summary is ready.</p>
+            <p className="mt-1.5 text-[13.5px] font-medium text-[#2458D9]">{new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Karachi" })} · Pakistan time · Your tender intelligence summary is ready.</p>
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
               <span className="tp-greet-chip">● <span className="mono">{stats.active}</span>&nbsp;Active</span>
               <span className="tp-greet-chip">◷ <span className="mono">{stats.closingSoon}</span>&nbsp;Closing soon</span>
@@ -589,13 +589,13 @@ export default function DashboardClient() {
             </div>
             <div className="tp-ai-panel mt-3.5 flex items-start gap-3">
               <span className="tp-ai-icon" aria-hidden>✦</span>
-              <p className="text-[13px] leading-relaxed text-[#171927]"><b>AI Daily Briefing.</b> {(() => { const top = [...scored].sort((a, b) => b.score - a.score)[0]; return top ? <>Top match <b>{top.t.title.replace(/ \(preview listing\)$/, "")}</b> at <span className="mono font-bold">{top.score}%</span> ({top.t.department}, {top.t.province}). </> : null; })()}{stats.matching} opportunities match 80%+; {stats.corrigendum} corrigendum update needs review. Figures from listed tenders only.</p>
+              <p className="text-[13px] leading-relaxed text-[#1C2B43]"><b>AI Daily Briefing.</b> {(() => { const top = [...scored].sort((a, b) => b.score - a.score)[0]; return top ? <>Top match <b>{top.t.title.replace(/ \(preview listing\)$/, "")}</b> at <span className="mono font-bold">{top.score}%</span> ({top.t.department}, {top.t.province}). </> : null; })()}{stats.matching} opportunities match 80%+; {stats.corrigendum} corrigendum update needs review. Figures from listed tenders only.</p>
             </div>
           </div>
         </section>
         <div className="tp-pastel-row tp-tabs" role="tablist" aria-label="Dashboard views">
-          {[["Overview","#24365E","#FFFFFF","tp-overview"],["Latest Tenders","#1F6FB8","#FFFFFF","all-tenders"],["All Tenders","#6547B8","#FFFFFF","all-tenders"],["Analytics","#BE3A63","#FFFFFF","tp-analytics"],["Reports","#9E2A4E","#FFFFFF","tp-reports"]].map(([label,bg,fg,target])=>(
-            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className={`tp-pastel-tab tp-tab${pastelTab===label?" active":""}`} style={pastelTab===label?{background:"#0E1018",color:"#fff"}:{background:bg,color:fg}}
+          {[["Overview","#2458D9","#FFFFFF","tp-overview"],["Latest Tenders","#356DF3","#FFFFFF","all-tenders"],["All Tenders","#356DF3","#FFFFFF","all-tenders"],["Analytics","#356DF3","#FFFFFF","tp-analytics"],["Reports","#356DF3","#FFFFFF","tp-reports"]].map(([label,bg,fg,target])=>(
+            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className={`tp-pastel-tab tp-tab${pastelTab===label?" active":""}`} style={pastelTab===label?{background:"#101B2D",color:"#FFFFFF"}:{background:bg,color:fg}}
               onClick={() => openPastel(label)}>{pastelTab===label && <span aria-hidden className="tp-pastel-dot" />}{label}</button>))}
           <span className="tp-range" role="group" aria-label="Chart range">
             {([7,30,90] as const).map(r=><button key={r} type="button" aria-pressed={chartRange===r} data-on={chartRange===r} onClick={()=>{setChartRange(r);openPastel("Analytics");}}>{r}d</button>)}
@@ -605,7 +605,7 @@ export default function DashboardClient() {
           {kpis.map(([l, v, c, bg, icon, spark, desc], i) => (
             <VelocityTilt key={l} className={`card tp-card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4 ${i===2?"tp-warm":""}`} style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
               <div className="flex items-center gap-3.5">
-                <span className="tp-kpi-icon grid h-[46px] w-[46px] sm:h-[50px] sm:w-[50px] shrink-0 place-items-center rounded-[13px] text-white" style={{ background: `linear-gradient(145deg, ${["#8A63E0","#D94F78","#6547B8","#2F8FD6"][i]}, ${c})` }} aria-hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
+                <span className="tp-kpi-icon grid h-[46px] w-[46px] sm:h-[50px] sm:w-[50px] shrink-0 place-items-center rounded-[13px] text-white" style={{ background: `linear-gradient(145deg, ${["#4B91D8","#4B91D8","#356DF3","#356DF3"][i]}, ${c})` }} aria-hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
                 <span className="min-w-0">
                   <span className="tp-kpi-num block font-bold leading-none">{i === 2 ? <>PKR <CountUp value={Math.round(v / 1e6)} />M</> : <CountUp value={v} />}</span>
                   <span className="tp-kpi-label mt-1.5 block leading-tight">{l}</span>
@@ -618,24 +618,24 @@ export default function DashboardClient() {
         </div></div>
 
         <div className="tp-analytics-grid mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
-          <section id="tp-analytics" className="card tp-panel tp-dash-panel tp-cell-chart min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">Closing deadlines · next days, listed tenders</p></div></div>
-            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#171927]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#7A4FD0]"/>Active Tenders</span></p>
+          <section id="tp-analytics" className="card tp-panel tp-dash-panel tp-cell-chart min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#356DF3]">Closing deadlines · next days, listed tenders</p></div></div>
+            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#2458D9]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#1C2B43]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#4B91D8]"/>Active Tenders</span></p>
           </section>
-          <section className="card tp-panel tp-dash-panel tp-cell-doughnut min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#6547B8]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · share of listed total</p></div></div>
+          <section className="card tp-panel tp-dash-panel tp-cell-doughnut min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#356DF3]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#356DF3]">By estimated tender value · share of listed total</p></div></div>
             <div className="mt-2"><Doughnut rows={distributionRows} /></div></section>
-          <section className="card tp-panel tp-dash-panel tp-cell-quick min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#6547B8]">✦</span>Quick Actions</h2>
+          <section className="card tp-panel tp-dash-panel tp-cell-quick min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#356DF3]">✦</span>Quick Actions</h2>
             <div className="tp-quickgrid grid grid-cols-2 gap-2.5 mt-3 text-center text-[13px] font-semibold">
               <button type="button" className="tp-quick" onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); window.dispatchEvent(new Event("tp-open-search")); }}><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4a7 7 0 1 0 4.9 12.3L21 21"/></svg></span>Search Tenders</button>
               <Link className="tp-quick" href="/dashboard/alerts"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg></span>Create Alert</Link>
               <Link className="tp-quick" href="/dashboard/bid-room"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>My Watchlist</Link>
               <Link className="tp-quick" href="/dashboard/tools"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>View Reports</Link>
             </div></section>
-          <section className="card tp-panel tp-dash-panel tp-cell-activity min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#6547B8]">↻</span>Recent Activity</h2></div><Link className="inline-block py-2 text-[11px] font-bold text-[#6547B8] hover:underline" href="/dashboard/notifications">View All →</Link></div>
+          <section className="card tp-panel tp-dash-panel tp-cell-activity min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#356DF3]">↻</span>Recent Activity</h2></div><Link className="inline-block py-2 text-[11px] font-bold text-[#356DF3] hover:underline" href="/dashboard/notifications">View All →</Link></div>
             <ul className="tp-activity mt-2 space-y-0 text-[12.5px] leading-snug">
-              <li><span className="tp-dot" style={{ background: "#7A4FD0" }}>✦</span><span><span className="flex justify-between gap-2"><b>Matching opportunities</b><small className="mono text-[#94A3B8]">{stats.matching}</small></span><span className="text-[#64748B]">AI match 80%+ on your profile</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#D94F78" }}>◷</span><span><span className="flex justify-between gap-2"><b>Closing within 7 days</b><small className="mono text-[#94A3B8]">{stats.closing7}</small></span><span className="text-[#64748B]">Deadlines needing action this week</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#2283C7" }}>i</span><span><span className="flex justify-between gap-2"><b>Listed tenders</b><small className="mono text-[#94A3B8]">{tenders.length}</small></span><span className="text-[#64748B]">{stats.active} active · PKR {Math.round(stats.totalValue / 1e6)}M total value</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#171927" }}>♛</span><span><span className="flex justify-between gap-2"><b>Bid Room</b><small className="mono text-[#94A3B8]">{bidCount}</small></span><span className="text-[#64748B]">Shortlisted tenders being tracked</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#4B91D8" }}>✦</span><span><span className="flex justify-between gap-2"><b>Matching opportunities</b><small className="mono text-[#526176]">{stats.matching}</small></span><span className="text-[#356DF3]">AI match 80%+ on your profile</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#4B91D8" }}>◷</span><span><span className="flex justify-between gap-2"><b>Closing within 7 days</b><small className="mono text-[#526176]">{stats.closing7}</small></span><span className="text-[#356DF3]">Deadlines needing action this week</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#356DF3" }}>i</span><span><span className="flex justify-between gap-2"><b>Listed tenders</b><small className="mono text-[#526176]">{tenders.length}</small></span><span className="text-[#356DF3]">{stats.active} active · PKR {Math.round(stats.totalValue / 1e6)}M total value</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#1C2B43" }}>♛</span><span><span className="flex justify-between gap-2"><b>Bid Room</b><small className="mono text-[#526176]">{bidCount}</small></span><span className="text-[#356DF3]">Shortlisted tenders being tracked</span></span></li>
             </ul></section>
           <section className="tp-cell-bid min-w-0">
             {(() => {
@@ -668,8 +668,8 @@ export default function DashboardClient() {
                     <span className="tp-bidpanel-ready-label">Docs<br />readiness</span>
                     <span className="tp-bidpanel-ring" role="img" aria-label={`Documents readiness ${readiness}%`}>
                       <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden>
-                        <circle cx="23" cy="23" r="19" fill="none" stroke="#E2D6FA" strokeWidth="5" />
-                        <circle cx="23" cy="23" r="19" fill="none" stroke="#6547B8" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 19}`} strokeDashoffset={`${2 * Math.PI * 19 * (1 - readiness / 100)}`} transform="rotate(-90 23 23)" />
+                        <circle cx="23" cy="23" r="19" fill="none" stroke="#DCE7FD" strokeWidth="5" />
+                        <circle cx="23" cy="23" r="19" fill="none" stroke="#356DF3" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 19}`} strokeDashoffset={`${2 * Math.PI * 19 * (1 - readiness / 100)}`} transform="rotate(-90 23 23)" />
                       </svg>
                       <b className="mono">{readiness}%</b>
                     </span>
@@ -683,7 +683,7 @@ export default function DashboardClient() {
         <div className="mt-3 grid items-stretch gap-3">
         <section id="all-tenders" className="card tp-panel min-w-0 scroll-mt-24 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-1 pt-3.5">
-            <h2 className="text-[15px] font-bold"><span className="mr-2 text-[#6547B8]">▤</span>{tenderTab === "all" ? tr("tabAll") : tr("tabLatest")} <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{visibleList.length}/{tenders.length}</span></h2>
+            <h2 className="text-[15px] font-bold"><span className="mr-2 text-[#356DF3]">▤</span>{tenderTab === "all" ? tr("tabAll") : tr("tabLatest")} <span className="ml-1 text-[10px] font-bold tracking-wide text-[#526176]">{visibleList.length}/{tenders.length}</span></h2>
             <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => { const tab = v as "latest" | "all"; setTenderTab(tab); setPastelTab(tab === "all" ? "All Tenders" : "Latest Tenders"); if (tab === "latest") clearAllFilters(); }}
               options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
             <div className="tp-viewtoggle" role="group" aria-label="Tender view: card or list">
@@ -765,10 +765,10 @@ export default function DashboardClient() {
                     </div>
                     <div className="mt-5 flex items-center gap-2">
                       <label className="tp-drib-amt"><span>{tr("minimumWord")}</span>
-                        <span className="flex items-baseline gap-1"><span className="text-[11px] font-semibold text-[#6e6d7a]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("minimumWord")} value={minBudget ? Math.round(minBudget / 1e6) : ""} placeholder="0" onChange={(e) => setMinBudget(Math.max(0, Math.min(+e.target.value || 0, amountCapM)) * 1e6)} onBlur={() => { if (maxBudget && minBudget > maxBudget) setMinBudget(maxBudget); }} className="mono" /><span className="text-[11px] font-semibold text-[#6e6d7a]">M</span></span></label>
-                      <span aria-hidden className="text-[#c9c8d3]">—</span>
+                        <span className="flex items-baseline gap-1"><span className="text-[11px] font-semibold text-[#8995A7]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("minimumWord")} value={minBudget ? Math.round(minBudget / 1e6) : ""} placeholder="0" onChange={(e) => setMinBudget(Math.max(0, Math.min(+e.target.value || 0, amountCapM)) * 1e6)} onBlur={() => { if (maxBudget && minBudget > maxBudget) setMinBudget(maxBudget); }} className="mono" /><span className="text-[11px] font-semibold text-[#8995A7]">M</span></span></label>
+                      <span aria-hidden className="text-[#E7ECF3]">—</span>
                       <label className="tp-drib-amt"><span>{tr("maximumWord")}</span>
-                        <span className="flex items-baseline gap-1"><span className="text-[11px] font-semibold text-[#6e6d7a]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("maximumWord")} value={maxBudget ? Math.round(maxBudget / 1e6) : ""} placeholder={String(amountCapM)} onChange={(e) => setMaxBudget(e.target.value === "" ? 0 : Math.max(0, Math.min(+e.target.value || 0, amountCapM)) * 1e6)} onBlur={() => { if (maxBudget && maxBudget < minBudget) setMaxBudget(minBudget); }} className="mono" /><span className="text-[11px] font-semibold text-[#6e6d7a]">M</span></span></label>
+                        <span className="flex items-baseline gap-1"><span className="text-[11px] font-semibold text-[#8995A7]">PKR</span><input type="number" min={0} max={amountCapM} aria-label={tr("maximumWord")} value={maxBudget ? Math.round(maxBudget / 1e6) : ""} placeholder={String(amountCapM)} onChange={(e) => setMaxBudget(e.target.value === "" ? 0 : Math.max(0, Math.min(+e.target.value || 0, amountCapM)) * 1e6)} onBlur={() => { if (maxBudget && maxBudget < minBudget) setMaxBudget(minBudget); }} className="mono" /><span className="text-[11px] font-semibold text-[#8995A7]">M</span></span></label>
                     </div>
                     <div className="tp-dual mt-2" dir="ltr">
                       <span className="track" />
@@ -776,8 +776,8 @@ export default function DashboardClient() {
                       <input type="range" min={0} max={amountCapM} step={1} aria-label={tr("minimumWord")} value={Math.round(minBudget / 1e6)} onChange={(e) => setMinBudget(Math.min(+e.target.value, maxBudget ? maxBudget / 1e6 : amountCapM) * 1e6)} />
                       <input type="range" min={0} max={amountCapM} step={1} aria-label={tr("maximumWord")} value={maxBudget ? Math.round(maxBudget / 1e6) : amountCapM} onChange={(e) => { const v = +e.target.value; setMaxBudget(v >= amountCapM ? 0 : Math.max(v, minBudget / 1e6) * 1e6); }} />
                     </div>
-                    <div className="mono flex justify-between text-[10.5px] font-medium text-[#9e9ea7]" dir="ltr"><span>0</span><span>{Math.round(amountCapM / 4)}M</span><span>{Math.round(amountCapM / 2)}M</span><span>{amountCapM}M+</span></div>
-                    <p className="mt-3 text-center text-[13px] font-medium text-[#6e6d7a]">{minBudget > 0 || maxBudget > 0 ? `${fmtM(minBudget)} – ${maxBudget > 0 ? fmtM(maxBudget) : "∞"}` : tr("anyAmount")}</p>
+                    <div className="mono flex justify-between text-[10.5px] font-medium text-[#C9D2DE]" dir="ltr"><span>0</span><span>{Math.round(amountCapM / 4)}M</span><span>{Math.round(amountCapM / 2)}M</span><span>{amountCapM}M+</span></div>
+                    <p className="mt-3 text-center text-[13px] font-medium text-[#8995A7]">{minBudget > 0 || maxBudget > 0 ? `${fmtM(minBudget)} – ${maxBudget > 0 ? fmtM(maxBudget) : "∞"}` : tr("anyAmount")}</p>
                   </>}
                   {sheet === "closing" && <>
                     <div className="tp-drib-grid">
@@ -785,15 +785,15 @@ export default function DashboardClient() {
                     </div>
                     <button type="button" aria-expanded={calOpen} onClick={() => setCalOpen(!calOpen)} className="tp-drib-calbtn">
                       <span className="mono truncate">{dateFrom || dateTo ? `${dateFrom || "…"} — ${dateTo || "…"}` : tr("pickDates")}</span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#46516B" strokeWidth="2" aria-hidden><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2458D9" strokeWidth="2" aria-hidden><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
                     </button>
                     {calOpen && <div className="tp-drib-cal">
                       <div className="mb-2 flex items-center justify-between">
-                        <button type="button" aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#f3f3f4]" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}>‹</button>
-                        <b className="text-[14px] text-[#0d0c22]">{calMonth.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</b>
-                        <button type="button" aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#f3f3f4]" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}>›</button>
+                        <button type="button" aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#F5F7FB]" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}>‹</button>
+                        <b className="text-[14px] text-[#101B2D]">{calMonth.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</b>
+                        <button type="button" aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-full hover:bg-[#F5F7FB]" onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}>›</button>
                       </div>
-                      <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-[#9e9ea7]">{["S","M","T","W","T","F","S"].map((d,i)=><span key={i} className="py-1">{d}</span>)}</div>
+                      <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-[#C9D2DE]">{["S","M","T","W","T","F","S"].map((d,i)=><span key={i} className="py-1">{d}</span>)}</div>
                       <div className="grid grid-cols-7">
                         {Array.from({ length: 42 }, (_, i) => {
                           const first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
@@ -812,14 +812,14 @@ export default function DashboardClient() {
                         })}
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2">
-                        <label className="text-[11px] font-medium text-[#6e6d7a]">{tr("fromDate")}<input type="date" className="tp-drib-date" value={dateFrom} max={dateTo||undefined} onChange={(e)=>setDateFrom(e.target.value)} /></label>
-                        <label className="text-[11px] font-medium text-[#6e6d7a]">{tr("toDate")}<input type="date" className="tp-drib-date" value={dateTo} min={dateFrom||undefined} onChange={(e)=>setDateTo(e.target.value)} /></label>
+                        <label className="text-[11px] font-medium text-[#8995A7]">{tr("fromDate")}<input type="date" className="tp-drib-date" value={dateFrom} max={dateTo||undefined} onChange={(e)=>setDateFrom(e.target.value)} /></label>
+                        <label className="text-[11px] font-medium text-[#8995A7]">{tr("toDate")}<input type="date" className="tp-drib-date" value={dateTo} min={dateFrom||undefined} onChange={(e)=>setDateTo(e.target.value)} /></label>
                       </div>
-                      {(dateFrom || dateTo) && <button type="button" className="mt-2 min-h-10 text-[13px] font-semibold text-[#6e6d7a] hover:text-[#0d0c22]" onClick={() => { setDateFrom(""); setDateTo(""); }}>{tr("clearWord")}</button>}
+                      {(dateFrom || dateTo) && <button type="button" className="mt-2 min-h-10 text-[13px] font-semibold text-[#8995A7] hover:text-[#101B2D]" onClick={() => { setDateFrom(""); setDateTo(""); }}>{tr("clearWord")}</button>}
                     </div>}
                     <div className="mt-4 grid grid-cols-2 gap-2">
-                      <label className="text-[11px] font-medium text-[#6e6d7a]">{tr("year")}<select className="tp-drib-date" value={dateYear} onChange={(e)=>setDateYear(e.target.value)}>{years.map(y=><option key={y} value={y}>{y==="All"?tr("allYears"):y}</option>)}</select></label>
-                      <label className="text-[11px] font-medium text-[#6e6d7a]">{tr("month")}<select className="tp-drib-date" value={dateMonth} onChange={(e)=>setDateMonth(e.target.value)}><option value="All">{tr("allMonths")}</option>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
+                      <label className="text-[11px] font-medium text-[#8995A7]">{tr("year")}<select className="tp-drib-date" value={dateYear} onChange={(e)=>setDateYear(e.target.value)}>{years.map(y=><option key={y} value={y}>{y==="All"?tr("allYears"):y}</option>)}</select></label>
+                      <label className="text-[11px] font-medium text-[#8995A7]">{tr("month")}<select className="tp-drib-date" value={dateMonth} onChange={(e)=>setDateMonth(e.target.value)}><option value="All">{tr("allMonths")}</option>{["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
                     </div>
                   </>}
                   {sheet === "pec" && <>
@@ -833,7 +833,7 @@ export default function DashboardClient() {
                       {gridPill(tr("inDuplicateGroup"), dupGroupSel === "__any__", () => setDupGroupSel(dupGroupSel === "__any__" ? "" : "__any__"), countOf((t) => !!duplicateGroupOf(t)))}
                       {duplicateGroups.map((g) => gridPill(g, dupGroupSel === g, () => setDupGroupSel(dupGroupSel === g ? "" : g), countOf((t) => duplicateGroupOf(t) === g)))}
                     </div>
-                    {!duplicateGroups.length && <p className="mt-3 text-[13px] text-[#6e6d7a]">{tr("noDuplicateGroup")}</p>}
+                    {!duplicateGroups.length && <p className="mt-3 text-[13px] text-[#8995A7]">{tr("noDuplicateGroup")}</p>}
                   </>}
                   {sheet === "status" && <>
                     <div className="tp-drib-grid">{["New", "Closing Soon", "Extended", "Closed"].map((st) => gridPill(st, statusSel.includes(st), () => toggleIn(statusSel, setStatusSel, st), countOf((t) => (t.status === "Corrigendum Updated" ? "Extended" : t.status) === st)))}</div>
@@ -861,37 +861,37 @@ export default function DashboardClient() {
           )}
           <div className="min-w-0">
           {tenderTab === "all" && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#EDF2F5] px-3 py-2.5 sm:px-4 lg:border-t-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#E7ECF3] px-3 py-2.5 sm:px-4 lg:border-t-0">
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5" aria-live="polite">
                 {filterTokens.length ? filterTokens.map(([label, clear], ti) => (
                   <span key={`${label}-${ti}`} className="tp-token">{label}<button type="button" aria-label={`${tr("clearWord")} ${label}`} onClick={clear}>×</button></span>
-                )) : <span className="text-[12.5px] font-semibold text-[#94A3B8]"><b className="mono text-[#102B3F]">{visibleList.length}</b> {tr("results")}</span>}
-                {filterTokens.length > 0 && <><span className="text-[12.5px] font-semibold text-[#94A3B8]"><b className="mono text-[#102B3F]">{visibleList.length}</b> {tr("results")}</span><button type="button" onClick={clearAllFilters} className="min-h-9 rounded-full border border-[#E2E8F0] bg-white px-3 text-[12px] font-bold text-[#B91C1C] hover:border-[#FCA5A5]">{tr("clearAllFilters")}</button></>}
+                )) : <span className="text-[12.5px] font-semibold text-[#526176]"><b className="mono text-[#1C2B43]">{visibleList.length}</b> {tr("results")}</span>}
+                {filterTokens.length > 0 && <><span className="text-[12.5px] font-semibold text-[#526176]"><b className="mono text-[#1C2B43]">{visibleList.length}</b> {tr("results")}</span><button type="button" onClick={clearAllFilters} className="min-h-9 rounded-full border border-[#E7ECF3] bg-white px-3 text-[12px] font-bold text-[#DC626B] hover:border-[#FBEAEA]">{tr("clearAllFilters")}</button></>}
               </div>
-              <div className="flex items-center gap-1 text-[12.5px] text-[#64748B]" role="group" aria-label={tr("sortWord")}>
+              <div className="flex items-center gap-1 text-[12.5px] text-[#356DF3]" role="group" aria-label={tr("sortWord")}>
                 <span className="me-0.5 font-bold">{tr("sortWord")}:</span>
                 {([["closing", tr("sortClosing")], ["amount", tr("sortAmount")], ["match", tr("sortMatch")], ["newest", tr("sortNewest")]] as const).map(([v, label], i) => (
-                  <span key={v} className="flex items-center gap-1">{i > 0 && <span aria-hidden className="text-[#CBD5E1]">·</span>}
-                    <button type="button" aria-pressed={sortBy === v} onClick={() => setSortBy(v)} className={`min-h-11 rounded-full px-2.5 font-semibold transition ${sortBy === v ? "font-extrabold text-[#102B3F] underline decoration-[#46516B] decoration-2 underline-offset-4" : "hover:text-[#6547B8]"}`}>{label}{sortBy === v ? " ↓" : ""}</button></span>
+                  <span key={v} className="flex items-center gap-1">{i > 0 && <span aria-hidden className="text-[#DCE7FD]">·</span>}
+                    <button type="button" aria-pressed={sortBy === v} onClick={() => setSortBy(v)} className={`min-h-11 rounded-full px-2.5 font-semibold transition ${sortBy === v ? "font-extrabold text-[#1C2B43] underline decoration-[#2458D9] decoration-2 underline-offset-4" : "hover:text-[#356DF3]"}`}>{label}{sortBy === v ? " ↓" : ""}</button></span>
                 ))}
               </div>
             </div>
           )}
           {tenderTab === "all" && (
-            <div className="border-t border-[#EDF2F5] px-3 py-2.5 sm:px-4">
+            <div className="border-t border-[#E7ECF3] px-3 py-2.5 sm:px-4">
               <div className="flex flex-wrap items-center gap-1.5">
                 <OrgPicker value={orgScope} onChange={(id) => { setOrgScope(id); setSavedSearches(loadSavedSearches(id)); }} />
-                <span className="text-[12.5px] font-bold text-[#64748B]">{tr("savedSearches")}:</span>
+                <span className="text-[12.5px] font-bold text-[#356DF3]">{tr("savedSearches")}:</span>
                 <input aria-label={tr("saveSearch")} className="!w-44 !py-1.5 text-[12.5px]" placeholder={tr("saveSearch")}
                   value={saveName} onChange={(e) => setSaveName(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") saveCurrentSearch(); }} />
                 <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={saveCurrentSearch}>{tr("saveSearch")}</button>
-                <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#64748B]">
+                <label className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#356DF3]">
                   <input type="checkbox" className="!w-auto" checked={saveAlerts} onChange={(e) => setSaveAlerts(e.target.checked)} />
                   Alert on new matches
                 </label>
-                <span className="mx-1 hidden h-5 w-px bg-[#E2E8F0] sm:block" aria-hidden />
-                <span className="text-[12.5px] font-bold text-[#64748B]">{tr("exportWord")} ({visibleList.length}):</span>
+                <span className="mx-1 hidden h-5 w-px bg-[#DCE7FD] sm:block" aria-hidden />
+                <span className="text-[12.5px] font-bold text-[#356DF3]">{tr("exportWord")} ({visibleList.length}):</span>
                 <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!visibleList.length} onClick={() => exportCsv("tenderpulse-tenders", exportRows())}>CSV</button>
                 <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!visibleList.length} onClick={() => exportExcel("tenderpulse-tenders", "All Tenders", exportRows())}>Excel</button>
                 <button type="button" className="btn-ghost !py-1.5 text-xs" disabled={!visibleList.length} onClick={() => exportJson("tenderpulse-tenders", exportRows())}>JSON</button>
@@ -911,39 +911,39 @@ export default function DashboardClient() {
                   ))}
                 </div>
               )}
-              {saveMsg && <p className="mt-1.5 text-[12px] font-semibold text-[#6547B8]" role="status">{saveMsg}</p>}
+              {saveMsg && <p className="mt-1.5 text-[12px] font-semibold text-[#356DF3]" role="status">{saveMsg}</p>}
             </div>
           )}
           
           {cardView && (
-          <div className="tp-cardgrid grid gap-4 bg-[#F1F5F9] p-3 sm:p-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="tp-cardgrid grid gap-4 bg-[#EEF3FE] p-3 sm:p-4 md:grid-cols-2 xl:grid-cols-3">
             {pagedList.map(({ t, score }) => (
               <article key={t.id} className="tp-tcard">
                 <div className="flex items-start gap-3">
                   <span className="tp-tcard-avatar" aria-hidden>{t.department.replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("")}</span>
                   <span className="min-w-0 flex-1">
-                    <button className="block text-left text-[15px] font-bold leading-snug text-[#111827] hover:text-[#6547B8]" onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/, "")}</button>
-                    <span className="mono mt-0.5 block text-[12px] text-[#8B96A9]">{t.id} · {t.source}</span>
+                    <button className="block text-left text-[15px] font-bold leading-snug text-[#1C2B43] hover:text-[#356DF3]" onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/, "")}</button>
+                    <span className="mono mt-0.5 block text-[12px] text-[#526176]">{t.id} · {t.source}</span>
                   </span>
                   <StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="tp-metricbox"><small>{tr("department")}</small><b className="block truncate text-[13.5px]">{t.department}</b><span className="text-[11.5px] text-[#8B96A9]">{t.district}, {t.province}</span></div>
-                  <div className="tp-metricbox"><small>{tr("estValue")}</small><Gated entitled={entitled}><b className="mono">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</b></Gated><span className="block text-[11.5px] text-[#8B96A9]">PEC {t.pecCategory} · {score}% {tr("matchWord")}</span></div>
+                  <div className="tp-metricbox"><small>{tr("department")}</small><b className="block truncate text-[13.5px]">{t.department}</b><span className="text-[11.5px] text-[#526176]">{t.district}, {t.province}</span></div>
+                  <div className="tp-metricbox"><small>{tr("estValue")}</small><Gated entitled={entitled}><b className="mono">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</b></Gated><span className="block text-[11.5px] text-[#526176]">PEC {t.pecCategory} · {score}% {tr("matchWord")}</span></div>
                 </div>
-                <div className="space-y-1.5 text-[13px] text-[#334155]">
-                  <p className="flex justify-between gap-2"><span>{t.category}</span><span className="mono text-[#8B96A9]">{t.pecCodes.join(" ")}</span></p>
+                <div className="space-y-1.5 text-[13px] text-[#2458D9]">
+                  <p className="flex justify-between gap-2"><span>{t.category}</span><span className="mono text-[#526176]">{t.pecCodes.join(" ")}</span></p>
                   <p className="flex justify-between gap-2"><span>{tr("closing")}</span><span className="mono font-semibold">{new Date(t.closing).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" })}</span></p>
                 </div>
                 <DeadlineBar closing={t.closing} now={now} tr={tr} />
                 <div className="tp-notesbox">
                   <button type="button" aria-expanded={expandedId === t.id} className="flex min-h-9 w-full items-center justify-between text-left"
                     onClick={() => setExpandedId(expandedId === t.id ? null : t.id)}>
-                    <small>{tr("tenderDetails")} · scope</small><span aria-hidden className="font-bold text-[#6547B8]">{expandedId === t.id ? "▾" : "▸"}</span>
+                    <small>{tr("tenderDetails")} · scope</small><span aria-hidden className="font-bold text-[#356DF3]">{expandedId === t.id ? "▾" : "▸"}</span>
                   </button>
                   {expandedId === t.id
-                    ? <p className="text-[13px] leading-relaxed text-[#334155]">{t.scope} PEC {t.pecCategory} · {t.pecCodes.join(" ")} · {t.district}, {t.province} · {t.source}.</p>
-                    : <p className="line-clamp-1 text-[13px] leading-relaxed text-[#788092]">{t.scope}</p>}
+                    ? <p className="text-[13px] leading-relaxed text-[#2458D9]">{t.scope} PEC {t.pecCategory} · {t.pecCodes.join(" ")} · {t.district}, {t.province} · {t.source}.</p>
+                    : <p className="line-clamp-1 text-[13px] leading-relaxed text-[#8995A7]">{t.scope}</p>}
                 </div>
                 <div className="mt-auto grid gap-2">
                   <button className="tp-cardbtn" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} <span aria-hidden>↗</span></button>
@@ -953,13 +953,13 @@ export default function DashboardClient() {
             ))}
             {!visibleList.length && <p className="p-2 text-sm text-muted">{tr("noMatch")}</p>}
           </div>)}
-          {!cardView && (<div className="tp-listrows grid gap-2.5 bg-[#F1F5F9] p-3 lg:hidden">
+          {!cardView && (<div className="tp-listrows grid gap-2.5 bg-[#EEF3FE] p-3 lg:hidden">
             {pagedList.flatMap(({ t, score }, idx) => {
               const g = urgencyOf(daysLeftOf(t.closing, now)).key;
               const showGroup = idx === 0 || urgencyOf(daysLeftOf(pagedList[idx-1].t.closing, now)).key !== g;
               const expanded = expandedId === t.id;
               return [
-                ...(showGroup ? [<div key={`g-${g}`} className={`tp-group-row tp-group-${g} rounded-xl px-3 py-2 text-[13px] font-bold`} style={{ background: g==="week"?"#FFFBEB":g==="next"?"#EFF6FF":g==="closed"?"#FEF2F2":"#EEF2FF", color: g==="week"?"#92400E":g==="next"?"#2F6FA3":g==="closed"?"#991B1B":"#3730A3", boxShadow: `inset 4px 0 0 ${g==="week"?"#C18D9B":g==="next"?"#7FA8C9":g==="closed"?"#DC2626":"#6366F1"}` }}>◷ {groupLabel(g)}<span className="tp-group-count">{groupCounts[g]} {groupCounts[g]===1?"tender":tr("tendersWord")}</span></div>] : []),
+                ...(showGroup ? [<div key={`g-${g}`} className={`tp-group-row tp-group-${g} rounded-xl px-3 py-2 text-[13px] font-bold`} style={{ background: g==="week"?"#FCF3E2":g==="next"?"#EEF3FE":g==="closed"?"#FBEAEA":"#EEF3FE", color: g==="week"?"#E5A23B":g==="next"?"#356DF3":g==="closed"?"#DC626B":"#356DF3", boxShadow: `inset 4px 0 0 ${g==="week"?"#4B91D8":g==="next"?"#4B91D8":g==="closed"?"#DC626B":"#B9CFFB"}` }}>◷ {groupLabel(g)}<span className="tp-group-count">{groupCounts[g]} {groupCounts[g]===1?"tender":tr("tendersWord")}</span></div>] : []),
                 <article key={t.id} className="tp-mobile-tender">
                   <button className="block w-full text-left" onClick={() => { setSel(t); setZoom(1); }}>
                     <span className="flex items-start justify-between gap-2"><b className="tp-link text-[14px] leading-snug">{t.title.replace(/ \(preview listing\)$/,"")}</b><span className={`tp-metric shrink-0 ${score>=80?"tp-metric-green":score>=65?"tp-metric-amber":"tp-metric-red"}`}>{score}%</span></span>
@@ -968,17 +968,17 @@ export default function DashboardClient() {
                   </button>
                   <div className="mt-2.5"><DeadlineBar closing={t.closing} now={now} tr={tr} /></div>
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
-                    <Gated entitled={entitled}><span className="mono font-bold text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</span></Gated>
+                    <Gated entitled={entitled}><span className="mono font-bold text-[#1C2B43]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</span></Gated>
                     <StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} />
-                    <button type="button" aria-expanded={expanded} className="ml-auto min-h-9 rounded-full px-2 font-bold text-[#6547B8]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"} {tr("tenderDetails")}</button>
+                    <button type="button" aria-expanded={expanded} className="ml-auto min-h-9 rounded-full px-2 font-bold text-[#356DF3]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"} {tr("tenderDetails")}</button>
                   </div>
-                  {expanded && <div className="mt-2 rounded-xl bg-[#F8EFF2] p-3 text-[12.5px] leading-relaxed text-[#334155]">
+                  {expanded && <div className="mt-2 rounded-xl bg-[#EEF3FE] p-3 text-[12.5px] leading-relaxed text-[#2458D9]">
                     <p>{t.scope}</p>
                     <p className="mono mt-1.5">PEC {t.pecCategory} · {t.pecCodes.join(" ")} · <Gated entitled={entitled}>CDR {t.cdrPercent}% {fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))} · {tr("tenderFee")} {fmtPKR(t.tenderFee)}</Gated></p>
                   </div>}
                   <div className="mt-2.5 flex gap-2">
-                    <button className="tp-touch flex-1 rounded-full bg-[#6547B8] px-3 text-[13px] font-bold text-white" onClick={() => addToBidRoom(t)}>+ Bid Room</button>
-                    <button className="tp-touch flex-1 rounded-full border border-slate-200 bg-white px-3 text-[13px] font-bold text-[#102B3F]" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} ›</button>
+                    <button className="tp-touch flex-1 rounded-full bg-[#356DF3] px-3 text-[13px] font-bold text-white" onClick={() => addToBidRoom(t)}>+ Bid Room</button>
+                    <button className="tp-touch flex-1 rounded-full border border-slate-200 bg-white px-3 text-[13px] font-bold text-[#1C2B43]" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} ›</button>
                   </div>
                 </article>,
               ];
@@ -986,7 +986,7 @@ export default function DashboardClient() {
             {!visibleList.length && <p className="p-2 text-sm text-muted">{tr("noMatch")}</p>}
           </div>)}
           {!cardView && (<div className="tp-listtable hidden lg:block"><table className="tp-table">
-            <thead><tr><th>Title</th><th>{tr("department")} · Location</th><th>Value</th><th>{tr("deadlineTimeline")}<span className="block text-[10px] font-semibold normal-case text-[#94A3B8]">{tr("todayToClosing")}</span></th><th>{tr("matchWord")} %</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th>Title</th><th>{tr("department")} · Location</th><th>Value</th><th>{tr("deadlineTimeline")}<span className="block text-[10px] font-semibold normal-case text-[#526176]">{tr("todayToClosing")}</span></th><th>{tr("matchWord")} %</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {pagedList.flatMap(({ t, score, reasons }, idx) => {
                 const g = urgencyOf(daysLeftOf(t.closing, now)).key;
@@ -996,37 +996,37 @@ export default function DashboardClient() {
                   ...(showGroup ? [<tr key={`g-${g}`} className={`tp-group-row tp-group-${g}`}><td colSpan={7}>◷ {groupLabel(g)}<span className="tp-group-count">{groupCounts[g]} {groupCounts[g]===1?"tender":tr("tendersWord")}</span><span className="float-right text-[11.5px] font-semibold opacity-75">{new Date(Math.min(...visibleList.filter(x=>urgencyOf(daysLeftOf(x.t.closing,now)).key===g).map(x=>+new Date(x.t.closing)))).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"})}</span></td></tr>] : []),
                   <tr key={t.id} style={{ boxShadow: `inset 4px 0 0 ${urgencyOf(daysLeftOf(t.closing, now)).color}` }}>
                     <td><span className="flex items-start gap-1.5">
-                      <button type="button" aria-expanded={expanded} aria-label={tr("tenderDetails")} className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#64748B] hover:bg-[#EFF6FF] hover:text-[#6547B8]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"}</button>
+                      <button type="button" aria-expanded={expanded} aria-label={tr("tenderDetails")} className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#356DF3] hover:bg-[#EEF3FE] hover:text-[#356DF3]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"}</button>
                       <span className="min-w-0">
                         <button className="tp-link text-left font-medium leading-snug" onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/,"")}</button>
-                        <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]"><span className="mono">{t.id}</span><span className="rounded-md bg-[#EEF2FF] px-1.5 py-0.5 font-semibold text-[#4338CA]">{t.category}</span><span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-semibold">{t.source}</span><span className="tp-metric tp-metric-blue !px-1.5 !py-0.5 !text-[10.5px]">PEC {t.pecCategory}</span></span>
+                        <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#356DF3]"><span className="mono">{t.id}</span><span className="rounded-md bg-[#EEF3FE] px-1.5 py-0.5 font-semibold text-[#356DF3]">{t.category}</span><span className="rounded-md bg-[#EEF3FE] px-1.5 py-0.5 font-semibold">{t.source}</span><span className="tp-metric tp-metric-blue !px-1.5 !py-0.5 !text-[10.5px]">PEC {t.pecCategory}</span></span>
                       </span></span></td>
-                    <td><button className="tp-link text-left font-normal leading-snug" onClick={() => setBuyer(t.department)}>{t.department}</button><span className="block text-[11.5px] text-[#64748B]">{t.district}, {t.province}</span></td>
-                    <td className="mono whitespace-nowrap"><Gated entitled={entitled}><b className="text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</b></Gated><span className="block text-[11px] font-normal text-[#94A3B8]">{tr("estValue")}</span></td>
+                    <td><button className="tp-link text-left font-normal leading-snug" onClick={() => setBuyer(t.department)}>{t.department}</button><span className="block text-[11.5px] text-[#356DF3]">{t.district}, {t.province}</span></td>
+                    <td className="mono whitespace-nowrap"><Gated entitled={entitled}><b className="text-[#1C2B43]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</b></Gated><span className="block text-[11px] font-normal text-[#526176]">{tr("estValue")}</span></td>
                     <td><DeadlineBar closing={t.closing} now={now} tr={tr} /></td>
                     <td><span title={reasons.join(", ")} className={`tp-metric ${score>=80?"tp-metric-green":score>=65?"tp-metric-amber":"tp-metric-red"}`}>{score}%</span></td>
                     <td><StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} /> <CorrigendumBadge tender={t} /></td>
                     <td className="whitespace-nowrap"><span className="flex gap-1">
-                      <button aria-label={tr("viewFull")} title={tr("viewFull")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#A99BC9] hover:text-[#6547B8]" onClick={() => { setSel(t); setZoom(1); }}>◉</button>
-                      <button aria-label={tr("addBidRoom")} title={tr("addBidRoom")} className="grid h-9 w-9 place-items-center rounded-full bg-[#EFF6FF] font-bold text-[#6547B8] transition hover:bg-[#6547B8] hover:text-white" onClick={() => addToBidRoom(t)}>＋</button>
-                      <button aria-label={tr("setAlert")} title={tr("setAlert")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#A99BC9] hover:text-[#6547B8]" onClick={() => { window.location.href = "/dashboard/alerts"; }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
+                      <button aria-label={tr("viewFull")} title={tr("viewFull")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E7ECF3] text-[#2458D9] transition hover:border-[#E7ECF3] hover:text-[#356DF3]" onClick={() => { setSel(t); setZoom(1); }}>◉</button>
+                      <button aria-label={tr("addBidRoom")} title={tr("addBidRoom")} className="grid h-9 w-9 place-items-center rounded-full bg-[#EEF3FE] font-bold text-[#356DF3] transition hover:bg-[#356DF3] hover:text-white" onClick={() => addToBidRoom(t)}>＋</button>
+                      <button aria-label={tr("setAlert")} title={tr("setAlert")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E7ECF3] text-[#2458D9] transition hover:border-[#E7ECF3] hover:text-[#356DF3]" onClick={() => { window.location.href = "/dashboard/alerts"; }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
                     </span></td>
                   </tr>,
-                  ...(expanded ? [<tr key={`${t.id}-x`}><td colSpan={7} className="!bg-[#F8EFF2]">
+                  ...(expanded ? [<tr key={`${t.id}-x`}><td colSpan={7} className="!bg-[#EEF3FE]">
                     <div className="grid gap-3 py-1 lg:grid-cols-[1.4fr_1fr_auto]">
-                      <div><p className="text-[10.5px] font-extrabold uppercase tracking-[.12em] text-[#6547B8]">{tr("tenderDetails")}</p>
-                        <p className="mt-1 text-[13px] leading-relaxed text-[#334155]">{t.scope}</p>
-                        <p className="mono mt-2 text-[12px] text-[#475569]">{t.id} · {t.source} · PEC {t.pecCategory} {t.pecCodes.join(" ")} · {tr("closing")} {new Date(t.closing).toLocaleString("en-PK")} · Opening {new Date(t.opening).toLocaleString("en-PK")}</p></div>
-                      <div className="text-[12.5px] leading-loose text-[#334155]">
+                      <div><p className="text-[10.5px] font-extrabold uppercase tracking-[.12em] text-[#356DF3]">{tr("tenderDetails")}</p>
+                        <p className="mt-1 text-[13px] leading-relaxed text-[#2458D9]">{t.scope}</p>
+                        <p className="mono mt-2 text-[12px] text-[#2458D9]">{t.id} · {t.source} · PEC {t.pecCategory} {t.pecCodes.join(" ")} · {tr("closing")} {new Date(t.closing).toLocaleString("en-PK")} · Opening {new Date(t.opening).toLocaleString("en-PK")}</p></div>
+                      <div className="text-[12.5px] leading-loose text-[#2458D9]">
                         <p>CDR {t.cdrPercent}%: <Gated entitled={entitled}><b className="mono">{fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))}</b></Gated></p>
                         <p>{tr("tenderFee")}: <Gated entitled={entitled}><b className="mono">{fmtPKR(t.tenderFee)}</b></Gated></p>
                         <p>{tr("estimatedFull")}: <Gated entitled={entitled}><b className="mono">{fmtPKR(t.estimatedCost)}</b></Gated></p>
-                        {t.corrigendums.length > 0 && <p className="font-semibold text-[#B91C1C]">⚠ {t.corrigendums[t.corrigendums.length-1].note}</p>}
+                        {t.corrigendums.length > 0 && <p className="font-semibold text-[#DC626B]">⚠ {t.corrigendums[t.corrigendums.length-1].note}</p>}
                       </div>
                       <div className="flex flex-col gap-2">
-                        <button className="min-h-10 rounded-full bg-[#6547B8] px-4 text-[13px] font-bold text-white" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} →</button>
-                        <Link className="grid min-h-10 place-items-center rounded-full border border-[#B9CBD6] bg-white px-4 text-[13px] font-bold text-[#102B3F]" href="/dashboard/alerts">♩ {tr("setAlert")}</Link>
-                        <button className="min-h-10 rounded-full border border-[#B9CBD6] bg-white px-4 text-[13px] font-bold text-[#102B3F]" onClick={() => addToBidRoom(t)}>＋ {tr("addBidRoom")}</button>
+                        <button className="min-h-10 rounded-full bg-[#356DF3] px-4 text-[13px] font-bold text-white" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} →</button>
+                        <Link className="grid min-h-10 place-items-center rounded-full border border-[#E7ECF3] bg-white px-4 text-[13px] font-bold text-[#1C2B43]" href="/dashboard/alerts">♩ {tr("setAlert")}</Link>
+                        <button className="min-h-10 rounded-full border border-[#E7ECF3] bg-white px-4 text-[13px] font-bold text-[#1C2B43]" onClick={() => addToBidRoom(t)}>＋ {tr("addBidRoom")}</button>
                       </div>
                     </div></td></tr>] : []),
                 ];
@@ -1034,20 +1034,20 @@ export default function DashboardClient() {
               {!visibleList.length && <tr><td colSpan={7} className="text-muted">{tr("noMatch")}</td></tr>}
             </tbody>
           </table></div>)}
-          <nav aria-label="Tender pages" className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E2E8F0] px-3 py-3 sm:px-4">
-            <label className="flex items-center gap-2 text-[12.5px] font-semibold text-[#64748B]">{tr("perPage")}<select aria-label={tr("perPage")} className="!mt-0 !min-h-10 !w-auto !rounded-full !px-3" value={pageSize} onChange={(e)=>setPageSize(Number(e.target.value))}>{[5,10,20,50,100].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+          <nav aria-label="Tender pages" className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E7ECF3] px-3 py-3 sm:px-4">
+            <label className="flex items-center gap-2 text-[12.5px] font-semibold text-[#356DF3]">{tr("perPage")}<select aria-label={tr("perPage")} className="!mt-0 !min-h-10 !w-auto !rounded-full !px-3" value={pageSize} onChange={(e)=>setPageSize(Number(e.target.value))}>{[5,10,20,50,100].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
             <div className="flex flex-wrap items-center gap-1.5">
-              <button type="button" disabled={safePage<=1} onClick={()=>setPage(safePage-1)} className="min-h-10 rounded-full border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-bold text-[#102B3F] disabled:opacity-40">‹ {tr("previous")}</button>
-              {pageNumbers.map((n,i)=><span key={n} className="flex items-center gap-1.5">{i>0&&n-pageNumbers[i-1]>1&&<span className="px-1 text-[#94A3B8]">…</span>}<button type="button" aria-current={n===safePage?"page":undefined} onClick={()=>setPage(n)} className={`grid h-10 min-w-10 place-items-center rounded-full px-2 text-[13px] font-bold ${n===safePage?"bg-[#6547B8] text-white":"border border-[#E2E8F0] bg-white text-[#102B3F] hover:border-[#A99BC9]"}`}>{n}</button></span>)}
-              <button type="button" disabled={safePage>=totalPages} onClick={()=>setPage(safePage+1)} className="min-h-10 rounded-full border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-bold text-[#102B3F] disabled:opacity-40">{tr("next")} ›</button>
+              <button type="button" disabled={safePage<=1} onClick={()=>setPage(safePage-1)} className="min-h-10 rounded-full border border-[#E7ECF3] bg-white px-3.5 text-[13px] font-bold text-[#1C2B43] disabled:opacity-40">‹ {tr("previous")}</button>
+              {pageNumbers.map((n,i)=><span key={n} className="flex items-center gap-1.5">{i>0&&n-pageNumbers[i-1]>1&&<span className="px-1 text-[#526176]">…</span>}<button type="button" aria-current={n===safePage?"page":undefined} onClick={()=>setPage(n)} className={`grid h-10 min-w-10 place-items-center rounded-full px-2 text-[13px] font-bold ${n===safePage?"bg-[#356DF3] text-white":"border border-[#E7ECF3] bg-white text-[#1C2B43] hover:border-[#E7ECF3]"}`}>{n}</button></span>)}
+              <button type="button" disabled={safePage>=totalPages} onClick={()=>setPage(safePage+1)} className="min-h-10 rounded-full border border-[#E7ECF3] bg-white px-3.5 text-[13px] font-bold text-[#1C2B43] disabled:opacity-40">{tr("next")} ›</button>
             </div>
-            <span className="mono text-[12px] text-[#64748B]">{tr("page")} {safePage}/{totalPages}</span>
+            <span className="mono text-[12px] text-[#356DF3]">{tr("page")} {safePage}/{totalPages}</span>
           </nav>
           </div>
         </section>
         </div>
         <p className="text-xs text-muted mt-2">AI match is calculated live from your saved PEC codes, districts and budget band{profile.pecCodes?.length ? "" : " — set your profile on the Alerts page, otherwise a baseline score is used"}.</p>
-        {added && <p className="text-sm font-semibold mt-2" style={{ color: "#6547B8" }}>{added} <Link className="underline" href="/dashboard/bid-room">Open Bid Room</Link></p>}
+        {added && <p className="text-sm font-semibold mt-2" style={{ color: "#356DF3" }}>{added} <Link className="underline" href="/dashboard/bid-room">Open Bid Room</Link></p>}
 
         <div className="mt-4"><AwardResultsPanel awards={awards} /></div>
       </div>
@@ -1057,7 +1057,7 @@ export default function DashboardClient() {
           <ul className="text-sm space-y-2.5 mt-3">
             <li className="flex justify-between gap-2"><span>WhatsApp alerts</span><span className="badge status-closing">After live setup</span></li>
             <li className="flex justify-between gap-2"><span>Email digest 12:00 PKT</span><span className="badge status-closing">Resend key needed</span></li>
-            <li className="flex justify-between gap-2"><span>In-app centre</span><Link className="inline-block py-1.5 font-bold underline" style={{ color: "#6547B8" }} href="/dashboard/notifications">Open</Link></li>
+            <li className="flex justify-between gap-2"><span>In-app centre</span><Link className="inline-block py-1.5 font-bold underline" style={{ color: "#356DF3" }} href="/dashboard/notifications">Open</Link></li>
           </ul>
           <p className="text-xs text-muted mt-2">The live alert digest will run once keys are connected.</p></section>
         <section className="card p-4"><h2 className="font-bold">Quick actions</h2>
@@ -1134,7 +1134,7 @@ export default function DashboardClient() {
                     <ul className="text-xs text-muted mt-1 space-y-0.5">{selScore.reasons.map((r) => <li key={r}>✓ {r}</li>)}</ul></div>
                   <div className="rounded-card border border-line bg-slate-50 p-3">
                       <b className="text-sm">Canonical record</b>
-                      <ul className="mono mt-1 space-y-0.5 text-xs text-[#475569]">
+                      <ul className="mono mt-1 space-y-0.5 text-xs text-[#2458D9]">
                         <li>NIT number: {sel.nitNumber ?? "Not in source yet"}</li>
                         <li>Pre-bid meeting: {sel.preBidAt ? new Date(sel.preBidAt).toLocaleString("en-PK") : "Not announced / not captured"}</li>
                         <li>Published: {sel.publishedAt ? new Date(sel.publishedAt).toLocaleDateString("en-PK") : "—"} · Source: {sel.source}</li>
@@ -1143,7 +1143,7 @@ export default function DashboardClient() {
                         {sel.duplicateGroupId && <li>Duplicate group: {sel.duplicateGroupId}</li>}
                         {sel.submissionMethod && <li>Submission: {sel.submissionMethod}</li>}
                       </ul>
-                      {!entitled && <p className="mt-2 text-xs font-semibold text-[#6547B8]">Exact cost, CDR and fee are blurred. <Link className="underline" href="/pricing">Start the 7-day free trial</Link> to reveal them.</p>}
+                      {!entitled && <p className="mt-2 text-xs font-semibold text-[#356DF3]">Exact cost, CDR and fee are blurred. <Link className="underline" href="/pricing">Start the 7-day free trial</Link> to reveal them.</p>}
                     </div>
                   <AwardForTender award={awardForTender(awards, sel)} tender={sel} />
                   {sel.corrigendums.length > 0 && (
