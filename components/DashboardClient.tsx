@@ -8,7 +8,7 @@ import { AwardResultsPanel, AwardForTender, DepartmentAwards } from "@/component
 import { loadAwards, awardForTender, type AwardResult } from "@/lib/awards";
 import { syncAllAlerts } from "@/lib/notifications";
 import { matchesSavedSearch, duplicateGroupOf } from "@/lib/saved-searches";
-import { closingWithin, countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
+import { countdown, loadProfile, matchScore, type FirmProfile } from "@/lib/match";
 import { GlideTabs, VelocityTilt } from "@/components/Transitions";
 import { exportCsv, exportExcel, exportJson, exportPrintPdf, type ExportRow } from "@/lib/exports";
 import { loadSavedSearches, storeSavedSearches, summarizeFilters, isOrgUuid, type SavedSearch, type TenderFilters } from "@/lib/saved-searches";
@@ -65,7 +65,7 @@ function LineChart({ range, setRange }: { range: 7 | 30 | 90; setRange: (r: 7 | 
   const buckets = range === 7 ? 7 : range === 30 ? 10 : 12;
   const pts = Array.from({ length: buckets }, (_, i) => {
     const lo = (range / buckets) * i, hi = (range / buckets) * (i + 1);
-    return tenders.filter((t) => { const d = (new Date(t.closing).getTime() - Date.now()) / 86400000; return d >= lo && d < hi; }).length;
+    return tenders.filter((t) => { const d = daysLeftOf(t.closing, Date.now()); return d >= lo && d < hi; }).length;
   });
   const max = Math.max(2, ...pts), w = 360, h = 150;
   const xy = pts.map((v, i) => [20 + i * ((w - 40) / (pts.length - 1)), h - 16 - (v / max) * (h - 38)] as const);
@@ -169,10 +169,16 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
 }
 
 /* Variant 3C — Deadline Timeline helpers */
+/* Calendar-day difference in Pakistan Standard Time (Asia/Karachi),
+   regardless of the viewer's device timezone. Single definition used by
+   banner chips, KPI cards, activity, groups and listings. */
+const pktDayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit" });
+function pktDayNumber(ms: number) {
+  const [y, m, d] = pktDayFmt.format(new Date(ms)).split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / 86400000;
+}
 export function daysLeftOf(closing: string, now: number) {
-  const a = new Date(now); a.setHours(0,0,0,0);
-  const b = new Date(closing); b.setHours(0,0,0,0);
-  return Math.round((+b - +a) / 86400000);
+  return pktDayNumber(new Date(closing).getTime()) - pktDayNumber(now);
 }
 export function urgencyOf(days: number) {
   if (days < 0) return { key: "closed", rank: 3, color: "#DC2626", chipBg: "#FEF2F2", chipFg: "#991B1B" };
@@ -390,14 +396,14 @@ export default function DashboardClient() {
     newCount: tenders.filter((t) => t.status === "New").length,
     active: tenders.filter((t) => t.status !== "Closed").length,
     closing7: tenders.filter((t) => { const d = daysLeftOf(t.closing, now); return d >= 0 && d <= 7; }).length,
-    closingSoon: tenders.filter((t) => closingWithin(t.closing, 48, now) || t.status === "Closing Soon").length,
+    closingSoon: tenders.filter((t) => { const d = daysLeftOf(t.closing, now); return d >= 0 && d <= 2; }).length, /* today..+2 PKT days; subset of closing7 */
     matching: scored.filter((x) => x.score >= 80).length,
     totalValue: tenders.reduce((a, t) => a + t.estimatedCost, 0),
     corrigendum: tenders.filter((t) => t.corrigendums.length).length,
   };
   const kpis: [string, number, string, string, string, number[], string][] = [
     ["New Today", stats.newCount, "#8254B8", "#F3EEFA", "▤", [3, 5, 4, 7, 9], "New-status listings"],
-    ["Closing in 7 Days", stats.closing7, "#A64D62", "#FAEEF1", "◷", [2, 3, 5, 4, 6], "Deadlines within a week"],
+    ["Closing in 7 Days", stats.closing7, "#A64D62", "#FAEEF1", "◷", [2, 3, 5, 4, 6], "Today + next 7 days (PKT)"],
     ["Total Value", stats.totalValue, "#C99535", "#F9F4E9", "◉", [2, 4, 5, 6, 8], "Sum of listed estimated costs"],
     ["Matching Opportunities", stats.matching, "#0891B2", "#ECF7FA", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
   ];
@@ -603,20 +609,15 @@ export default function DashboardClient() {
                 <span className="min-w-0">
                   <span className="tp-kpi-num block font-bold leading-none">{i === 2 ? <>PKR <CountUp value={Math.round(v / 1e6)} />M</> : <CountUp value={v} />}</span>
                   <span className="tp-kpi-label mt-1.5 block leading-tight">{l}</span>
-                  <span className="mt-1 block text-[11.5px] font-bold" style={{ color: c }}>{["New-status listings","Next 7 days","Listed tenders total","80%+ AI match"][i]}</span>
+                  <span className="mt-1 block text-[11.5px] font-bold" style={{ color: c }}>{["New-status listings","Today + next 7 days · PKT","Listed tenders total","80%+ AI match"][i]}</span>
                 </span>
-                <svg viewBox="0 0 92 42" className="ml-auto hidden w-[86px] shrink-0 self-end min-[520px]:block" role="img" aria-label="Trend">
-                  <defs><linearGradient id={`kpiFill${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={c} stopOpacity=".22"/><stop offset="100%" stopColor={c} stopOpacity="0"/></linearGradient></defs>
-                  <polygon points={`2,40 ${spark.map((n,j)=>`${4+j*21},${36-n*3.4}`).join(" ")} 88,40`} fill={`url(#kpiFill${i})`} />
-                  <polyline points={spark.map((n, j) => `${4 + j * 21},${36 - n * 3.4}`).join(" ")} fill="none" stroke={c} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-                </svg>
               </div>
               <p className="tp-kpi-desc mt-2.5 border-t pt-2 text-[11px] leading-snug">{desc}</p>
             </VelocityTilt>
           ))}
         </div></div>
 
-        <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
+        <div className="tp-analytics-grid mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
           <section id="tp-analytics" className="card tp-panel tp-dash-panel min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">Closing deadlines · next days, listed tenders</p></div></div>
             <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#252B36]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#8254B8]"/>Active Tenders</span></p>
             {(() => {
@@ -918,7 +919,7 @@ export default function DashboardClient() {
                 </div>
                 <div className="space-y-1.5 text-[13px] text-[#334155]">
                   <p className="flex justify-between gap-2"><span>{t.category}</span><span className="mono text-[#8B96A9]">{t.pecCodes.join(" ")}</span></p>
-                  <p className="flex justify-between gap-2"><span>{tr("closing")}</span><span className="mono font-semibold">{new Date(t.closing).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span></p>
+                  <p className="flex justify-between gap-2"><span>{tr("closing")}</span><span className="mono font-semibold">{new Date(t.closing).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" })}</span></p>
                 </div>
                 <DeadlineBar closing={t.closing} now={now} tr={tr} />
                 <div className="tp-notesbox">
@@ -938,7 +939,7 @@ export default function DashboardClient() {
             ))}
             {!visibleList.length && <p className="p-2 text-sm text-muted">{tr("noMatch")}</p>}
           </div>)}
-          {!cardView && (<div className="grid gap-2.5 p-3 md:hidden">
+          {!cardView && (<div className="tp-listrows grid gap-2.5 bg-[#F6F7FA] p-3 lg:hidden">
             {pagedList.flatMap(({ t, score }, idx) => {
               const g = urgencyOf(daysLeftOf(t.closing, now)).key;
               const showGroup = idx === 0 || urgencyOf(daysLeftOf(pagedList[idx-1].t.closing, now)).key !== g;
@@ -970,7 +971,7 @@ export default function DashboardClient() {
             })}
             {!visibleList.length && <p className="p-2 text-sm text-muted">{tr("noMatch")}</p>}
           </div>)}
-          {!cardView && (<div className="hidden overflow-x-auto md:block"><table className="tp-table">
+          {!cardView && (<div className="tp-listtable hidden lg:block"><table className="tp-table">
             <thead><tr><th>Title</th><th>{tr("department")} · Location</th><th>Value</th><th>{tr("deadlineTimeline")}<span className="block text-[10px] font-semibold normal-case text-[#94A3B8]">{tr("todayToClosing")}</span></th><th>{tr("matchWord")} %</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {pagedList.flatMap(({ t, score, reasons }, idx) => {

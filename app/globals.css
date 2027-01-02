@@ -1355,3 +1355,60 @@ html,body{overflow-x:clip}
 .tp-bidpanel-foot p>span{white-space:nowrap}
 .tp-bidpanel-cta{white-space:nowrap;flex-shrink:0}
 .tp-bidpanel h3 small{white-space:nowrap}
+
+/* ===== Mobile refinement pass (charcoal/gold preserved) ===== */
+/* Analytics: single column <768, two columns from tablet up */
+@media(max-width:767px){
+  .tp-analytics-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  .tp-analytics-grid .tp-dash-panel{padding:14px;width:100%}
+  .tp-analytics-grid svg{max-width:100%}
+  #tp-analytics svg{height:auto}
+  .tp-bidpanel{margin-top:10px}
+}
+@media(min-width:768px) and (max-width:1279px){
+  .tp-analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tp-analytics-grid .tp-dash-panel{padding:16px}
+}
+/* Doughnut: compact on phones, no dead space */
+@media(max-width:767px){
+  .tp-analytics-grid .relative.mx-auto{max-width:196px!important}
+}
+/* KPI + dashboard spacing at 360/390/430 */
+@media(max-width:599px){
+  #tp-overview{gap:10px;margin-top:10px}
+  .tp-kpi{padding:12px!important;min-height:0!important}
+  .tp-kpi .tp-kpi-num{font-size:27px!important}
+  .tp-kpi .tp-kpi-label{font-size:11.5px!important;line-height:1.25}
+  .tp-welcome{border-radius:16px}
+  .tp-pastel-row{padding:10px 2px 4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .tp-pastel-tab{scroll-snap-align:start;padding:8px 14px;font-size:13px}
+  .tp-range button{min-height:44px}
+  .tp-cardgrid{gap:12px!important;padding:12px!important}
+  .tp-listrows{padding:12px!important;gap:10px}
+  .tp-mobile-tender{padding:13px;border-radius:16px}
+  .tp-viewtoggle button{min-height:44px;padding:6px 11px}
+  .tp-quick{min-height:76px}
+}
+@media(max-width:380px){
+  .tp-kpi .tp-kpi-num{font-size:24px!important}
+  .tp-welcome-title{font-size:24px!important}
+  .tp-bidpanel-stages{gap:4px}
+  .tp-bidpanel-foot{gap:8px}
+}
+/* List table: fits container, no forced horizontal scroll */
+.tp-listtable{overflow-x:visible}
+.tp-listtable .tp-table{min-width:0;width:100%;table-layout:fixed}
+.tp-listtable .tp-table th,.tp-listtable .tp-table td{padding:.55rem .6rem}
+.tp-listtable .tp-table td{overflow-wrap:anywhere}
+@media(min-width:1024px) and (max-width:1279px){
+  .tp-listtable .tp-table th,.tp-listtable .tp-table td{padding:.5rem .45rem;font-size:12px}
+}
+/* Touch targets + standardised controls */
+.tp-viewtoggle button,.tp-cardbtn,.tp-touch{min-height:44px}
+.tp-listtable td button{min-height:36px;min-width:36px}
+.tp-panel,.tp-kpi,.tp-tcard,.tp-mobile-tender{border-color:#E9EAF0}
+@media(hover:hover){.tp-tcard:hover,.tp-mobile-tender:hover{transform:translateY(-2px);box-shadow:0 18px 34px -26px rgba(32,35,43,.4)}}
+.tp-tcard,.tp-mobile-tender{transition:transform .2s ease,box-shadow .2s ease}
+@media(prefers-reduced-motion:reduce){.tp-tcard,.tp-mobile-tender{transition:none}.tp-tcard:hover,.tp-mobile-tender:hover{transform:none}}
+/* Floating AI never covers pagination/controls on mobile */
+@media(max-width:767px){body{padding-bottom:0}}
