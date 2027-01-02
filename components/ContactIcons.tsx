@@ -1,7 +1,7 @@
 "use client";
 import { brand } from "@/config/brand";
 
-/** TenderPulse logo mark: emerald pulse-roof over a navy/black rounded tile. */
+/** TenderPulse logo mark: blush/lavender pulse-roof over a navy/black rounded tile. */
 export function LogoMark({ size = 38 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0 drop-shadow-[0_8px_16px_rgba(37,99,235,.35)]">
@@ -11,14 +11,14 @@ export function LogoMark({ size = 38 }: { size?: number }) {
           <stop offset="100%" stopColor="#050D14" />
         </linearGradient>
         <linearGradient id="tpLogoPulse" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#34D399" />
-          <stop offset="100%" stopColor="#46516B" />
+          <stop offset="0%" stopColor="#B96F85" />
+          <stop offset="100%" stopColor="#8B7BC0" />
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#tpLogoBg)" />
       <rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.25" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="1.5" />
       <path d="M24 8 40 23l-5.5 5.5L24 18 13.5 28.5 8 23Z" fill="url(#tpLogoPulse)" />
-      <path d="M10 36h8l3-6 4.5 9 3.5-3H38" fill="none" stroke="#A7F3D0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 36h8l3-6 4.5 9 3.5-3H38" fill="none" stroke="#E4DBF7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

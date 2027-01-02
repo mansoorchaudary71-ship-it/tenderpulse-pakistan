@@ -46,13 +46,13 @@ function PakistanMap() {
   return (
     <svg viewBox="0 0 240 240" className="mx-auto w-full max-w-[220px] sm:max-w-[240px]" role="img" aria-label="Schematic map of Pakistan with tender provinces">
       <path d="M105 18 L138 30 L158 58 L178 82 L196 118 L188 152 L168 188 L142 222 L112 228 L88 202 L52 188 L34 150 L44 108 L66 76 L84 44 Z"
-        fill="#0B7A43" stroke="#065F46" strokeWidth="2" />
-      <path d="M84 44 L118 86 L104 140 L88 202 M118 86 L178 82 M104 140 L168 188 M66 76 L118 86" stroke="#1d5c46" fill="none" strokeWidth="1.5" />
+        fill="#E4DBF7" stroke="#8B7BC0" strokeWidth="2" />
+      <path d="M84 44 L118 86 L104 140 L88 202 M118 86 L178 82 M104 140 L168 188 M66 76 L118 86" stroke="#B9A8DC" fill="none" strokeWidth="1.5" />
       {dots.map(([name, x, y]) => (
         <g key={name} className="tp-mapdot"><title>{name}: {counts(name)} tender(s) — hover marker</title>
-          <circle className="tp-pulse" cx={x} cy={y} r="9" fill="#46516B" opacity=".35" />
-          <circle cx={x} cy={y} r="5" fill="#A9C6DF" stroke="#fff" strokeWidth="1.5" />
-          <text x={x + 8} y={y + 4} fontSize="10" fill="#FFFFFF" fontWeight="600">{name === "Khyber Pakhtunkhwa" ? "KPK" : name}</text></g>
+          <circle className="tp-pulse" cx={x} cy={y} r="9" fill="#8B7BC0" opacity=".35" />
+          <circle cx={x} cy={y} r="5" fill="#7FA8C9" stroke="#fff" strokeWidth="1.5" />
+          <text x={x + 8} y={y + 4} fontSize="10" fill="#171927" fontWeight="700">{name === "Khyber Pakhtunkhwa" ? "KPK" : name}</text></g>
       ))}
     </svg>
   );
@@ -82,15 +82,15 @@ function LineChart({ range, setRange }: { range: 7 | 30 | 90; setRange: (r: 7 | 
           options={([7, 30, 90] as const).map((r) => ({ value: String(r), label: `${r}d` }))} />
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Tender trend, last ${range} days`}>
-        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#A99BC9" stopOpacity=".26" /><stop offset="100%" stopColor="#A99BC9" stopOpacity="0" /></linearGradient></defs>
+        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8B7BC0" stopOpacity=".34" /><stop offset="100%" stopColor="#8B7BC0" stopOpacity="0" /></linearGradient></defs>
         {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
         <path d={`${smooth(xy)} L ${w - 20},${h - 16} L 20,${h - 16} Z`} fill="url(#tpArea)" />
         <path d={smooth(xy)} fill="none" stroke="#171927" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#A99BC9" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#8B7BC0" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
         {[max, Math.ceil(max*0.75), Math.ceil(max/2), Math.ceil(max/4), 0].map((v,i)=><text key={i} x="2" y={24+i*28} fontSize="9" fill="#64748B">{v}</text>)}
         {[0, 0.25, 0.5, 0.75, 1].map((f,i)=><text key={i} x={28+i*76} y={h-2} fontSize="9" fill="#64748B">+{Math.round(range*f)}d</text>)}
         {xy[active] && <g pointerEvents="none"><line x1={xy[active][0]} x2={xy[active][0]} y1="14" y2={h-16} stroke="#CBD5E1" strokeDasharray="3 3"/><rect x={Math.min(w-86,Math.max(24,xy[active][0]-34))} y="12" width="68" height="36" rx="8" fill="#102B3F"/><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{pts[active]} tenders</text><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="41" textAnchor="middle" fontSize="8" fill="#CBD5E1">closing · next {range}d</text></g>}
-        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#A99BC9":"#171927"} stroke="#fff" strokeWidth="1.8"><title>Point {i + 1}: {pts[i]} tenders</title></circle></g>)}
+        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#8B7BC0":"#171927"} stroke="#fff" strokeWidth="1.8"><title>Point {i + 1}: {pts[i]} tenders</title></circle></g>)}
       </svg>
     </div>
   );
@@ -103,10 +103,10 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
   const total = Math.max(1, rows.reduce((a, [, v]) => a + v, 0));
   const ranked = [...rows].sort((a, b) => b[1] - a[1]);
   const colours: Record<string, string> = {
-    Punjab: "#A99BC9", Sindh: "#A99BC9", KPK: "#8EAAA8",
-    Balochistan: "#C18D9B", Islamabad: "#171927",
+    Punjab: "#8B7BC0", Sindh: "#6D5BB0", KPK: "#7FA8C9",
+    Balochistan: "#B96F85", Islamabad: "#171927",
   };
-  const palette = ["#A99BC9", "#A99BC9", "#8EAAA8", "#C18D9B", "#171927", "#E7E0F2"];
+  const palette = ["#6D5BB0", "#8B7BC0", "#7FA8C9", "#B96F85", "#171927", "#36425E"];
   const R = 70, C = 2 * Math.PI * R;
   let acc = 0;
   const segs = ranked.map(([name, v], i) => {
@@ -184,7 +184,7 @@ export function urgencyOf(days: number) {
   if (days < 0) return { key: "closed", rank: 3, color: "#DC2626", chipBg: "#FEF2F2", chipFg: "#991B1B" };
   if (days <= 2) return { key: "week", rank: 0, color: "#EF4444", chipBg: "#FEF2F2", chipFg: "#B91C1C" };
   if (days <= 7) return { key: "week", rank: 0, color: "#C18D9B", chipBg: "#FFFBEB", chipFg: "#B45309" };
-  if (days <= 14) return { key: "next", rank: 1, color: "#059669", chipBg: "#EFF6FF", chipFg: "#047857" };
+  if (days <= 14) return { key: "next", rank: 1, color: "#7FA8C9", chipBg: "#D6E6F5", chipFg: "#2F6FA3" };
   return { key: "later", rank: 2, color: "#6366F1", chipBg: "#EEF2FF", chipFg: "#4338CA" };
 }
 function DeadlineBar({ closing, now, tr }: { closing: string; now: number; tr: (k: any) => string }) {
@@ -402,10 +402,10 @@ export default function DashboardClient() {
     corrigendum: tenders.filter((t) => t.corrigendums.length).length,
   };
   const kpis: [string, number, string, string, string, number[], string][] = [
-    ["New Today", stats.newCount, "#A99BC9", "#F3EEFA", "▤", [3, 5, 4, 7, 9], "New-status listings"],
-    ["Closing in 7 Days", stats.closing7, "#C18D9B", "#FAEEF1", "◷", [2, 3, 5, 4, 6], "Today + next 7 days (PKT)"],
-    ["Total Value", stats.totalValue, "#A99BC9", "#F8EFF2", "◉", [2, 4, 5, 6, 8], "Sum of listed estimated costs"],
-    ["Matching Opportunities", stats.matching, "#8EAAA8", "#ECF7FA", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
+    ["New Today", stats.newCount, "#6D5BB0", "#E4DBF7", "▤", [3, 5, 4, 7, 9], "New-status listings"],
+    ["Closing in 7 Days", stats.closing7, "#A44E68", "#F6DFE7", "◷", [2, 3, 5, 4, 6], "Today + next 7 days (PKT)"],
+    ["Total Value", stats.totalValue, "#8B7BC0", "#EFEAF6", "◉", [2, 4, 5, 6, 8], "Sum of listed estimated costs"],
+    ["Matching Opportunities", stats.matching, "#2F6FA3", "#D6E6F5", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
   ];
   const sourceRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.source)))
     .map((s) => [s, tenders.filter((t) => t.source === s).length] as [string, number]).sort((a, b) => b[1] - a[1]);
@@ -594,7 +594,7 @@ export default function DashboardClient() {
           </div>
         </section>
         <div className="tp-pastel-row tp-tabs" role="tablist" aria-label="Dashboard views">
-          {[["Overview","#ECEEF2","#171927","tp-overview"],["Latest Tenders","#E8F0FA","#7FA8C9","all-tenders"],["All Tenders","#F1EAF9","#A99BC9","all-tenders"],["Analytics","#F8EFF2","#A99BC9","tp-analytics"],["Reports","#FAEEF1","#C18D9B","tp-reports"]].map(([label,bg,fg,target])=>(
+          {[["Overview","#DDE1EC","#171927","tp-overview"],["Latest Tenders","#C9DEF2","#1F5C8B","all-tenders"],["All Tenders","#DCD0F5","#5B4A9E","all-tenders"],["Analytics","#F3D3DE","#96455E","tp-analytics"],["Reports","#EFC3D0","#8A3A55","tp-reports"]].map(([label,bg,fg,target])=>(
             <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className={`tp-pastel-tab tp-tab${pastelTab===label?" active":""}`} style={pastelTab===label?{background:"#171927",color:"#fff",boxShadow:"0 12px 24px -14px rgba(32,35,43,.55)"}:{background:bg,color:fg}}
               onClick={() => openPastel(label)}>{pastelTab===label && <span aria-hidden className="tp-pastel-dot" />}{label}</button>))}
           <span className="tp-range" role="group" aria-label="Chart range">
@@ -605,7 +605,7 @@ export default function DashboardClient() {
           {kpis.map(([l, v, c, bg, icon, spark, desc], i) => (
             <VelocityTilt key={l} className={`card tp-card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4 ${i===2?"tp-warm":""}`} style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
               <div className="flex items-center gap-3.5">
-                <span className="tp-kpi-icon grid h-[46px] w-[46px] sm:h-[50px] sm:w-[50px] shrink-0 place-items-center rounded-[13px] text-white" style={{ background: `linear-gradient(145deg, ${["#A99BC9","#C18D9B","#E7E0F2","#A9C6DF"][i]}, ${c})` }} aria-hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
+                <span className="tp-kpi-icon grid h-[46px] w-[46px] sm:h-[50px] sm:w-[50px] shrink-0 place-items-center rounded-[13px] text-white" style={{ background: `linear-gradient(145deg, ${["#8B7BC0","#B96F85","#6D5BB0","#7FA8C9"][i]}, ${c})` }} aria-hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
                 <span className="min-w-0">
                   <span className="tp-kpi-num block font-bold leading-none">{i === 2 ? <>PKR <CountUp value={Math.round(v / 1e6)} />M</> : <CountUp value={v} />}</span>
                   <span className="tp-kpi-label mt-1.5 block leading-tight">{l}</span>
@@ -619,7 +619,7 @@ export default function DashboardClient() {
 
         <div className="tp-analytics-grid mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
           <section id="tp-analytics" className="card tp-panel tp-dash-panel tp-cell-chart min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">Closing deadlines · next days, listed tenders</p></div></div>
-            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#171927]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#A99BC9]"/>Active Tenders</span></p>
+            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#171927]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#8B7BC0]"/>Active Tenders</span></p>
           </section>
           <section className="card tp-panel tp-dash-panel tp-cell-doughnut min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#7A6AA6]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · share of listed total</p></div></div>
             <div className="mt-2"><Doughnut rows={distributionRows} /></div></section>
@@ -632,9 +632,9 @@ export default function DashboardClient() {
             </div></section>
           <section className="card tp-panel tp-dash-panel tp-cell-activity min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#7A6AA6]">↻</span>Recent Activity</h2></div><Link className="inline-block py-2 text-[11px] font-bold text-[#7A6AA6] hover:underline" href="/dashboard/notifications">View All →</Link></div>
             <ul className="tp-activity mt-2 space-y-0 text-[12.5px] leading-snug">
-              <li><span className="tp-dot" style={{ background: "#A99BC9" }}>✦</span><span><span className="flex justify-between gap-2"><b>Matching opportunities</b><small className="mono text-[#94A3B8]">{stats.matching}</small></span><span className="text-[#64748B]">AI match 80%+ on your profile</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#C18D9B" }}>◷</span><span><span className="flex justify-between gap-2"><b>Closing within 7 days</b><small className="mono text-[#94A3B8]">{stats.closing7}</small></span><span className="text-[#64748B]">Deadlines needing action this week</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#A99BC9" }}>i</span><span><span className="flex justify-between gap-2"><b>Listed tenders</b><small className="mono text-[#94A3B8]">{tenders.length}</small></span><span className="text-[#64748B]">{stats.active} active · PKR {Math.round(stats.totalValue / 1e6)}M total value</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#8B7BC0" }}>✦</span><span><span className="flex justify-between gap-2"><b>Matching opportunities</b><small className="mono text-[#94A3B8]">{stats.matching}</small></span><span className="text-[#64748B]">AI match 80%+ on your profile</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#B96F85" }}>◷</span><span><span className="flex justify-between gap-2"><b>Closing within 7 days</b><small className="mono text-[#94A3B8]">{stats.closing7}</small></span><span className="text-[#64748B]">Deadlines needing action this week</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#7FA8C9" }}>i</span><span><span className="flex justify-between gap-2"><b>Listed tenders</b><small className="mono text-[#94A3B8]">{tenders.length}</small></span><span className="text-[#64748B]">{stats.active} active · PKR {Math.round(stats.totalValue / 1e6)}M total value</span></span></li>
               <li><span className="tp-dot" style={{ background: "#171927" }}>♛</span><span><span className="flex justify-between gap-2"><b>Bid Room</b><small className="mono text-[#94A3B8]">{bidCount}</small></span><span className="text-[#64748B]">Shortlisted tenders being tracked</span></span></li>
             </ul></section>
           <section className="tp-cell-bid min-w-0">
@@ -959,7 +959,7 @@ export default function DashboardClient() {
               const showGroup = idx === 0 || urgencyOf(daysLeftOf(pagedList[idx-1].t.closing, now)).key !== g;
               const expanded = expandedId === t.id;
               return [
-                ...(showGroup ? [<div key={`g-${g}`} className={`tp-group-row tp-group-${g} rounded-xl px-3 py-2 text-[13px] font-bold`} style={{ background: g==="week"?"#FFFBEB":g==="next"?"#EFF6FF":g==="closed"?"#FEF2F2":"#EEF2FF", color: g==="week"?"#92400E":g==="next"?"#065F46":g==="closed"?"#991B1B":"#3730A3", boxShadow: `inset 4px 0 0 ${g==="week"?"#C18D9B":g==="next"?"#059669":g==="closed"?"#DC2626":"#6366F1"}` }}>◷ {groupLabel(g)}<span className="tp-group-count">{groupCounts[g]} {groupCounts[g]===1?"tender":tr("tendersWord")}</span></div>] : []),
+                ...(showGroup ? [<div key={`g-${g}`} className={`tp-group-row tp-group-${g} rounded-xl px-3 py-2 text-[13px] font-bold`} style={{ background: g==="week"?"#FFFBEB":g==="next"?"#EFF6FF":g==="closed"?"#FEF2F2":"#EEF2FF", color: g==="week"?"#92400E":g==="next"?"#2F6FA3":g==="closed"?"#991B1B":"#3730A3", boxShadow: `inset 4px 0 0 ${g==="week"?"#C18D9B":g==="next"?"#7FA8C9":g==="closed"?"#DC2626":"#6366F1"}` }}>◷ {groupLabel(g)}<span className="tp-group-count">{groupCounts[g]} {groupCounts[g]===1?"tender":tr("tendersWord")}</span></div>] : []),
                 <article key={t.id} className="tp-mobile-tender">
                   <button className="block w-full text-left" onClick={() => { setSel(t); setZoom(1); }}>
                     <span className="flex items-start justify-between gap-2"><b className="tp-link text-[14px] leading-snug">{t.title.replace(/ \(preview listing\)$/,"")}</b><span className={`tp-metric shrink-0 ${score>=80?"tp-metric-green":score>=65?"tp-metric-amber":"tp-metric-red"}`}>{score}%</span></span>

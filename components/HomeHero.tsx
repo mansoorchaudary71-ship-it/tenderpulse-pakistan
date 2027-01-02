@@ -12,9 +12,9 @@ export function FeatureCards() {
   // Small Text-style numbered alternating cards — black type, ONE emerald
   // colour family across all three, only the shade shifts slightly per card.
   const feats = [
-    { title: t("feat1t"), desc: t("feat1d"), href: "#latest-tenders", cta: t("feat1b"), img: heroImg.src, glyph: "◎", chips: ["PPRA", "EPADS", "PEC codes"], card: "linear-gradient(135deg,#07151F 0%,#0A2531 58%,#07332A 100%)", grad: "linear-gradient(135deg,#04140F,#065F46)", accent: "#34D399", tint: "rgba(52,211,153,.14)", pos: "50% 42%" },
-    { title: t("feat2t"), desc: t("feat2d"), href: "/sources", cta: t("feat2b"), img: robotImg.src, glyph: "▤", chips: ["Jang", "Dawn", "Nawaiwaqt", "Express"], card: "linear-gradient(135deg,#050D14 0%,#0B2233 58%,#064E3B 100%)", grad: "linear-gradient(135deg,#03110D,#047857)", accent: "#2DD4BF", tint: "rgba(45,212,191,.13)", pos: "50% 50%" },
-    { title: t("feat3t"), desc: t("feat3d"), href: "/dashboard/bid-room", cta: t("feat3b"), img: heroImg.src, glyph: "▦", chips: ["Kanban", "CDR", "Deadlines"], card: "linear-gradient(135deg,#081A26 0%,#0A2E2A 58%,#052E22 100%)", grad: "linear-gradient(135deg,#051A12,#059669)", accent: "#6EE7B7", tint: "rgba(110,231,183,.13)", pos: "50% 68%" },
+    { title: t("feat1t"), desc: t("feat1d"), href: "#latest-tenders", cta: t("feat1b"), img: heroImg.src, glyph: "◎", chips: ["PPRA", "EPADS", "PEC codes"], card: "linear-gradient(135deg,#171927 0%,#36425E 58%,#5B4A9E 100%)", grad: "linear-gradient(135deg,#171927,#5B4A9E)", accent: "#B9A8DC", tint: "rgba(139,123,192,.16)", pos: "50% 42%" },
+    { title: t("feat2t"), desc: t("feat2d"), href: "/sources", cta: t("feat2b"), img: robotImg.src, glyph: "▤", chips: ["Jang", "Dawn", "Nawaiwaqt", "Express"], card: "linear-gradient(135deg,#171927 0%,#2F3A55 58%,#1F5C8B 100%)", grad: "linear-gradient(135deg,#171927,#2F6FA3)", accent: "#A9C6DF", tint: "rgba(127,168,201,.16)", pos: "50% 50%" },
+    { title: t("feat3t"), desc: t("feat3d"), href: "/dashboard/bid-room", cta: t("feat3b"), img: heroImg.src, glyph: "▦", chips: ["Kanban", "CDR", "Deadlines"], card: "linear-gradient(135deg,#171927 0%,#4A3550 58%,#96455E 100%)", grad: "linear-gradient(135deg,#171927,#96455E)", accent: "#E3B7C6", tint: "rgba(185,111,133,.16)", pos: "50% 68%" },
   ];
   return (
     <section aria-label="How TenderPulse works" className="space-y-4">

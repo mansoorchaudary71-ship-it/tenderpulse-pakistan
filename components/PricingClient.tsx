@@ -227,7 +227,7 @@ export default function PricingClient() {
                     busyLabel="Starting trial…"
                     doneLabel="Trial active ✓"
                     onClick={startTrial}
-                    className="min-h-12 w-full rounded-xl bg-[linear-gradient(90deg,#46516B,#0A9B78)] px-6 font-bold text-white shadow-[0_16px_30px_-16px_rgba(37,99,235,.85)] sm:min-h-11 sm:w-auto"
+                    className="min-h-12 w-full rounded-xl bg-[linear-gradient(90deg,#36425E,#8B7BC0)] px-6 font-bold text-white shadow-[0_16px_30px_-16px_rgba(37,99,235,.85)] sm:min-h-11 sm:w-auto"
                   >
                     Start 7-Day Free Trial
                   </ProgressButton>
