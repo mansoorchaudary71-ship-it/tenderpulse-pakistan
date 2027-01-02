@@ -235,6 +235,8 @@ export default function DashboardClient() {
   const [zoom, setZoom] = useState(1);
   const [profile, setProfile] = useState<FirmProfile>({});
   const [bidCount, setBidCount] = useState(0);
+  type BidItem = { id: string; stage: string; docs: boolean[] };
+  const [bidItems, setBidItems] = useState<BidItem[]>([]);
   const [added, setAdded] = useState("");
   const [tenderTab, setTenderTab] = useState<"latest" | "all">("latest");
   const [chartRange, setChartRange] = useState<7 | 30 | 90>(30);
@@ -261,6 +263,11 @@ export default function DashboardClient() {
       if (q) { setQuery(q); setTenderTab("all"); setPastelTab("All Tenders"); }
       const saved = JSON.parse(localStorage.getItem("tp-bidroom") || "[]");
       setBidCount(Array.isArray(saved) ? saved.length : 0);
+      /* Same state BidRoomClient uses: saved items, else its seed pipeline. */
+      const stagesSeed = ["Interested", "Preparing Docs", "CDR Ready"];
+      setBidItems(Array.isArray(saved) && saved.length
+        ? saved.filter((x: any) => tenders.some((t) => t.id === x.id)).map((x: any) => ({ id: x.id, stage: x.stage || "Interested", docs: Array.from({ length: 6 }, (_, i) => Boolean(x.docs?.[i])) }))
+        : tenders.slice(0, 4).map((t, i) => ({ id: t.id, stage: stagesSeed[i % 3], docs: Array.from({ length: 6 }, (_, d) => d < i) })));
     } catch { /* storage unavailable */ }
     setDupGroupsTick(1);
     const scope = loadActiveOrganizationId(); setOrgScope(scope); setSavedSearches(loadSavedSearches(scope));
@@ -406,6 +413,7 @@ export default function DashboardClient() {
         saved.push({ id: t.id, stage: "Interested", note: "", docs: [false, false, false, false, false, false], tasks: [], quotes: [] });
         localStorage.setItem("tp-bidroom", JSON.stringify(saved));
         setBidCount(saved.length);
+        setBidItems(saved.map((x: any) => ({ id: x.id, stage: x.stage || "Interested", docs: Array.from({ length: 6 }, (_, i) => Boolean(x.docs?.[i])) })));
       }
       setAdded(`${t.id} added to Bid Room.`);
     } catch { setAdded("Browser storage is not available."); }
@@ -610,11 +618,39 @@ export default function DashboardClient() {
 
         <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
           <section id="tp-analytics" className="card tp-panel tp-dash-panel min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">Closing deadlines · next days, listed tenders</p></div></div>
-            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#252B36]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#8254B8]"/>Active Tenders</span></p></section>
+            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#252B36]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#8254B8]"/>Active Tenders</span></p>
+            {(() => {
+              const stages = ["Interested", "Preparing Docs", "CDR Ready", "Submitted", "Awarded/Closed"];
+              const stageShort = ["Interest", "Preparing", "CDR", "Submitted", "Awarded"];
+              const counts = stages.map((s) => bidItems.filter((i) => i.stage === s).length);
+              const readiness = bidItems.length ? Math.round(bidItems.reduce((a, i) => a + i.docs.filter(Boolean).length / 6, 0) / bidItems.length * 100) : 0;
+              const next = bidItems.map((i) => tenders.find((t) => t.id === i.id)).filter(Boolean)
+                .sort((a, b) => +new Date(a!.closing) - +new Date(b!.closing))[0];
+              const nextDays = next ? daysLeftOf(next.closing, now) : null;
+              return (
+              <div className="tp-bidpanel" aria-label="Bid Room pipeline summary">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3><span aria-hidden>♛</span> Bid Room Pipeline <small className="mono">{bidItems.length} tracked</small></h3>
+                  <Link href="/dashboard/bid-room" className="tp-bidpanel-cta" aria-label="Open Bid Room">Open →</Link>
+                </div>
+                <div className="tp-bidpanel-track" role="img" aria-label={`Pipeline stages: ${stages.map((s, i) => `${s} ${counts[i]}`).join(", ")}`}>
+                  {counts.map((c, i) => <span key={stages[i]} style={{ flexGrow: Math.max(c, 0.35) }} data-on={c > 0} />)}
+                </div>
+                <ul className="tp-bidpanel-stages">
+                  {stages.map((s, i) => <li key={s} data-on={counts[i] > 0}><b className="mono">{counts[i]}</b><span>{stageShort[i]}</span></li>)}
+                </ul>
+                <div className="tp-bidpanel-foot">
+                  {next ? <p><small>Next deadline</small><b>{next.title.replace(/ \(preview listing\)$/, "")}</b><span className="mono">{nextDays !== null && nextDays >= 0 ? `${nextDays}d left` : "closed"} · {new Date(next.closing).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · PKR {Math.round(next.estimatedCost / 1e6)}M</span></p>
+                    : <p><small>Next deadline</small><b>No tenders tracked yet</b><span>Add one from Latest Tenders</span></p>}
+                  <p className="tp-bidpanel-ready"><small>Docs readiness</small><b className="mono">{readiness}%</b><span><i style={{ width: `${readiness}%` }} /></span></p>
+                </div>
+              </div>);
+            })()}
+          </section>
           <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#A87B24]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · share of listed total</p></div></div>
             <div className="mt-2"><Doughnut rows={distributionRows} /></div></section>
           <section className="card tp-panel tp-dash-panel min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#A87B24]">⚡</span>Quick Actions</h2>
-            <div className="grid grid-cols-2 gap-2.5 mt-3 text-center text-[13px] font-semibold">
+            <div className="tp-quickgrid grid grid-cols-2 gap-2.5 mt-3 text-center text-[13px] font-semibold">
               <button type="button" className="tp-quick" onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); window.dispatchEvent(new Event("tp-open-search")); }}><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4a7 7 0 1 0 4.9 12.3L21 21"/></svg></span>Search Tenders</button>
               <Link className="tp-quick" href="/dashboard/alerts"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg></span>Create Alert</Link>
               <Link className="tp-quick" href="/dashboard/bid-room"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>My Watchlist</Link>
