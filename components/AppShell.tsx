@@ -343,7 +343,7 @@ export default function AppShell({ title, children }: { title: string; children:
           <AuthGate><SkeletonHandoff>{children}</SkeletonHandoff></AuthGate>
         </main>
         {/* Dashboard footer — full replica of the homepage footer */}
-        <footer className="mt-6 bg-navy text-slate-200">
+        <footer className="tp-dash-footer mt-6 bg-navy text-slate-200">
           <div className="mx-auto grid max-w-[1600px] grid-cols-2 gap-8 px-5 py-10 text-sm lg:grid-cols-5">
             <div className="col-span-2 lg:col-span-1">
               <Link href="/" aria-label={`${brand.name} — homepage`} className="flex items-center gap-2.5 rounded-[12px] font-bold text-white outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70">

@@ -2110,3 +2110,17 @@ main p{color:#3D465E}
 .tp-sb9c .tp-upgrade.tp-up2a4 a.tp-up2a4-btn{background:#12294D!important;color:#fff!important}
 .tp-sb9c[data-side-theme="dark"] .tp-upgrade.tp-up2a4 a.tp-up2a4-btn{background:#2F7BFF!important}
 .tp-kpi{border-left:4px solid var(--accent,#6547B8)!important}
+
+/* Footer #304256 full-bleed left under sidebar (bhai 2027-01-02) */
+:root{--tp-side-w:252px}
+body:has(aside.tp-aside[style*="76px"]){--tp-side-w:76px}
+footer.bg-navy{background:#304256!important;color:#DCE4EE!important}
+footer.bg-navy a{color:#C9D4E2}
+footer.bg-navy a:hover{color:#fff}
+footer.bg-navy b,footer.bg-navy .font-head{color:#fff}
+footer.bg-navy p,footer.bg-navy span{color:#C9D4E2}
+@media(min-width:1024px){
+  footer.tp-dash-footer{position:relative;z-index:1;width:calc(100% + var(--tp-side-w));margin-left:calc(-1 * var(--tp-side-w))}
+  footer.tp-dash-footer>div{padding-left:calc(var(--tp-side-w) + 20px)!important}
+  footer.tp-dash-footer>div:last-child>div{padding-left:0!important}
+}
