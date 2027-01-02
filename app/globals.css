@@ -1258,3 +1258,30 @@ body{background:var(--tp-bg);color:var(--tp-charcoal)}
   .tp-tab,.tp-drib-pill,.tp-drib-gridpill,.tp-drib-tagrow,.btn-primary,.btn-ghost,.tp-gold-button,.tp-greet-cta,.tp-drib-apply{transition:none}
   .tp-tab:hover,.tp-drib-pill:hover,.tp-gold-button:hover,.tp-greet-cta:hover,.tp-drib-apply:hover{transform:none}
 }
+
+/* Sidebar pure-white text (bhai order 2027-01-02): no grey labels */
+.tp-sidebar,
+.tp-sidebar .font-head,
+.tp-sidebar .tp-workspace-switch span,
+.tp-sidebar nav p,
+.tp-sidebar nav a,
+.tp-sidebar nav a span,
+.tp-sidebar nav a span:first-child,
+.tp-sidebar .tp-side-parent,
+.tp-sidebar .tp-side-parent span,
+.tp-sidebar .tp-submenu a,
+.tp-sidebar .tp-side-count,
+.tp-sidebar .tp-upgrade p,
+.tp-sidebar>div:last-child,
+.tp-sidebar>div:last-child span,
+.tp-sidebar>div:last-child div{color:#FFFFFF!important}
+.tp-sidebar nav p{opacity:1!important}
+.tp-sidebar nav a:hover,
+.tp-sidebar nav a[data-active="true"],
+.tp-sidebar .tp-submenu a.tp-sub-active{color:#FFFFFF!important}
+.tp-sidebar .tp-side-count{background:rgba(255,255,255,.18);color:#FFFFFF!important}
+/* Upgrade-now button sits on white: keep dark readable text */
+.tp-sidebar .tp-upgrade a{color:#20232B!important}
+.tp-sidebar .tp-upgrade a span{color:#FFFFFF!important}
+.tp-sidebar .tp-workspace-switch span span:last-child{color:#FFFFFF!important}
+aside button[aria-label="Close menu"]{color:#FFFFFF!important}
