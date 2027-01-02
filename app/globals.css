@@ -1844,3 +1844,10 @@ td b,td .mono{color:#0F172A}
 
 /* KPI accent on LEFT edge instead of top (bhai 2027-01-02) */
 .tp-kpi{border-top:1px solid #CBD5E1!important;border-left:4px solid var(--accent,#6547B8)!important}
+
+/* Greet buttons less opacity like earlier (bhai 2027-01-02): ONLY chips +
+   View matches softer translucent; tabs/KPI/charts/welcome stay saturated. */
+.tp-greet-chip{background:rgba(255,255,255,.55)!important;color:#3D4A66!important;font-weight:600!important;border:0!important;box-shadow:none!important}
+.tp-greet-chip .mono{color:#A34A66!important;font-weight:700!important}
+.tp-greet-cta{background:rgba(23,25,39,.88)!important;color:#FFFFFF!important;border:0!important;box-shadow:none!important;font-weight:600!important}
+.tp-greet-cta:hover{background:rgba(23,25,39,.94)!important;transform:none;box-shadow:none!important}
