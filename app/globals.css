@@ -1457,3 +1457,19 @@ html,body{overflow-x:clip}
   .tp-bidpanel-br2a .tp-bidpanel-foot b{max-width:170px;font-size:12.5px}
   .tp-bidpanel-br2a .tp-bidpanel-cta{padding:8px 12px;font-size:11.5px}
 }
+
+/* BR2-A layout: chart + wide Bid Room left, tall doughnut, quick/activity right */
+.tp-bidpanel-br2a{margin-top:0;height:100%}
+@media(min-width:1280px){
+  .tp-analytics-grid{grid-template-columns:1.02fr .86fr 1.02fr .78fr;grid-template-areas:"chart chart doughnut quick" "bid bid doughnut activity"}
+  .tp-cell-chart{grid-area:chart}.tp-cell-doughnut{grid-area:doughnut}.tp-cell-quick{grid-area:quick}.tp-cell-activity{grid-area:activity}.tp-cell-bid{grid-area:bid}
+}
+@media(min-width:768px) and (max-width:1279px){
+  .tp-cell-bid{grid-column:1/-1}
+}
+.tp-bidpanel-br2a{display:flex;flex-direction:column}
+.tp-bidpanel-br2a .tp-bidpanel-foot{margin-top:auto}
+.tp-bidpanel-cols{margin-bottom:12px}
+.tp-bidpanel-ready>span{width:auto;height:auto;overflow:visible;margin-left:0;background:none}
+.tp-bidpanel-ready>.tp-bidpanel-ring{width:46px;height:46px;flex-shrink:0}
+@media(max-width:599px){.tp-bidpanel-ready-label{display:none}.tp-bidpanel-br2a .tp-bidpanel-foot b{max-width:195px}}

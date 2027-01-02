@@ -618,8 +618,26 @@ export default function DashboardClient() {
         </div></div>
 
         <div className="tp-analytics-grid mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
-          <section id="tp-analytics" className="card tp-panel tp-dash-panel min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">Closing deadlines · next days, listed tenders</p></div></div>
+          <section id="tp-analytics" className="card tp-panel tp-dash-panel tp-cell-chart min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">Closing deadlines · next days, listed tenders</p></div></div>
             <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#252B36]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#8254B8]"/>Active Tenders</span></p>
+          </section>
+          <section className="card tp-panel tp-dash-panel tp-cell-doughnut min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#A87B24]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · share of listed total</p></div></div>
+            <div className="mt-2"><Doughnut rows={distributionRows} /></div></section>
+          <section className="card tp-panel tp-dash-panel tp-cell-quick min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#A87B24]">⚡</span>Quick Actions</h2>
+            <div className="tp-quickgrid grid grid-cols-2 gap-2.5 mt-3 text-center text-[13px] font-semibold">
+              <button type="button" className="tp-quick" onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); window.dispatchEvent(new Event("tp-open-search")); }}><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4a7 7 0 1 0 4.9 12.3L21 21"/></svg></span>Search Tenders</button>
+              <Link className="tp-quick" href="/dashboard/alerts"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg></span>Create Alert</Link>
+              <Link className="tp-quick" href="/dashboard/bid-room"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>My Watchlist</Link>
+              <Link className="tp-quick" href="/dashboard/tools"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>View Reports</Link>
+            </div></section>
+          <section className="card tp-panel tp-dash-panel tp-cell-activity min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#A87B24]">↻</span>Recent Activity</h2></div><Link className="inline-block py-2 text-[11px] font-bold text-[#A87B24] hover:underline" href="/dashboard/notifications">View All →</Link></div>
+            <ul className="tp-activity mt-2 space-y-0 text-[12.5px] leading-snug">
+              <li><span className="tp-dot" style={{ background: "#8254B8" }}>✦</span><span><span className="flex justify-between gap-2"><b>Matching opportunities</b><small className="mono text-[#94A3B8]">{stats.matching}</small></span><span className="text-[#64748B]">AI match 80%+ on your profile</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#A64D62" }}>◷</span><span><span className="flex justify-between gap-2"><b>Closing within 7 days</b><small className="mono text-[#94A3B8]">{stats.closing7}</small></span><span className="text-[#64748B]">Deadlines needing action this week</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#C99535" }}>i</span><span><span className="flex justify-between gap-2"><b>Listed tenders</b><small className="mono text-[#94A3B8]">{tenders.length}</small></span><span className="text-[#64748B]">{stats.active} active · PKR {Math.round(stats.totalValue / 1e6)}M total value</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#252B36" }}>♛</span><span><span className="flex justify-between gap-2"><b>Bid Room</b><small className="mono text-[#94A3B8]">{bidCount}</small></span><span className="text-[#64748B]">Shortlisted tenders being tracked</span></span></li>
+            </ul></section>
+          <section className="tp-cell-bid min-w-0">
             {(() => {
               const stages = ["Interested", "Preparing Docs", "CDR Ready", "Submitted", "Awarded/Closed"];
               const stageShort = ["Interest", "Preparing", "CDR", "Submitted", "Awarded"];
@@ -660,22 +678,6 @@ export default function DashboardClient() {
               </div>);
             })()}
           </section>
-          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#A87B24]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · share of listed total</p></div></div>
-            <div className="mt-2"><Doughnut rows={distributionRows} /></div></section>
-          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#A87B24]">⚡</span>Quick Actions</h2>
-            <div className="tp-quickgrid grid grid-cols-2 gap-2.5 mt-3 text-center text-[13px] font-semibold">
-              <button type="button" className="tp-quick" onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); window.dispatchEvent(new Event("tp-open-search")); }}><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4a7 7 0 1 0 4.9 12.3L21 21"/></svg></span>Search Tenders</button>
-              <Link className="tp-quick" href="/dashboard/alerts"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg></span>Create Alert</Link>
-              <Link className="tp-quick" href="/dashboard/bid-room"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>My Watchlist</Link>
-              <Link className="tp-quick" href="/dashboard/tools"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>View Reports</Link>
-            </div></section>
-          <section className="card tp-panel tp-dash-panel min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#A87B24]">↻</span>Recent Activity</h2></div><Link className="inline-block py-2 text-[11px] font-bold text-[#A87B24] hover:underline" href="/dashboard/notifications">View All →</Link></div>
-            <ul className="tp-activity mt-2 space-y-0 text-[12.5px] leading-snug">
-              <li><span className="tp-dot" style={{ background: "#8254B8" }}>✦</span><span><span className="flex justify-between gap-2"><b>Matching opportunities</b><small className="mono text-[#94A3B8]">{stats.matching}</small></span><span className="text-[#64748B]">AI match 80%+ on your profile</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#A64D62" }}>◷</span><span><span className="flex justify-between gap-2"><b>Closing within 7 days</b><small className="mono text-[#94A3B8]">{stats.closing7}</small></span><span className="text-[#64748B]">Deadlines needing action this week</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#C99535" }}>i</span><span><span className="flex justify-between gap-2"><b>Listed tenders</b><small className="mono text-[#94A3B8]">{tenders.length}</small></span><span className="text-[#64748B]">{stats.active} active · PKR {Math.round(stats.totalValue / 1e6)}M total value</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#252B36" }}>♛</span><span><span className="flex justify-between gap-2"><b>Bid Room</b><small className="mono text-[#94A3B8]">{bidCount}</small></span><span className="text-[#64748B]">Shortlisted tenders being tracked</span></span></li>
-            </ul></section>
         </div>
 
         <div className="mt-3 grid items-stretch gap-3">
