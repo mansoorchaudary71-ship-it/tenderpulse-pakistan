@@ -200,17 +200,17 @@ export default function AppShell({ title, children }: { title: string; children:
 
       {/* Footer: upgrade card + account/region */}
       <div className={`tp-sb9c-footer relative shrink-0 px-3.5 pb-3.5 ${compactable ? "" : "px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))]"}`}>
-        <div className={`tp-upgrade tp-glass-card relative overflow-hidden rounded-[16px] text-left ${compactable ? "p-4" : "p-3"}`}>
-          <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] w-full" viewBox="0 0 200 90" preserveAspectRatio="none">
-            {[0,1,2,3,4].map((r) => <path key={r} d={`M-10 ${34 + r * 13} C 40 ${12 + r * 13}, 80 ${56 + r * 13}, 125 ${30 + r * 13} S 190 ${18 + r * 13}, 215 ${38 + r * 13}`} fill="none" stroke="#94A3B8" strokeWidth="2.6" strokeDasharray="0.1 7" strokeLinecap="round" opacity={0.95 - r * 0.12} />)}
-          </svg>
-          <div className="relative">
-            <p className="flex items-center gap-2 text-[14px] font-bold text-[#102B3F]"><span className="grid h-7 w-7 place-items-center rounded-full bg-[#102B3F] text-[#E7E0F2]"><Icon name="crown" size={15} /></span>Upgrade to Pro</p>
-            <p className={`mt-1.5 leading-relaxed text-[#475569] ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug [@media(max-height:640px)]:hidden"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
-            <Link href="/pricing" onClick={() => setDrawer(false)} className={`group flex items-center justify-between rounded-full bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-[#102B3F] shadow-[0_10px_22px_-12px_rgba(15,23,42,.5)] transition hover:-translate-y-0.5 ${compactable ? "mt-3.5" : "mt-2"}`}>
-              Upgrade now
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#102B3F] text-white transition group-hover:translate-x-0.5" aria-hidden>→</span>
-            </Link>
+        <div className="tp-upgrade tp-up2a4">
+          <div className="tp-up2a4-card" aria-hidden="true">
+            <svg className="tp-up2a4-lines" viewBox="0 0 240 120" preserveAspectRatio="none">
+              {[0,1,2,3,4,5,6].map((r) => <path key={r} d={`M-12 ${34 + r * 11} C 45 ${8 + r * 11}, 82 ${58 + r * 11}, 128 ${30 + r * 11} S 205 ${12 + r * 11}, 254 ${40 + r * 11}`} fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="1.1" />)}
+            </svg>
+            <span className="tp-up2a4-pro">P R O</span>
+          </div>
+          <div className="tp-up2a4-pocket">
+            <p className="tp-up2a4-title">Go Pro, win more bids</p>
+            <p className="tp-up2a4-sub">Smart alerts and deadline tracking for every tender.</p>
+            <Link href="/pricing" onClick={() => setDrawer(false)} className="tp-up2a4-btn">Upgrade to Pro</Link>
           </div>
         </div>
         <div className="tp-sb9c-theme" role="group" aria-label="Sidebar light dark mode">
