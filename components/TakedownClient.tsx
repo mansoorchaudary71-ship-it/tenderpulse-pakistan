@@ -147,7 +147,7 @@ export default function TakedownClient() {
         {msg && <p className="text-sm font-semibold text-emerald2" role="status">{msg}</p>}
         <div className="flex flex-wrap items-center gap-3">
           <button className="btn" disabled={busy}>{busy ? "Submitting…" : "Submit for review"}</button>
-          {!user && <Link className="text-sm font-semibold text-[#2458D9] underline" href="/login">Sign in first so it reaches the team</Link>}
+          {!user && <Link className="text-sm font-semibold text-[#46516B] underline" href="/login">Sign in first so it reaches the team</Link>}
         </div>
         <p className="text-xs text-muted">Never send a bank PIN, password or one-time code — we will never ask for them.</p>
       </form>

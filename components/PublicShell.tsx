@@ -39,7 +39,7 @@ function Col({ title, links }: { title: string; links: [string, string][] }) {
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const { t } = useLanguage();
   return (
-    <div className="bg-[#EEF3FE] pb-[76px] md:pb-0">
+    <div className="bg-[#ECEEF1] pb-[76px] md:pb-0">
       <header className="tp-navpanel sticky top-3 z-40 mx-3 mt-3 sm:mx-5">
         <div className="max-w-7xl mx-auto px-3 py-3 flex items-center justify-between gap-2 sm:px-4 sm:gap-4">
           <Link href="/" aria-label={`${brand.name} — homepage`} className="font-head flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-[12px] font-bold text-[15px] text-white min-[430px]:text-lg outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-blue-400/60"><LogoMark size={38} /><span className="inline-block align-middle leading-[1.05]"><span className="block sm:inline">TenderPulse</span> <span className="block sm:inline">Pakistan</span></span></Link>

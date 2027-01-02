@@ -955,8 +955,8 @@ export default function AdminOps() {
               </p>
               <p className="mt-1 text-sm">{r.details}</p>
               <p className="mt-1 flex flex-wrap gap-3 text-xs font-semibold">
-                {r.tenderUrl && <a className="text-[#2458D9] underline" href={r.tenderUrl} target="_blank" rel="noopener noreferrer">Listing link ↗</a>}
-                {r.evidenceUrl && <a className="text-[#2458D9] underline" href={r.evidenceUrl} target="_blank" rel="noopener noreferrer">Evidence ↗</a>}
+                {r.tenderUrl && <a className="text-[#46516B] underline" href={r.tenderUrl} target="_blank" rel="noopener noreferrer">Listing link ↗</a>}
+                {r.evidenceUrl && <a className="text-[#46516B] underline" href={r.evidenceUrl} target="_blank" rel="noopener noreferrer">Evidence ↗</a>}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {r.status === "received" && <button type="button" className="btn-ghost !py-1 text-xs" onClick={() => decideTakedown(r, "under_review")}>Start review</button>}

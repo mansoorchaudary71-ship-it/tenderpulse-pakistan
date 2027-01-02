@@ -132,20 +132,20 @@ export default function PricingClient() {
       )}
 
       {/* Win-Win card on a soft abstract backdrop, like the reference */}
-      <section className="relative overflow-hidden rounded-[22px] border border-[#E7ECF3] bg-[linear-gradient(160deg,#FCF3E2,#F5F7FB_55%,#EEF3FE)] px-2 py-4 sm:rounded-[28px] sm:px-8 sm:py-12">
+      <section className="relative overflow-hidden rounded-[22px] border border-[#E7ECEF] bg-[linear-gradient(160deg,#F7F5F2,#EEF1F3_55%,#E9EEF1)] px-2 py-4 sm:rounded-[28px] sm:px-8 sm:py-12">
         <div aria-hidden className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full bg-white/70 blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-40 -right-16 h-96 w-96 rounded-full bg-[#E6F5F3]/80 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-40 -right-16 h-96 w-96 rounded-full bg-[#DDE8E4]/80 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute left-1/2 top-10 h-64 w-[560px] -translate-x-1/2 rounded-[100%] bg-white/50 blur-2xl" />
 
-        <div className="relative mx-auto w-full max-w-4xl rounded-[20px] bg-white p-4 shadow-[0_30px_70px_-35px_rgba(28,43,67,.45),0_4px_14px_-8px_rgba(28,43,67,.18)] sm:p-9">
+        <div className="relative mx-auto w-full max-w-4xl rounded-[20px] bg-white p-4 shadow-[0_30px_70px_-35px_rgba(15,23,42,.45),0_4px_14px_-8px_rgba(15,23,42,.18)] sm:p-9">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h1 className="text-[30px] font-bold leading-[1.08] text-[#1C2B43] sm:text-[40px]">Win-Win Pricing</h1>
-              <p className="mt-1 text-[21px] font-medium leading-tight text-[#1C2B43] min-[430px]:text-[24px] sm:text-[30px]">
-                Just <span className="mono whitespace-nowrap font-bold tracking-[-0.06em] text-[#2458D9]">{pkr(price)}</span> / month
+              <h1 className="text-[30px] font-bold leading-[1.08] text-[#0F172A] sm:text-[40px]">Win-Win Pricing</h1>
+              <p className="mt-1 text-[21px] font-medium leading-tight text-[#0F172A] min-[430px]:text-[24px] sm:text-[30px]">
+                Just <span className="mono whitespace-nowrap font-bold tracking-[-0.06em] text-[#46516B]">{pkr(price)}</span> / month
               </p>
             </div>
-            <span className="w-full rounded-2xl border border-amber-200 bg-[#FCF3E2] px-3 py-2 text-[11px] font-bold leading-snug text-[#E5A23B] sm:w-auto sm:rounded-full sm:py-1">
+            <span className="w-full rounded-2xl border border-amber-200 bg-[#FFF4E5] px-3 py-2 text-[11px] font-bold leading-snug text-[#B45309] sm:w-auto sm:rounded-full sm:py-1">
               {planSource === "live" ? "Prices from live plan configuration" : "Launch placeholder — final pricing to be confirmed by the owner"}
             </span>
           </div>
@@ -159,53 +159,53 @@ export default function PricingClient() {
               onChange={(id) => setPlan(plans.find((x) => x.id === id) || plans[0])}
               options={plans.map((p) => ({
                 value: p.id,
-                label: <span className="flex min-w-0 flex-col items-center gap-0.5 sm:flex-row sm:gap-2"><span>{p.name}</span>{p.pop && <span className="rounded-full bg-[#2458D9] px-1.5 py-px text-[9px] font-bold leading-tight text-white sm:px-2 sm:py-0.5 sm:text-[10px]">Most Popular</span>}</span>,
+                label: <span className="flex min-w-0 flex-col items-center gap-0.5 sm:flex-row sm:gap-2"><span>{p.name}</span>{p.pop && <span className="rounded-full bg-[#46516B] px-1.5 py-px text-[9px] font-bold leading-tight text-white sm:px-2 sm:py-0.5 sm:text-[10px]">Most Popular</span>}</span>,
               }))}
             />
           </div>
 
           {/* Calculator */}
-          <VelocityTilt className="mt-5 rounded-[18px] border border-[#E7ECF3] bg-white p-4 shadow-[0_18px_40px_-30px_rgba(28,43,67,.45)] sm:p-6">
+          <VelocityTilt className="mt-5 rounded-[18px] border border-[#E7ECEF] bg-white p-4 shadow-[0_18px_40px_-30px_rgba(15,23,42,.45)] sm:p-6">
             <div className="grid min-w-0 items-center gap-6 md:grid-cols-[1fr_1.1fr]">
               <div>
-                <p className="text-[15px] font-semibold text-[#1C2B43]">{plan.name} includes</p>
-                <ul className="mt-3 space-y-2 text-sm text-[#2458D9]">
+                <p className="text-[15px] font-semibold text-[#0F172A]">{plan.name} includes</p>
+                <ul className="mt-3 space-y-2 text-sm text-[#334155]">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex gap-2"><span className="font-bold text-[#2458D9]">✓</span>{f}</li>
+                    <li key={f} className="flex gap-2"><span className="font-bold text-[#46516B]">✓</span>{f}</li>
                   ))}
                 </ul>
               </div>
 
               {/* Single selected price display */}
-              <div className="min-w-0 rounded-[18px] border-2 border-[#2458D9] bg-[#E6F5F3] px-3 py-5 text-center shadow-[0_18px_36px_-24px_rgba(75,145,216,.65)]">
+              <div className="min-w-0 rounded-[18px] border-2 border-[#46516B] bg-[#F7FCFA] px-3 py-5 text-center shadow-[0_18px_36px_-24px_rgba(37,99,235,.65)]">
                 <GlideTabs
                   label="Billing cycle"
                   value={cycle}
                   onChange={setCycle}
                   options={[
                     { value: "monthly", label: "Monthly" },
-                    { value: "annual", label: <span className="flex items-center gap-1">Annual <span className="rounded-full bg-[#EEF3FE] px-1.5 py-0.5 text-[9px] font-bold text-[#2458D9] min-[430px]:px-2 min-[430px]:text-[10px]">Save 20%</span></span> },
+                    { value: "annual", label: <span className="flex items-center gap-1">Annual <span className="rounded-full bg-[#EFF6FF] px-1.5 py-0.5 text-[9px] font-bold text-[#46516B] min-[430px]:px-2 min-[430px]:text-[10px]">Save 20%</span></span> },
                   ]}
                 />
-                <p key={`${plan.id}-${cycle}`} className="pop-in mono mt-4 whitespace-nowrap text-[clamp(28px,8vw,42px)] font-bold leading-none tracking-[-0.05em] text-[#1C2B43]">
+                <p key={`${plan.id}-${cycle}`} className="pop-in mono mt-4 whitespace-nowrap text-[clamp(28px,8vw,42px)] font-bold leading-none tracking-[-0.05em] text-[#0F172A]">
                   {pkr(price)}
-                  {cycle === "annual" && <s className="ml-2 align-middle text-[15px] font-medium text-[#526176]">{plan.monthly.toLocaleString("en-PK")}</s>}
+                  {cycle === "annual" && <s className="ml-2 align-middle text-[15px] font-medium text-[#94A3B8]">{plan.monthly.toLocaleString("en-PK")}</s>}
                 </p>
-                <p className="mt-2 text-[13px] text-[#356DF3]">
+                <p className="mt-2 text-[13px] text-[#64748B]">
                   per month, billed {cycle}{cycle === "annual" ? ` — ${pkr(total)} once a year` : ""}
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-4 border-t border-[#E7ECF3] pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+            <div className="mt-6 flex flex-col gap-4 border-t border-[#EEF2F5] pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
               <div className="min-w-40">
-                <p className="text-[15px] font-bold text-[#1C2B43]">
+                <p className="text-[15px] font-bold text-[#0F172A]">
                   Total:{" "}
-                  <span className="mono whitespace-nowrap tracking-[-0.04em] text-[#2458D9]">
+                  <span className="mono whitespace-nowrap tracking-[-0.04em] text-[#46516B]">
                     {pkr(total)}/{cycle === "monthly" ? "Month" : "Year"}
                   </span>
                 </p>
-                <p className="mt-0.5 text-[12px] text-[#356DF3]">
+                <p className="mt-0.5 text-[12px] text-[#64748B]">
                   {cycle === "annual"
                     ? `Save ${pkr(annualSaving)} a year with the Annual Plan`
                     : `Switch to annual and save ${pkr(annualSaving)} a year`}
@@ -215,7 +215,7 @@ export default function PricingClient() {
                 <button
                   type="button"
                   onClick={() => { setMsg(""); setPayOpen(true); }}
-                  className="min-h-12 w-full rounded-xl border border-[#2458D9] bg-white px-5 font-bold text-[#2458D9] transition hover:-translate-y-0.5 hover:bg-[#EEF3FE] sm:min-h-11 sm:w-auto"
+                  className="min-h-12 w-full rounded-xl border border-[#46516B] bg-white px-5 font-bold text-[#46516B] transition hover:-translate-y-0.5 hover:bg-[#EFF6FF] sm:min-h-11 sm:w-auto"
                 >
                   Pay &amp; submit receipt
                 </button>
@@ -227,7 +227,7 @@ export default function PricingClient() {
                     busyLabel="Starting trial…"
                     doneLabel="Trial active ✓"
                     onClick={startTrial}
-                    className="min-h-12 w-full rounded-xl bg-[linear-gradient(90deg,#2458D9,#4B91D8)] px-6 font-bold text-white shadow-[0_16px_30px_-16px_rgba(75,145,216,.85)] sm:min-h-11 sm:w-auto"
+                    className="min-h-12 w-full rounded-xl bg-[linear-gradient(90deg,#36425E,#8B7BC0)] px-6 font-bold text-white shadow-[0_16px_30px_-16px_rgba(37,99,235,.85)] sm:min-h-11 sm:w-auto"
                   >
                     Start 7-Day Free Trial
                   </ProgressButton>
@@ -235,10 +235,10 @@ export default function PricingClient() {
               </div>
             </div>
           </VelocityTilt>
-          {msg && !payOpen && <p className="mt-4 text-sm font-semibold text-[#2458D9]">{msg}</p>}
-          <p className="mt-4 text-[12px] leading-relaxed text-[#356DF3]">
+          {msg && !payOpen && <p className="mt-4 text-sm font-semibold text-[#46516B]">{msg}</p>}
+          <p className="mt-4 text-[12px] leading-relaxed text-[#64748B]">
             Prices are launch placeholders — final pricing will be confirmed by the owner before charging. Payment is manual via Raast / JazzCash / EasyPaisa / bank; an admin verifies each receipt.
-            {!user && <> First, <Link className="font-bold text-[#2458D9]" href="/signup">create an account</Link>.</>}
+            {!user && <> First, <Link className="font-bold text-[#46516B]" href="/signup">create an account</Link>.</>}
           </p>
         </div>
       </section>
@@ -256,8 +256,8 @@ export default function PricingClient() {
             aria-label={`Pay for ${plan.name}`}
             className="card max-h-[94dvh] w-full min-w-0 max-w-md overflow-y-auto overscroll-contain rounded-[22px] p-5 sm:p-6"
           >
-            <h3 className="text-lg font-bold leading-snug">Pay for {plan.name} <span className="tabular-data block text-[#2458D9] sm:inline">{pkr(total)}</span></h3>
-            <p className="mt-1 text-[13px] text-[#356DF3]">
+            <h3 className="text-lg font-bold leading-snug">Pay for {plan.name} <span className="tabular-data block text-[#46516B] sm:inline">{pkr(total)}</span></h3>
+            <p className="mt-1 text-[13px] text-[#64748B]">
               {plan.name} plan — <span className="mono">{pkr(price)}</span>/month, billed {cycle}
               {cycle === "annual" ? " (12 months)" : ""}. Placeholder pricing — final pricing to be confirmed by the owner.
             </p>

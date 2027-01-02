@@ -17,13 +17,13 @@ const links: [string, string, string][] = [
 export default function HomeSections() {
   return (
     <section aria-label="Explore TenderPulse" className="card mt-6 p-4 sm:p-5">
-      <h2 className="text-[15px] font-bold text-[#1C2B43]">Explore</h2>
+      <h2 className="text-[15px] font-bold text-[#171927]">Explore</h2>
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
         {links.map(([href, title, desc]) => (
           <Link key={href} href={href}
-            className="group flex min-h-[76px] flex-col justify-center rounded-[14px] border border-[#E7ECF3] bg-white p-3.5 transition hover:-translate-y-0.5 hover:border-[#E7ECF3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9CFFB]/60">
-            <b className="text-[13.5px] leading-snug text-[#1C2B43] group-hover:text-[#526176]">{title}</b>
-            <span className="mt-1 text-[12px] leading-snug text-[#8995A7]">{desc}</span>
+            className="group flex min-h-[76px] flex-col justify-center rounded-[14px] border border-[#E9EAF0] bg-white p-3.5 transition hover:-translate-y-0.5 hover:border-[#A99BC9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A99BC9]/60">
+            <b className="text-[13.5px] leading-snug text-[#171927] group-hover:text-[#7A6AA6]">{title}</b>
+            <span className="mt-1 text-[12px] leading-snug text-[#788092]">{desc}</span>
           </Link>
         ))}
       </div>

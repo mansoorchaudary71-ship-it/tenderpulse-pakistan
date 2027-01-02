@@ -68,13 +68,13 @@ export function FloatingAI() {
           role="dialog"
           aria-label="AI Assistant"
           aria-hidden={!open}
-          className={`w-[min(360px,calc(100vw-32px))] origin-bottom-right overflow-hidden rounded-[22px] bg-white shadow-[0_32px_64px_-20px_rgba(28,43,67,.55)] ring-1 ring-[#DCE7FD] transition-all duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] ${open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-90 opacity-0"}`}
+          className={`w-[min(360px,calc(100vw-32px))] origin-bottom-right overflow-hidden rounded-[22px] bg-white shadow-[0_32px_64px_-20px_rgba(16,43,63,.55)] ring-1 ring-[#E2E8F0] transition-all duration-300 [transition-timing-function:cubic-bezier(.16,1,.3,1)] ${open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-90 opacity-0"}`}
         >
-          <div className="flex items-center gap-3 bg-gradient-to-r from-[#1C2B43] via-[#2458D9] to-[#E5A23B] px-4 py-3 text-white">
+          <div className="flex items-center gap-3 bg-gradient-to-r from-[#171927] via-[#2B2F3A] to-[#8A6414] px-4 py-3 text-white">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-white/25"><SparkleGlyph size={20} /></span>
             <span className="min-w-0">
               <span className="flex items-center gap-2 text-[14.5px] font-bold leading-tight">AI Assistant
-                <span className="rounded-full bg-[#B9CFFB]/25 px-2 py-0.5 text-[10px] font-bold text-[#DCE7FD]">Beta</span>
+                <span className="rounded-full bg-[#A99BC9]/25 px-2 py-0.5 text-[10px] font-bold text-[#E7E0F2]">Beta</span>
               </span>
               <span className="block truncate text-[11.5px] text-white/70">Find tenders matching your preferences?</span>
             </span>
@@ -87,7 +87,7 @@ export function FloatingAI() {
             {messages.length === 0 && (
               <div className="mb-3 flex items-end gap-3">
                 <img src={robotImg.src} alt="" aria-hidden className="h-[74px] w-[60px] shrink-0 object-cover object-top [mask-image:linear-gradient(to_bottom,black_88%,transparent)]" />
-                <p className="rounded-[14px] rounded-bl-[4px] border border-[#FCF3E2] bg-[#EEF3FE] p-3 text-[12.5px] leading-snug text-[#1C2B43]">
+                <p className="rounded-[14px] rounded-bl-[4px] border border-[#E9E3D6] bg-[#F8EFF2] p-3 text-[12.5px] leading-snug text-[#171927]">
                   السلام علیکم! Ask me about closing soon, best match or corrigendums.
                 </p>
               </div>
@@ -100,7 +100,7 @@ export function FloatingAI() {
             <div className="flex flex-wrap gap-1.5">
               {["Closing soon?", "Best match?", "Corrigendum?"].map((q) => (
                 <button key={q} type="button" tabIndex={open ? 0 : -1} onClick={() => askAssistant(q)}
-                  className="rounded-full border border-[#E6F5F3] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#2458D9] transition hover:border-[#E7ECF3] hover:text-[#526176] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9CFFB]/60">
+                  className="rounded-full border border-[#DCE8E2] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#475569] transition hover:border-[#A99BC9] hover:text-[#7A6AA6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A99BC9]/60">
                   {q}
                 </button>
               ))}
@@ -109,11 +109,11 @@ export function FloatingAI() {
               <input ref={inputRef} tabIndex={open ? 0 : -1} className="!min-h-[42px] !rounded-full !py-2" value={ask}
                 onChange={(e) => setAsk(e.target.value)} placeholder="Type your question…" aria-label="Ask AI Assistant" />
               <button type="submit" tabIndex={open ? 0 : -1}
-                className="shrink-0 rounded-full bg-gradient-to-r from-[#B9CFFB] to-[#4B91D8] px-4 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(229,162,59,.35)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B9CFFB]/60">
+                className="shrink-0 rounded-full bg-gradient-to-r from-[#B7A8D6] to-[#8E7FB8] px-4 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(201,149,53,.35)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A99BC9]/60">
                 Ask AI →
               </button>
             </form>
-            <p className="mt-2.5 text-[10px] text-[#356DF3]">Answers are built from the tender data on this site.</p>
+            <p className="mt-2.5 text-[10px] text-[#64748B]">Answers are built from the tender data on this site.</p>
           </div>
         </section>
         <button
@@ -122,7 +122,7 @@ export function FloatingAI() {
           aria-expanded={open}
           aria-haspopup="dialog"
           onClick={() => setOpen((v) => !v)}
-          className="tp-ai-fab pointer-events-auto group relative grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-[#DCE7FD] via-[#B9CFFB] to-[#4B91D8] text-[#1C2B43] shadow-[0_14px_30px_-10px_rgba(229,162,59,.8)] ring-1 ring-white/40 transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#B9CFFB]/50 active:scale-95"
+          className="tp-ai-fab pointer-events-auto group relative grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-[#E7E0F2] via-[#A99BC9] to-[#7A6AA6] text-[#171927] shadow-[0_14px_30px_-10px_rgba(201,149,53,.8)] ring-1 ring-white/40 transition hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#A99BC9]/50 active:scale-95"
         >
           <span className={`tp-ai-ring absolute inset-0 rounded-full ${open ? "hidden" : ""}`} aria-hidden />
           <span className={`relative transition-transform duration-300 ${open ? "rotate-90" : ""}`} aria-hidden>
@@ -130,7 +130,7 @@ export function FloatingAI() {
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
             ) : <SparkleGlyph size={23} />}
           </span>
-          {!open && <span className="absolute -right-1 -top-1 rounded-full bg-white px-1.5 py-px text-[9px] font-extrabold tracking-wide text-[#E5A23B] shadow ring-1 ring-[#DCE7FD]" aria-hidden>AI</span>}
+          {!open && <span className="absolute -right-1 -top-1 rounded-full bg-white px-1.5 py-px text-[9px] font-extrabold tracking-wide text-[#8A6414] shadow ring-1 ring-[#E7E0F2]" aria-hidden>AI</span>}
         </button>
       </div>
     </>

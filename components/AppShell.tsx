@@ -13,11 +13,11 @@ import { ContactIconButtons, LogoMark } from "@/components/ContactIcons";
 
 /* Phase 1 — premium SaaS layout shell only (sidebar / header / trial banner).
    Hero, charts, stat cards and tender tables are untouched (later phases).
-   Palette: Deep Navy #1C2B43 · Emerald #2458D9 · Cloud #EEF3FE ·
-   Slate #356DF3 · Amber #4B91D8 · Violet #B9CFFB · Border #DCE7FD · Text #1C2B43 */
+   Palette: Deep Navy #102B3F · Emerald #46516B · Cloud #F8FAFC ·
+   Slate #64748B · Amber #C18D9B · Violet #8B5CF6 · Border #E2E8F0 · Text #0F172A */
 
-const NAVY = "#1C2B43";
-const EMERALD = "#2458D9";
+const NAVY = "#102B3F";
+const EMERALD = "#46516B";
 
 /* Lucide-style stroke icons (inline, no new dependency), 24 viewBox, stroke 1.8 */
 const paths: Record<string, React.ReactNode> = {
@@ -146,7 +146,7 @@ export default function AppShell({ title, children }: { title: string; children:
           className={`tp-workspace-switch flex items-center gap-2.5 rounded-[12px] outline-none transition focus-visible:ring-2 focus-visible:ring-blue-600/40 ${compactable ? "justify-center lg:justify-start" : "justify-start"}`}>
           <span className="shrink-0"><LogoMark size={34} /></span>
           <span className={`min-w-0 ${compactable ? "hidden lg:block" : ""}`}>
-            <span className={`font-head block font-bold leading-tight text-[#1C2B43] ${compactable ? "text-[14.5px] leading-[1.15]" : "text-[14px]"}`}>TenderPulse</span>
+            <span className={`font-head block font-bold leading-tight text-[#16283A] ${compactable ? "text-[14.5px] leading-[1.15]" : "text-[14px]"}`}>TenderPulse</span>
             <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-slate-500">Pakistan · Premium Depth</span></span><span aria-hidden className={`tp-switch-plus ${compactable ? "hidden lg:grid" : "grid"}`}>+</span>
         </Link>{compactable && <button type="button" onClick={toggleCollapsed} aria-label={collapsed?"Expand sidebar":"Collapse sidebar"} aria-expanded={!collapsed} className="tp-collapse-btn" title={collapsed?"Expand":"Collapse"}>{collapsed?"›":"‹"}</button>}
       </div>
@@ -162,22 +162,22 @@ export default function AppShell({ title, children }: { title: string; children:
                 return (
                   <li key={item.href}>
                     <Link href={item.href} aria-current={active ? "page" : undefined} title={t(item.label)} data-tip={t(item.label)} onClick={() => setDrawer(false)}
-                      className={`flex items-center gap-3 rounded-[10px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "font-semibold text-[#0F7A70]" : "text-[#356DF3] hover:text-[#1C2B43]"}`}
+                      className={`flex items-center gap-3 rounded-[10px] px-3 ${compactable ? "py-[7px]" : "py-2"} text-[13px] font-medium transition-colors ${compactable ? "justify-center lg:justify-start" : ""} ${active ? "font-semibold text-[#14201A]" : "text-[#52667A] hover:text-[#16283A]"}`}
                       data-active={active}>
-                      <span className={active ? "text-[#2458D9]" : "text-[#8995A7]"}><Icon name={item.icon} size={16} /></span>
+                      <span className={active ? "text-[#46516B]" : "text-[#7C8B82]"}><Icon name={item.icon} size={16} /></span>
                       <span className={compactable ? "hidden lg:inline" : ""}>{t(item.label)}</span>
-                      {item.href === "/#all-tenders" && (<span className="ml-auto text-[11px] font-medium text-[#8995A7]">{tenders.length}</span>)}
+                      {item.href === "/#all-tenders" && (<span className="ml-auto text-[11px] font-medium text-[#8A978E]">{tenders.length}</span>)}
                       {item.href === "/dashboard/notifications" && unread > 0 && (
-                        <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC626B] px-1 text-[10px] font-bold text-white">{unread}</span>
+                        <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>
                       )}
                       {item.href === "/dashboard/bid-room" && bidBadge > 0 && (
-                        <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#B9CFFB] px-1 text-[10px] font-bold text-white">{bidBadge}</span>
+                        <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#A9C6DF] px-1 text-[10px] font-bold text-white">{bidBadge}</span>
                       )}
                       <span aria-hidden className={`tp-chev ${compactable ? "hidden lg:block" : ""} ${((item.href === "/dashboard/notifications" && unread > 0) || (item.href === "/dashboard/bid-room" && bidBadge > 0)) ? "" : "ml-auto"}`}>›</span>
                     </Link>
                     {item.href === "/dashboard" && (<>
                       <button type="button" aria-expanded={tendersOpen} onClick={() => setTendersOpen(!tendersOpen)} className={`tp-side-parent ${compactable ? "justify-center lg:justify-start" : ""}`}>
-                        <span className="text-[#EEF3FE]"><Icon name="invoices" size={16} /></span>
+                        <span className="text-[#DCE6FF]"><Icon name="invoices" size={16} /></span>
                         <span className={compactable ? "hidden lg:inline" : ""}>Tenders</span>
                         <span aria-hidden className={`ml-auto transition-transform ${tendersOpen ? "rotate-180" : ""} ${compactable ? "hidden lg:block" : ""}`}>⌄</span>
                       </button>
@@ -199,14 +199,14 @@ export default function AppShell({ title, children }: { title: string; children:
       <div className={`relative shrink-0 px-3.5 pb-3.5 ${compactable ? "hidden lg:block" : "px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))]"}`}>
         <div className={`tp-upgrade tp-glass-card relative overflow-hidden rounded-[16px] text-left ${compactable ? "p-4" : "p-3"}`}>
           <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] w-full" viewBox="0 0 200 90" preserveAspectRatio="none">
-            {[0,1,2,3,4].map((r) => <path key={r} d={`M-10 ${34 + r * 13} C 40 ${12 + r * 13}, 80 ${56 + r * 13}, 125 ${30 + r * 13} S 190 ${18 + r * 13}, 215 ${38 + r * 13}`} fill="none" stroke="#4B91D8" strokeWidth="2.6" strokeDasharray="0.1 7" strokeLinecap="round" opacity={0.95 - r * 0.12} />)}
+            {[0,1,2,3,4].map((r) => <path key={r} d={`M-10 ${34 + r * 13} C 40 ${12 + r * 13}, 80 ${56 + r * 13}, 125 ${30 + r * 13} S 190 ${18 + r * 13}, 215 ${38 + r * 13}`} fill="none" stroke="#94A3B8" strokeWidth="2.6" strokeDasharray="0.1 7" strokeLinecap="round" opacity={0.95 - r * 0.12} />)}
           </svg>
           <div className="relative">
-            <p className="flex items-center gap-2 text-[14px] font-bold text-[#1C2B43]"><span className="grid h-7 w-7 place-items-center rounded-full bg-[#1C2B43] text-[#DCE7FD]"><Icon name="crown" size={15} /></span>Upgrade to Pro</p>
-            <p className={`mt-1.5 leading-relaxed text-[#2458D9] ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug [@media(max-height:640px)]:hidden"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
-            <Link href="/pricing" onClick={() => setDrawer(false)} className={`group flex items-center justify-between rounded-full bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-[#1C2B43] shadow-[0_10px_22px_-12px_rgba(28,43,67,.5)] transition hover:-translate-y-0.5 ${compactable ? "mt-3.5" : "mt-2"}`}>
+            <p className="flex items-center gap-2 text-[14px] font-bold text-[#102B3F]"><span className="grid h-7 w-7 place-items-center rounded-full bg-[#102B3F] text-[#E7E0F2]"><Icon name="crown" size={15} /></span>Upgrade to Pro</p>
+            <p className={`mt-1.5 leading-relaxed text-[#475569] ${compactable ? "text-[12px]" : "text-[11.5px] leading-snug [@media(max-height:640px)]:hidden"}`}>Exact CDR, contacts, newspaper cutouts &amp; deadline alerts.</p>
+            <Link href="/pricing" onClick={() => setDrawer(false)} className={`group flex items-center justify-between rounded-full bg-white py-1.5 pl-4 pr-1.5 text-[13px] font-bold text-[#102B3F] shadow-[0_10px_22px_-12px_rgba(15,23,42,.5)] transition hover:-translate-y-0.5 ${compactable ? "mt-3.5" : "mt-2"}`}>
               Upgrade now
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#1C2B43] text-white transition group-hover:translate-x-0.5" aria-hidden>→</span>
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#102B3F] text-white transition group-hover:translate-x-0.5" aria-hidden>→</span>
             </Link>
           </div>
         </div>
@@ -215,12 +215,12 @@ export default function AppShell({ title, children }: { title: string; children:
             {displayName.charAt(0).toUpperCase()}
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[12.5px] font-medium text-[#1C2B43]">{user ? user.email : "Guest"}</span>
+            <span className="block truncate text-[12.5px] font-medium text-[#16283A]">{user ? user.email : "Guest"}</span>
             <span className="block text-[11px] text-slate-500">Pakistan · PEC Tenders</span>
           </span>
         </div>
-        <div className="mt-3 flex items-center gap-2.5 border-t border-slate-900/[.07] px-1 pt-3 text-[13px] font-medium text-[#1C2B43]">
-          <svg width="22" height="15" viewBox="0 0 22 15" aria-hidden="true" className="shrink-0 rounded-[2px]"><rect width="22" height="15" fill="#0F7A70"/><rect width="5.5" height="15" fill="#FFFFFF"/><circle cx="14" cy="7.5" r="3.4" fill="#FFFFFF"/><circle cx="15.2" cy="6.8" r="2.9" fill="#0F7A70"/><path d="m17.6 4.6.5 1.1 1.2.1-.9.8.3 1.2-1.1-.7-1 .7.3-1.2-.9-.8 1.2-.1z" fill="#FFFFFF"/></svg>
+        <div className="mt-3 flex items-center gap-2.5 border-t border-slate-900/[.07] px-1 pt-3 text-[13px] font-medium text-[#16283A]">
+          <svg width="22" height="15" viewBox="0 0 22 15" aria-hidden="true" className="shrink-0 rounded-[2px]"><rect width="22" height="15" fill="#01411C"/><rect width="5.5" height="15" fill="#fff"/><circle cx="14" cy="7.5" r="3.4" fill="#fff"/><circle cx="15.2" cy="6.8" r="2.9" fill="#01411C"/><path d="m17.6 4.6.5 1.1 1.2.1-.9.8.3 1.2-1.1-.7-1 .7.3-1.2-.9-.8 1.2-.1z" fill="#fff"/></svg>
           Pakistan
           <span className="ml-auto text-slate-400"><Icon name="chevron" size={15} /></span>
         </div>
@@ -229,18 +229,18 @@ export default function AppShell({ title, children }: { title: string; children:
   ); };
 
   return (
-    <div className="flex min-h-screen overflow-x-clip bg-[#EEF3FE] text-[#1C2B43]">
+    <div className="flex min-h-screen overflow-x-clip bg-[#F5F6FA] text-[#0F172A]">
       {/* Desktop full sidebar / tablet compact rail */}
       <aside style={{width:collapsed?72:220}} className="tp-aside sticky top-0 hidden h-screen shrink-0 p-2 pr-0 lg:block">{sidebar(true)}</aside>
 
       {/* Mobile drawer + backdrop */}
       <div className={`fixed inset-0 z-50 lg:hidden ${drawer ? "" : "pointer-events-none"}`} aria-hidden={!drawer}>
         <button type="button" aria-label="Close navigation" tabIndex={drawer ? 0 : -1} onClick={() => setDrawer(false)}
-          className={`absolute inset-0 bg-[#1C2B43]/60 backdrop-blur-[2px] transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
-        <aside className={`absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-[250px] max-w-[85vw] flex-col overflow-hidden rounded-r-[22px] shadow-[24px_0_48px_-24px_rgba(28,43,67,.35)] transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
+          className={`absolute inset-0 bg-[#102B3F]/60 backdrop-blur-[2px] transition-opacity duration-300 ${drawer ? "opacity-100" : "opacity-0"}`} />
+        <aside className={`absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-[250px] max-w-[85vw] flex-col overflow-hidden rounded-r-[22px] shadow-[24px_0_48px_-24px_rgba(22,40,58,.35)] transition-transform duration-300 ease-out ${drawer ? "translate-x-0" : "-translate-x-full"}`}
           role="dialog" aria-modal="true" aria-label="Navigation">
           <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)}
-            className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-[10px] text-slate-500 transition hover:bg-white/70 hover:text-[#1C2B43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-[10px] text-slate-500 transition hover:bg-white/70 hover:text-[#16283A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
             <Icon name="close" size={20} />
           </button>
           {sidebar(false)}
@@ -256,8 +256,8 @@ export default function AppShell({ title, children }: { title: string; children:
               <Icon name="menu" size={20} />
             </button>
             <div className="min-w-0 flex-1 xl:flex-none">
-              <p className="truncate text-[12px] font-medium leading-tight text-[#526176]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#526176]">{title}</span></p>
-              <h1 className="truncate text-[20px] font-bold leading-tight text-[#1C2B43] lg:text-[24px]">{title}</h1>
+              <p className="truncate text-[12px] font-medium leading-tight text-[#8B96A9]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#7FA8C9]">{title}</span></p>
+              <h1 className="truncate text-[20px] font-bold leading-tight text-[#171927] lg:text-[24px]">{title}</h1>
             </div>
             <nav aria-label="Primary" className="tp-pillnav mx-auto hidden xl:flex">
               <Link href="/" aria-current={pathname === "/" || pathname === "/dashboard" ? "page" : undefined}>{t("sideCommand")}</Link>
@@ -272,7 +272,7 @@ export default function AppShell({ title, children }: { title: string; children:
               <label className="relative hidden xl:block">
                 <span className="sr-only">Department filter</span>
                 <select aria-label="All Departments" value={dept} onChange={(e) => { setDept(e.target.value); router.push(e.target.value === "All Departments" ? "/dashboard" : "/dashboard?q=" + encodeURIComponent(e.target.value.replace(/^/, ""))); }}
-                  className="!w-auto cursor-pointer !rounded-full !border-[#E7ECF3] !bg-white !py-2 !pl-3 !pr-8 shadow-sm !text-[13px] font-medium text-[#1C2B43]">
+                  className="!w-auto cursor-pointer !rounded-full !border-[#DCE5EC] !bg-white !py-2 !pl-3 !pr-8 shadow-sm !text-[13px] font-medium text-[#102B3F]">
                   <option>All Departments</option>
                   {Array.from(new Set(tenders.map((x) => x.department))).map((d) => <option key={d} value={d}>{d.replace(/^/, "")}</option>)}
                 </select>
@@ -280,7 +280,7 @@ export default function AppShell({ title, children }: { title: string; children:
               <Link href="/dashboard/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
                 className="tp-iconbtn relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60">
                 <Icon name="alerts" size={19} />
-                {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC626B] px-1 text-[10px] font-bold text-white">{unread}</span>}
+                {unread > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{unread}</span>}
               </Link>
               {/* Profile / account dropdown */}
               <div className="relative" ref={profileRef}>
@@ -290,30 +290,30 @@ export default function AppShell({ title, children }: { title: string; children:
                     {displayName.charAt(0).toUpperCase()}
                   </span>
                   <span className="hidden text-left xl:block">
-                    <span className="block max-w-[140px] truncate text-[13px] font-semibold leading-tight text-[#1C2B43]">{loading ? "…" : displayName}</span>
-                    <span className="block text-[11px] leading-tight text-[#526176]">{planLabel}</span>
+                    <span className="block max-w-[140px] truncate text-[13px] font-semibold leading-tight text-[#171927]">{loading ? "…" : displayName}</span>
+                    <span className="block text-[11px] leading-tight text-[#8B96A9]">{planLabel}</span>
                   </span>
                   <span className="hidden text-slate-400 sm:block"><Icon name="chevron" size={15} /></span>
                 </button>
                 {profile && (
-                  <div role="menu" className="tp-origin-menu absolute right-0 top-[calc(100%+8px)] w-60 rounded-[12px] border border-[#E7ECF3] bg-white p-2 shadow-[0_16px_40px_rgba(28,43,67,.14)]">
-                    <div className="border-b border-[#E7ECF3] px-3 py-2.5">
+                  <div role="menu" className="tp-origin-menu absolute right-0 top-[calc(100%+8px)] w-60 rounded-[12px] border border-[#E2E8F0] bg-white p-2 shadow-[0_16px_40px_rgba(16,43,63,.14)]">
+                    <div className="border-b border-[#E2E8F0] px-3 py-2.5">
                       <p className="truncate text-[13px] font-semibold">{user ? user.email : "Guest"}</p>
-                      <p className="text-[11.5px] text-[#356DF3]">Pakistan · {planLabel}</p>
-                      <p className="mt-0.5 text-[11px] text-[#526176]">{t("sampleNote")}</p>
+                      <p className="text-[11.5px] text-[#64748B]">Pakistan · {planLabel}</p>
+                      <p className="mt-0.5 text-[11px] text-[#94A3B8]">{t("sampleNote")}</p>
                     </div>
                     <div className="py-1.5 md:hidden"><LanguageToggle /></div>
                     {user ? (
                       <>
-                        <Link role="menuitem" href="/dashboard/settings" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#EEF3FE]">{t("sideSettings")}</Link>
-                        <Link role="menuitem" href="/dashboard/subscription" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#EEF3FE]">{t("sideSubscription")}</Link>
-                        <Link role="menuitem" href="/" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#EEF3FE]">{t("sidePublic")}</Link>
+                        <Link role="menuitem" href="/dashboard/settings" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sideSettings")}</Link>
+                        <Link role="menuitem" href="/dashboard/subscription" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sideSubscription")}</Link>
+                        <Link role="menuitem" href="/" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">{t("sidePublic")}</Link>
                         <button role="menuitem" type="button" onClick={() => { setProfile(false); signOut(); }}
-                          className="block w-full rounded-[8px] px-3 py-2 text-left text-[13.5px] font-medium text-[#DC626B] hover:bg-red-50">Logout</button>
+                          className="block w-full rounded-[8px] px-3 py-2 text-left text-[13.5px] font-medium text-[#DC2626] hover:bg-red-50">Logout</button>
                       </>
                     ) : (
                       <>
-                        <Link role="menuitem" href="/login" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#EEF3FE]">Login</Link>
+                        <Link role="menuitem" href="/login" onClick={() => setProfile(false)} className="block rounded-[8px] px-3 py-2 text-[13.5px] hover:bg-[#F8FAFC]">Login</Link>
                         <Link role="menuitem" href="/signup" onClick={() => setProfile(false)} className="mt-1 block rounded-[8px] px-3 py-2.5 text-center text-[13.5px] font-semibold text-white" style={{ background: EMERALD }}>7-Day Free Trial</Link>
                       </>
                     )}
@@ -325,10 +325,10 @@ export default function AppShell({ title, children }: { title: string; children:
         </header>
 
         {/* Trial banner (dashboard hero carries trial status in header/sidebar) */}
-        {pathname !== "/dashboard" && pathname !== "/" && <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#E7ECF3] bg-[#EEF3FE] px-4 py-2 text-[13px] text-[#2458D9] sm:px-6">
-          <span className="text-[#526176]"><Icon name="crown" size={15} /></span>
+        {pathname !== "/dashboard" && pathname !== "/" && <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#EAD9DF] bg-[#F8EFF2] px-4 py-2 text-[13px] text-[#46516B] sm:px-6">
+          <span className="text-[#C18D9B]"><Icon name="crown" size={15} /></span>
           <b>{t("trialBanner")}</b>
-          <span className="text-[#2458D9]">— {t("trialBannerText")}</span>
+          <span className="text-[#46516B]">— {t("trialBannerText")}</span>
           <Link className="ml-auto inline-block py-1.5 font-semibold underline-offset-2 hover:underline" style={{ color: EMERALD }} href="/pricing">{t("upgrade")} →</Link>
         </div>}
 

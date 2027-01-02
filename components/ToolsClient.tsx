@@ -94,7 +94,7 @@ export default function ToolsClient() {
             {myLimit.noLimit
               ? `${myCat} has no financial limit per the cited PEC source.`
               : `${myCat} verified limit ${fmtPKR(myLimit.limitPkr || 0)} — this cost is ${cost <= (myLimit.limitPkr || 0) ? "within" : "above"} your limit.`}
-            {" "}<a className="text-[#2458D9] underline" href={myLimit.sourceUrl} target="_blank" rel="noopener noreferrer">Official PEC source ↗</a>
+            {" "}<a className="text-[#46516B] underline" href={myLimit.sourceUrl} target="_blank" rel="noopener noreferrer">Official PEC source ↗</a>
             {myLimit.effectiveFrom && <span className="mono text-xs text-muted"> effective {myLimit.effectiveFrom}</span>}
           </p>
         )}
@@ -139,7 +139,7 @@ export default function ToolsClient() {
           <li>Asphalt volume: {asphaltVol.toFixed(1)} m³ · weight @2.4 t/m³: {asphaltTons.toFixed(1)} ton</li>
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-[12.5px] font-bold text-[#356DF3]">Export BOQ:</span>
+          <span className="text-[12.5px] font-bold text-[#64748B]">Export BOQ:</span>
           <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={() => exportCsv("tenderpulse-boq", boqRows())}>CSV</button>
           <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={() => exportExcel("tenderpulse-boq", "BOQ Estimate", boqRows())}>Excel</button>
           <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={() => exportPrintPdf("BOQ Estimate — TenderPulse Pakistan", boqRows())}>PDF</button>
@@ -156,7 +156,7 @@ export default function ToolsClient() {
               <tr key={p.category}><td className="mono font-bold">{p.category}</td>
                 <td>{pecLimitVerified(p)
                   ? <>{p.noLimit ? "No limit" : <span className="mono">{fmtPKR(p.limitPkr || 0)}</span>}
-                      {" "}<a className="font-semibold text-[#2458D9] underline" href={p.sourceUrl} target="_blank" rel="noopener noreferrer">PEC source ↗</a>
+                      {" "}<a className="font-semibold text-[#46516B] underline" href={p.sourceUrl} target="_blank" rel="noopener noreferrer">PEC source ↗</a>
                       {p.effectiveFrom && <span className="mono block text-xs text-muted">effective {p.effectiveFrom}</span>}</>
                   : "Verify current PEC financial limit — check PEC"}</td></tr>
             ))}</tbody></table></div>
@@ -166,7 +166,7 @@ export default function ToolsClient() {
                 <td>{c.entry && pecCodeVerified(c.entry)
                   ? <>{c.entry.name} <span className="badge bg-emerald-50 text-emerald2">Verified</span>
                       {c.entry.description && <span className="block text-xs text-muted">{c.entry.description}</span>}
-                      {" "}<a className="font-semibold text-[#2458D9] underline" href={c.entry.sourceUrl} target="_blank" rel="noopener noreferrer">PEC source ↗</a>
+                      {" "}<a className="font-semibold text-[#46516B] underline" href={c.entry.sourceUrl} target="_blank" rel="noopener noreferrer">PEC source ↗</a>
                       {c.entry.effectiveFrom && <span className="mono block text-xs text-muted">effective {c.entry.effectiveFrom}</span>}</>
                   : (c.name || "Verify PEC list")}</td></tr>
             ))}</tbody></table></div>

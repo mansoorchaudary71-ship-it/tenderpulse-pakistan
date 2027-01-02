@@ -114,13 +114,13 @@ export function GlideTabs<T extends string>({
     return () => { ro?.disconnect(); window.removeEventListener("resize", measure); };
   }, [value]);
   return (
-    <div ref={wrap} role="tablist" aria-label={label} className="relative grid w-full gap-1 rounded-full bg-[#EEF3FE] p-1 sm:w-auto" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div ref={wrap} role="tablist" aria-label={label} className="relative grid w-full gap-1 rounded-full bg-[#ECEEF1] p-1 sm:w-auto" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       <span
         aria-hidden
-        className="absolute rounded-full border border-[#E7ECF3] shadow-[0_2px_10px_-4px_rgba(28,43,67,.18)]"
+        className="absolute rounded-full border border-[#E3E9EF] shadow-[0_2px_10px_-4px_rgba(22,40,58,.18)]"
         style={{
           left: pill.left, top: pill.top, width: pill.width, height: pill.height, opacity: pill.ready ? 1 : 0,
-          background: "#1C2B43",
+          background: "#171927",
           transition: "left .45s cubic-bezier(.16,1.3,.3,1), top .45s cubic-bezier(.16,1.3,.3,1), width .45s cubic-bezier(.16,1.3,.3,1), height .45s cubic-bezier(.16,1.3,.3,1), opacity .2s",
         }}
       />
@@ -132,7 +132,7 @@ export function GlideTabs<T extends string>({
           data-glide={o.value}
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`tp-toggle-squash relative z-10 flex min-h-11 min-w-0 items-center justify-center rounded-full px-4 py-2 text-center text-[12.5px] font-bold leading-tight transition-colors min-[430px]:px-5 min-[430px]:text-[13px] sm:px-5 ${value === o.value ? "text-white" : "text-[#8995A7] hover:text-[#1C2B43]"}`}
+          className={`tp-toggle-squash relative z-10 flex min-h-11 min-w-0 items-center justify-center rounded-full px-4 py-2 text-center text-[12.5px] font-bold leading-tight transition-colors min-[430px]:px-5 min-[430px]:text-[13px] sm:px-5 ${value === o.value ? "text-white" : "text-[#6B7686] hover:text-[#111827]"}`}
         >
           {o.label}
         </button>
@@ -209,7 +209,7 @@ export function HoldToConfirm({
       onKeyUp={stop}
       onClick={(e) => e.preventDefault()}
     >
-      <span aria-hidden className="absolute inset-y-0 left-0 bg-[#DC626B]/20" style={{ width: `${pct * 100}%` }} />
+      <span aria-hidden className="absolute inset-y-0 left-0 bg-[#DC2626]/20" style={{ width: `${pct * 100}%` }} />
       <span className="relative">{pct > 0 ? holdLabel : label}</span>
     </button>
   );
@@ -238,7 +238,7 @@ export function SkeletonHandoff({ children }: { children: React.ReactNode }) {
         {children}
       </div>
       {phase === "skeleton" && (
-        <div aria-hidden className="tp-skeleton-handoff pointer-events-none absolute inset-0 z-10 space-y-3 rounded-[18px] bg-[#EEF3FE]/80 p-2 backdrop-blur-[1px]">
+        <div aria-hidden className="tp-skeleton-handoff pointer-events-none absolute inset-0 z-10 space-y-3 rounded-[18px] bg-[#F8FAFC]/80 p-2 backdrop-blur-[1px]">
           <div className="tp-shimmer h-24 rounded-[16px]" />
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => <div key={i} className="tp-shimmer h-24 rounded-[16px]" />)}
