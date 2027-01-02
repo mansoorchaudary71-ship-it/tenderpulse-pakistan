@@ -1614,3 +1614,25 @@ aside button[aria-label="Close menu"]{color:#fff!important}
 .tp-welcome{border-color:#E3C3CF}
 .tp-kpi{border-top:3px solid var(--accent,#8B7BC0)}
 .tp-ai-icon{color:#5B4A9E;background:#E4DBF7;border-color:#B9A8DC}
+
+/* ===== Extended-pill refinement (bhai 2027-01-02): geometry only, colours unchanged ===== */
+.tp-greet-chip,.tp-greet-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:10px 24px;border-radius:999px;font-size:14px;font-weight:750;letter-spacing:-.01em;line-height:1;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 8px 20px -14px rgba(23,25,39,.45)}
+.tp-greet-cta{padding-inline:28px;cursor:pointer;touch-action:manipulation}
+.tp-greet-cta:active{transform:scale(.98)}
+.btn,.btn-primary,.btn-secondary,.btn-ghost,.btn-outline,.btn-danger,.tp-gold-button,.tp-drib-apply{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 28px;border-radius:999px;font-weight:750;letter-spacing:-.01em;line-height:1.1;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -16px rgba(23,25,39,.55)}
+.tp-pastel-tab,.tp-tab{min-height:48px;padding:11px 24px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -14px rgba(23,25,39,.5)}
+.tp-chip,.tp-fchip{min-height:44px;padding:9px 20px;border-radius:999px;font-size:13.5px;font-weight:700;letter-spacing:-.008em;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px -13px rgba(23,25,39,.45)}
+.tp-drib-pill{height:48px;padding:0 24px;border-radius:999px;font-size:14px;font-weight:700;letter-spacing:-.008em;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 18px -15px rgba(23,25,39,.45)}
+.tp-drib-gridpill{min-height:56px;padding:13px 22px;border-radius:999px;font-weight:650;letter-spacing:-.008em}
+.tp-range,.tp-viewtoggle,.tp-seg{padding:4px;border-radius:999px}
+.tp-range button,.tp-viewtoggle button,.tp-seg button{min-height:44px;padding:9px 20px;border-radius:999px;font-size:13.5px;font-weight:750;letter-spacing:-.008em;line-height:1}
+.tp-cardbtn{min-height:52px;padding:13px 26px;border-radius:999px;font-weight:750;letter-spacing:-.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 22px -17px rgba(23,25,39,.5)}
+.badge{padding:6px 14px;border-radius:999px;font-weight:700;letter-spacing:-.005em;line-height:1.15}
+.tp-pillnav a{padding:11px 22px;border-radius:999px;font-weight:700}
+@media(max-width:599px){
+ .tp-greet-chip,.tp-greet-cta{min-height:46px;padding:10px 19px;font-size:13.5px}
+ .tp-greet-cta{padding-inline:23px}
+ .tp-pastel-tab,.tp-tab{min-height:46px;padding:10px 20px;font-size:13.5px}
+ .btn,.btn-primary,.btn-secondary,.btn-ghost,.btn-outline,.btn-danger,.tp-gold-button{padding-inline:23px}
+}
+@media(prefers-reduced-motion:reduce){.tp-greet-cta,.tp-pastel-tab,.btn{transition:none}}
