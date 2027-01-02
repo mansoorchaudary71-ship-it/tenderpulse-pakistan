@@ -938,6 +938,7 @@ export default function DashboardClient() {
                   <p className="flex justify-between gap-2"><span>{t.category}</span><span className="mono text-[#8B96A9]">{t.pecCodes.join(" ")}</span></p>
                   <p className="flex justify-between gap-2"><span>{tr("closing")}</span><span className="mono font-semibold">{new Date(t.closing).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" })}</span></p>
                 </div>
+                <div className="tp-elig"><span>Eligibility · PEC {t.pecCategory} {t.pecCodes.join(" ")}</span><span className="tp-aimatch" data-tier={score>=80?"high":score>=65?"mid":"low"}>AI match {score}%</span></div>
                 <DeadlineBar closing={t.closing} now={now} tr={tr} />
                 <div className="tp-notesbox">
                   <button type="button" aria-expanded={expandedId === t.id} className="flex min-h-9 w-full items-center justify-between text-left"
@@ -1002,7 +1003,7 @@ export default function DashboardClient() {
                       <button type="button" aria-expanded={expanded} aria-label={tr("tenderDetails")} className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#64748B] hover:bg-[#EFF6FF] hover:text-[#6547B8]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"}</button>
                       <span className="min-w-0">
                         <button className="tp-link text-left font-medium leading-snug" onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/,"")}</button>
-                        <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]"><span className="mono">{t.id}</span><span className="rounded-md bg-[#EEF2FF] px-1.5 py-0.5 font-semibold text-[#4338CA]">{t.category}</span><span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-semibold">{t.source}</span><span className="tp-metric tp-metric-blue !px-1.5 !py-0.5 !text-[10.5px]">PEC {t.pecCategory}</span></span>
+                        <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]"><span className="mono">{t.id}</span><span className="rounded-md bg-[#EEF2FF] px-1.5 py-0.5 font-semibold text-[#4338CA]">{t.category}</span><span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-semibold">{t.source}</span><span className="tp-metric tp-metric-blue !px-1.5 !py-0.5 !text-[10.5px]">PEC {t.pecCategory} {t.pecCodes.join(" ")}</span><span className="rounded-md bg-[#F5F1FC] px-1.5 py-0.5 font-semibold text-[#54399E]">AI {score}%</span></span>
                       </span></span></td>
                     <td><button className="tp-link text-left font-normal leading-snug" onClick={() => setBuyer(t.department)}>{t.department}</button><span className="block text-[11.5px] text-[#64748B]">{t.district}, {t.province}</span></td>
                     <td className="mono whitespace-nowrap"><Gated entitled={entitled}><b className="text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</b></Gated><span className="block text-[11px] font-normal text-[#94A3B8]">{tr("estValue")}</span></td>
@@ -1164,6 +1165,17 @@ export default function DashboardClient() {
                       </ul>
                       {!entitled && <p className="mt-2 text-xs font-semibold text-[#6547B8]">Exact cost, CDR and fee are blurred. <Link className="underline" href="/pricing">Start the 7-day free trial</Link> to reveal them.</p>}
                     </div>
+                  <div className="rounded-card border border-line bg-white p-3">
+                    <b className="text-sm">Eligibility</b>
+                    <p className="mt-1 text-[13px] text-[#334155]">PEC category <b>{sel.pecCategory}</b> · Codes <span className="mono">{sel.pecCodes.join(" ")}</span> · Category {sel.category}. Verify eligibility from the official notice before bidding.</p>
+                  </div>
+                  <div className="rounded-card border border-line bg-white p-3">
+                    <b className="text-sm">Official documents</b>
+                    {sel.sourceUrl
+                      ? <p className="mt-1 text-[13px]"><a className="font-semibold text-[#2F6FED] underline" href={sel.sourceUrl} target="_blank" rel="noopener noreferrer">Open official source notice ↗</a></p>
+                      : <p className="mt-1 text-[13px] text-[#526176]">Official document link not captured in this record yet — source: {sel.source}. Use Download summary for the structured record.</p>}
+                  </div>
+                  {sel.corrigendums.length === 0 && <div className="rounded-card border border-line bg-slate-50 p-3"><b className="text-sm">{tr("corrigendumHistory")}</b><p className="mt-1 text-[13px] text-[#526176]">No corrigendum recorded for this tender.</p></div>}
                   <AwardForTender award={awardForTender(awards, sel)} tender={sel} />
                   {sel.corrigendums.length > 0 && (
                     <div className="border border-red-200 bg-red-50 rounded-card p-3">
