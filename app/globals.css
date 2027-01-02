@@ -1285,3 +1285,38 @@ body{background:var(--tp-bg);color:var(--tp-charcoal)}
 .tp-sidebar .tp-upgrade a span{color:#FFFFFF!important}
 .tp-sidebar .tp-workspace-switch span span:last-child{color:#FFFFFF!important}
 aside button[aria-label="Close menu"]{color:#FFFFFF!important}
+
+/* ===== Phase 2 refinement (charcoal/gold preserved) ===== */
+html,body{overflow-x:clip}
+.tp-ai-ring{box-shadow:0 0 0 0 rgba(201,149,53,.45);animation:tpAiPulse 2.8s ease-out infinite}
+@keyframes tpAiPulse{0%{box-shadow:0 0 0 0 rgba(201,149,53,.45)}70%{box-shadow:0 0 0 12px rgba(201,149,53,0)}100%{box-shadow:0 0 0 0 rgba(201,149,53,0)}}
+@media(prefers-reduced-motion:reduce){.tp-ai-ring{animation:none}}
+/* Gold primary, blue only for information */
+.tp-cardbtn-dark{background:linear-gradient(135deg,#D9AD5B,#B98428)!important;border-color:#B98428!important;color:#fff!important}
+.tp-cardbtn-dark:hover{filter:brightness(.96)}
+.tp-cardbtn{min-height:44px}
+.tp-cardbtn:hover{background:#F9F4E9!important;color:#A87B24!important;border-color:#E8D6AD!important}
+.tp-tcard-avatar{background:#F9F4E9!important;color:#A87B24!important}
+.tp-quick span{color:#A87B24!important;background:#F9F4E9!important}
+.tp-quick:hover{border-color:#C99535!important;box-shadow:0 16px 26px -16px rgba(201,149,53,.5)!important}
+.tp-switch[data-on="true"]{background:#252B36!important}
+.tp-drib-go{background:#252B36!important}
+.tp-drib-check,.tp-drib-tick{color:#A87B24!important}
+.btn-primary,.btn{background:linear-gradient(135deg,#D9AD5B,#B98428)!important;color:#fff!important}
+/* Mobile <600: single-column cards, KPI 2-col, analytics stack, no overflow */
+@media(max-width:599px){
+  .tp-cardgrid{grid-template-columns:1fr!important}
+  #tp-overview{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .tp-tcard{padding:14px!important}
+  .tp-welcome-title{font-size:26px!important}
+  .tp-ai-fab{width:48px;height:48px}
+}
+@media(min-width:600px) and (max-width:1023px){
+  .tp-cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+.tp-tcard button,.tp-mobile-tender button{min-height:40px}
+/* Card/List toggle: charcoal selected, gold accent */
+.tp-viewtoggle{display:inline-flex;gap:2px;background:#fff;border:1px solid #E9EAF0;border-radius:999px;padding:3px;margin-left:auto}
+.tp-viewtoggle button{display:inline-flex;align-items:center;gap:6px;min-height:40px;min-width:44px;justify-content:center;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:650;color:#788092;transition:all .18s;touch-action:manipulation;cursor:pointer}
+.tp-viewtoggle button[data-on="true"]{background:#252B36;color:#fff;box-shadow:inset 0 -2px 0 #C99535}
+.tp-viewtoggle button:focus-visible{outline:2px solid #C99535;outline-offset:2px}
