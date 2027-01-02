@@ -629,21 +629,33 @@ export default function DashboardClient() {
                 .sort((a, b) => +new Date(a!.closing) - +new Date(b!.closing))[0];
               const nextDays = next ? daysLeftOf(next.closing, now) : null;
               return (
-              <div className="tp-bidpanel" aria-label="Bid Room pipeline summary">
+              <div className="tp-bidpanel tp-bidpanel-br2a" aria-label="Bid Room pipeline summary">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3><span aria-hidden>♛</span> Bid Room Pipeline <small className="mono">{bidItems.length} tracked</small></h3>
-                  <Link href="/dashboard/bid-room" className="tp-bidpanel-cta" aria-label="Open Bid Room">Open →</Link>
+                  <h3>Bid Room Pipeline <small className="mono">{bidItems.length} tracked</small></h3>
+                  <Link href="/dashboard/bid-room" className="tp-bidpanel-cta" aria-label="Open Bid Room">Open Bid Room →</Link>
                 </div>
-                <div className="tp-bidpanel-track" role="img" aria-label={`Pipeline stages: ${stages.map((s, i) => `${s} ${counts[i]}`).join(", ")}`}>
-                  {counts.map((c, i) => <span key={stages[i]} style={{ flexGrow: Math.max(c, 0.35) }} data-on={c > 0} />)}
-                </div>
-                <ul className="tp-bidpanel-stages">
-                  {stages.map((s, i) => <li key={s} data-on={counts[i] > 0}><b className="mono">{counts[i]}</b><span>{stageShort[i]}</span></li>)}
+                <ul className="tp-bidpanel-cols" aria-label={`Pipeline stages: ${stages.map((s, i) => `${s} ${counts[i]}`).join(", ")}`}>
+                  {stages.map((s, i) => { const share = bidItems.length ? Math.round(counts[i] / bidItems.length * 100) : 0; return (
+                    <li key={s} data-stage={i} data-on={counts[i] > 0}>
+                      <span className="tp-bidpanel-col-label">{stageShort[i]}</span>
+                      <b className="mono">{counts[i]}</b>
+                      <span className="tp-bidpanel-share">{counts[i] > 0 ? `${share}% of bids` : "—"}</span>
+                      <span className="tp-bidpanel-ticks" aria-hidden>{counts[i] > 0 ? Array.from({ length: Math.min(counts[i], 4) }).map((_, k) => <i key={k} />) : <i className="tp-tick-off" />}</span>
+                    </li>); })}
                 </ul>
                 <div className="tp-bidpanel-foot">
-                  {next ? <p><small>Next deadline</small><b>{next.title.replace(/ \(preview listing\)$/, "")}</b><span className="mono">{nextDays !== null && nextDays >= 0 ? `${nextDays}d left` : "closed"} · {new Date(next.closing).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · PKR {Math.round(next.estimatedCost / 1e6)}M</span></p>
+                  {next ? <p><small>Next deadline{nextDays !== null && nextDays >= 0 ? ` · ${nextDays}d left` : " · closed"}</small><b>{next.title.replace(/ \(preview listing\)$/, "")}</b><span className="mono">{new Date(next.closing).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Karachi" })} · PKR {Math.round(next.estimatedCost / 1e6)}M</span></p>
                     : <p><small>Next deadline</small><b>No tenders tracked yet</b><span>Add one from Latest Tenders</span></p>}
-                  <p className="tp-bidpanel-ready"><small>Docs readiness</small><b className="mono">{readiness}%</b><span><i style={{ width: `${readiness}%` }} /></span></p>
+                  <div className="tp-bidpanel-ready">
+                    <span className="tp-bidpanel-ready-label">Docs<br />readiness</span>
+                    <span className="tp-bidpanel-ring" role="img" aria-label={`Documents readiness ${readiness}%`}>
+                      <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden>
+                        <circle cx="23" cy="23" r="19" fill="none" stroke="#F0E4C8" strokeWidth="5" />
+                        <circle cx="23" cy="23" r="19" fill="none" stroke="#C99535" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 19}`} strokeDashoffset={`${2 * Math.PI * 19 * (1 - readiness / 100)}`} transform="rotate(-90 23 23)" />
+                      </svg>
+                      <b className="mono">{readiness}%</b>
+                    </span>
+                  </div>
                 </div>
               </div>);
             })()}
