@@ -12,7 +12,7 @@ import { exportCsv, exportExcel } from "@/lib/exports";
    the tracking placeholders show with no winner claimed. */
 export function AwardResultRows({ awards }: { awards: AwardResult[] }) {
   return (
-    <div className="overflow-x-auto mt-3"><table>
+    <div className="tp-scrollwrap overflow-x-auto mt-3"><table>
       <thead><tr><th>Tender</th><th>Department</th><th>Status</th><th>Winner / amount</th><th>Source</th></tr></thead>
       <tbody>{awards.map((a) => {
         const verified = awardVerified(a);
@@ -52,7 +52,7 @@ export function AwardResultsPanel({ awards }: { awards: AwardResult[] }) {
       {awards.length > 0 && <AwardAnalytics awards={awards} />}
       {awards.length > 0 && <WinnerAnalytics awards={awards} />}
       {awards.length > 0 ? <AwardResultRows awards={awards} /> : (
-        <div className="overflow-x-auto mt-3"><table>
+        <div className="tp-scrollwrap overflow-x-auto mt-3"><table>
           <thead><tr><th>Tender</th><th>Department</th><th>Status</th><th>Note</th></tr></thead>
           <tbody>{awardTracking.map((a) => <tr key={a.id}><td><b>{a.tender}</b></td><td>{a.department}</td>
             <td><StatusBadge status={a.status} /></td><td className="text-muted">{a.note}</td></tr>)}</tbody>

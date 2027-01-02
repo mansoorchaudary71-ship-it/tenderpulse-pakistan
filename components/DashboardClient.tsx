@@ -82,11 +82,11 @@ function LineChart({ range, setRange }: { range: 7 | 30 | 90; setRange: (r: 7 | 
           options={([7, 30, 90] as const).map((r) => ({ value: String(r), label: `${r}d` }))} />
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Tender trend, last ${range} days`}>
-        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8B7BC0" stopOpacity=".34" /><stop offset="100%" stopColor="#8B7BC0" stopOpacity="0" /></linearGradient></defs>
+        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8B7BC0" stopOpacity=".35" /><stop offset="100%" stopColor="#8B7BC0" stopOpacity=".05" /></linearGradient></defs>
         {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
         <path d={`${smooth(xy)} L ${w - 20},${h - 16} L 20,${h - 16} Z`} fill="url(#tpArea)" />
-        <path d={smooth(xy)} fill="none" stroke="#171927" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#8B7BC0" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={smooth(xy)} fill="none" stroke="#0F172A" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#6D5BB0" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         {[max, Math.ceil(max*0.75), Math.ceil(max/2), Math.ceil(max/4), 0].map((v,i)=><text key={i} x="2" y={24+i*28} fontSize="9" fill="#64748B">{v}</text>)}
         {[0, 0.25, 0.5, 0.75, 1].map((f,i)=><text key={i} x={28+i*76} y={h-2} fontSize="9" fill="#64748B">+{Math.round(range*f)}d</text>)}
         {xy[active] && <g pointerEvents="none"><line x1={xy[active][0]} x2={xy[active][0]} y1="14" y2={h-16} stroke="#CBD5E1" strokeDasharray="3 3"/><rect x={Math.min(w-86,Math.max(24,xy[active][0]-34))} y="12" width="68" height="36" rx="8" fill="#102B3F"/><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{pts[active]} tenders</text><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="41" textAnchor="middle" fontSize="8" fill="#CBD5E1">closing · next {range}d</text></g>}
@@ -131,7 +131,7 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
               tabIndex={0} role="button" aria-pressed={active === i}
               aria-label={`${sg.name}: PKR ${Math.round(sg.v / 1e6)} million, ${pct(sg.v)} percent`}
               className="cursor-pointer outline-none transition-all duration-300"
-              opacity={active === null || active === i ? 1 : 0.45}
+              opacity={1}
               onMouseEnter={() => setActive(i)} onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(i)} onBlur={() => setActive(null)}
               onClick={() => setActive(i)}>
@@ -916,7 +916,7 @@ export default function DashboardClient() {
           )}
           
           {cardView && (
-          <div className="tp-cardgrid grid gap-4 bg-[#F6F7FA] p-3 sm:p-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="tp-cardgrid grid gap-4 bg-[#F1F5F9] p-3 sm:p-4 md:grid-cols-2 xl:grid-cols-3">
             {pagedList.map(({ t, score }) => (
               <article key={t.id} className="tp-tcard">
                 <div className="flex items-start gap-3">
@@ -953,7 +953,7 @@ export default function DashboardClient() {
             ))}
             {!visibleList.length && <p className="p-2 text-sm text-muted">{tr("noMatch")}</p>}
           </div>)}
-          {!cardView && (<div className="tp-listrows grid gap-2.5 bg-[#F6F7FA] p-3 lg:hidden">
+          {!cardView && (<div className="tp-listrows grid gap-2.5 bg-[#F1F5F9] p-3 lg:hidden">
             {pagedList.flatMap(({ t, score }, idx) => {
               const g = urgencyOf(daysLeftOf(t.closing, now)).key;
               const showGroup = idx === 0 || urgencyOf(daysLeftOf(pagedList[idx-1].t.closing, now)).key !== g;

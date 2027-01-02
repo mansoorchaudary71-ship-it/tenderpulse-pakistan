@@ -58,8 +58,8 @@ export default function PublicShell({ children }: { children: React.ReactNode })
       </header>
       <main id="main"><SkeletonHandoff>{children}</SkeletonHandoff></main>
       <footer className="bg-navy text-slate-200 mt-16">
-        <div className="max-w-7xl mx-auto px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
-          <div>
+        <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-2 lg:grid-cols-5 gap-8 text-sm">
+          <div className="col-span-2 lg:col-span-1">
             <Link href="/" aria-label={`${brand.name} — homepage`} className="flex items-center gap-2.5 rounded-[12px] font-bold text-white outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70"><LogoMark size={40} /><span>{brand.name}</span></Link>
             <p className="mt-2 text-slate-300 leading-6">Independent tender intelligence by {brand.owner}. Not a government department. Always verify from the official notice.</p>
             <div className="mt-4">

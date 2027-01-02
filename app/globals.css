@@ -1704,3 +1704,42 @@ button[class*="rounded-full"]{border:0!important;box-shadow:none!important}
 .tp-sidebar .tp-upgrade a{border:0!important;box-shadow:none!important;font-weight:600!important;border-radius:999px!important}
 .tp-collapse-btn{border:0!important;box-shadow:none!important;border-radius:999px!important}
 .tp-ai-fab{box-shadow:none!important;border:0!important}
+
+/* ===== Contrast/opacity + mobile brief (bhai 2027-01-02) ===== */
+body{background:#F1F5F9!important}
+.card,.tp-ranked-card{background:#FFFFFF!important;border:1px solid #CBD5E1!important;box-shadow:0 1px 3px rgba(15,23,42,.08)!important}
+.tp-panel:hover,.tp-kpi:hover{border-color:#94A3B8!important;box-shadow:0 1px 3px rgba(15,23,42,.08)!important;transform:none}
+.text-muted,[class~="text-slate-400"],[class~="text-gray-400"],[class~="text-[#94A3B8]"],[class~="text-[#788092]"],[class~="text-[#64748B]"],.tp-rank-head,.tp-kpi-desc,.tp-kpi-label{color:#475569!important}
+[class~="opacity-60"]{opacity:1!important;color:#475569}
+main h1,main h2,main h3,.tp-kpi-num,.tp-welcome-title{color:#0F172A!important}
+.tp-kpi-num{font-weight:700!important}
+th{color:#475569!important;font-weight:600}
+td b,td .mono{color:#0F172A}
+/* Badges/pills: richer 100 shades, 800 text, 300 border */
+.badge{border:1px solid #CBD5E1!important;font-weight:600}
+[class~="bg-emerald-50"]{background:#D1FAE5!important;color:#065F46!important;border:1px solid #6EE7B7!important}
+[class~="bg-amber-50"]{background:#FEF3C7!important;color:#92400E!important;border:1px solid #FCD34D!important}
+[class~="bg-indigo-50"]{background:#E0E7FF!important;color:#3730A3!important;border:1px solid #A5B4FC!important}
+[class~="bg-rose-50"],[class~="bg-red-50"]{background:#FFE4E6!important;color:#9F1239!important;border:1px solid #FDA4AF!important}
+.status-open,.status-awarded{background:#D1FAE5!important;color:#065F46!important;border:1px solid #6EE7B7!important}
+.status-closing{background:#FEF3C7!important;color:#92400E!important;border:1px solid #FCD34D!important}
+.status-evaluation{background:#E0E7FF!important;color:#3730A3!important;border:1px solid #A5B4FC!important}
+.status-cancelled{background:#FFE4E6!important;color:#9F1239!important;border:1px solid #FDA4AF!important}
+.status-published{background:#DBEAFE!important;color:#1E40AF!important;border:1px solid #93C5FD!important}
+.status-draft,.status-closed{background:#E2E8F0!important;color:#334155!important;border:1px solid #CBD5E1!important}
+/* Demand progress bars: slate track, solid fills */
+.tp-rank-row{background:#FFFFFF;padding-bottom:16px;height:auto;min-height:44px}
+.tp-rank-row::before{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:6px;border-radius:999px;background:#E2E8F0}
+.tp-rank-fill{left:12px;top:auto;bottom:6px;height:6px;max-width:calc(100% - 24px);border-radius:999px;background:#1E293B}
+.tp-rank-indigo .tp-rank-fill{background:#2563EB}
+.tp-sourcebar,.tp-matchbar{background:#E2E8F0}
+.tp-sourcebar i,.tp-matchbar i{background:#2563EB}
+/* Award table scroll + right-edge indicator (mobile) */
+.tp-scrollwrap{position:relative}
+.tp-scrollwrap table{min-width:560px}
+.tp-scrollwrap th,.tp-scrollwrap td{padding:10px 14px;white-space:nowrap}
+.tp-scrollwrap td:first-child{white-space:normal;min-width:180px}
+@media(max-width:639px){
+  .tp-cardgrid{grid-template-columns:1fr!important}
+  .tp-scrollwrap::after{content:"›";position:absolute;right:0;top:0;bottom:0;width:30px;display:grid;place-items:center;background:linear-gradient(90deg,rgba(255,255,255,0),#FFFFFF 60%);color:#475569;font-size:22px;font-weight:700;pointer-events:none}
+}
