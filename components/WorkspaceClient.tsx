@@ -188,54 +188,91 @@ export function InvoicesClient() {
 
 /* ---------------- Notifications ---------------- */
 type Notif = { id: string; title: string; body: string; read: boolean; created_at?: string; href?: string; kind?: string };
+/* Prompt 07 unified notification centre: classify existing rows only */
+function notifMeta(r: Notif) {
+  const t = `${r.kind || ""} ${r.title} ${r.body}`.toLowerCase();
+  const cat = /corrigendum|amend/.test(t) ? "Corrigendum"
+    : /clos|deadline|due/.test(t) ? "Deadlines"
+    : /match|saved.search|tracked|organization/.test(t) ? "Matched"
+    : /payment|subscription|account|trial|invoice|digest/.test(t) ? "Account"
+    : /new tender|announc/.test(t) ? "New tenders" : "Procurement";
+  const sev = /critical|rejected|failed|expired/.test(t) ? "Critical"
+    : /closing soon|urgent|48|today|tomorrow/.test(t) ? "Urgent"
+    : /corrigendum|deadline|clos|payment|due/.test(t) ? "Warning" : "Info";
+  return { cat, sev };
+}
 export function NotificationsClient() {
   const { demo, user } = useAuth();
   const [rows, setRows] = useState<Notif[] | null>(null);
   const [heldNote, setHeldNote] = useState("");
   const [snoozedDigest, setSnoozedDigest] = useState(false);
+  const [filter, setFilter] = useState("All");
   useEffect(() => {
-    /* Tracked-organization + saved-search alerts land here first (deduped,
-       quiet-hours/frequency gated — held batches are reported, not lost). */
     syncAllAlerts({ demo, userId: user?.id })
-      .then((r) => { if (r.held) setHeldNote(`${r.held} alert(s) held by your delivery settings (${r.heldReason}). They will appear after that window; urgent closing ≤48h alerts always come through.`); })
+      .then((r) => { if (r.held) setHeldNote(`${r.held} alert(s) held by your delivery settings (${r.heldReason}). They will appear after that window; urgent closing \u226448h alerts always come through.`); })
       .catch(() => {}).finally(() => {
     if (demo) {
       setRows(demoGet<Notif[]>("tp-notifications", [
-        { id: "demo-1", title: "Closing soon", body: "Deadline is near — see details on the dashboard.", read: false },
-        { id: "demo-2", title: "Corrigendum updated", body: "Closing date has been updated — check the details.", read: false },
+        { id: "demo-1", title: "Closing soon", body: "Deadline is near \u2014 see details on the dashboard.", read: false },
+        { id: "demo-2", title: "Corrigendum updated", body: "Closing date has been updated \u2014 check the details.", read: false },
       ])); return;
     }
     getSupabase()?.from("notifications").select("id,title,body,read,created_at,href,kind").order("created_at", { ascending: false }).limit(50)
       .then(({ data }) => setRows(data || []));
     });
   }, [demo, user]);
+  const persist = (next: Notif[]) => { setRows(next); if (demo) demoSet("tp-notifications", next); };
   function markAll() {
-    const next = (rows || []).map(r => ({ ...r, read: true })); setRows(next);
-    if (demo) demoSet("tp-notifications", next);
-    else getSupabase()?.from("notifications").update({ read: true }).eq("read", false);
+    persist((rows || []).map(r => ({ ...r, read: true })));
+    if (!demo) getSupabase()?.from("notifications").update({ read: true }).eq("read", false);
+  }
+  function markOne(id: string) {
+    persist((rows || []).map(r => r.id === id ? { ...r, read: true } : r));
+    if (!demo) getSupabase()?.from("notifications").update({ read: true }).eq("id", id);
   }
   if (!rows) return <LoadingState />;
-  if (!rows.length) return <div>{heldNote && <p className="card mb-3 p-4 text-sm font-semibold text-amber-700" role="status">{heldNote}</p>}
+  const seen = new Set<string>();
+  const deduped = rows.filter(r => { const k = r.title + "|" + r.body; if (seen.has(k)) return false; seen.add(k); return true; });
+  const unread = deduped.filter(r => !r.read).length;
+  const filters = ["All", "Unread", "Deadlines", "Corrigendum", "New tenders", "Matched", "Account"];
+  const shown = deduped.filter(r => filter === "All" ? true : filter === "Unread" ? !r.read : notifMeta(r).cat === filter);
+  if (!deduped.length) return <div>{heldNote && <p className="card mb-3 p-4 text-sm font-semibold text-amber-700" role="status">{heldNote}</p>}
     <EmptyState title="No notifications yet" text="Saved-search matches, tracked-organization, corrigendum and payment alerts will appear here." href="/dashboard/alerts" cta="Alert preferences" /></div>;
   return <div>{demo && <DemoBanner text="Tracked-organization alerts appear here from the current tender set. Live ingestion alerts join once sources are connected." />}
     {heldNote && <p className="card mb-3 p-4 text-sm font-semibold text-amber-700" role="status">{heldNote}</p>}
-    <button className="btn-ghost mb-3" onClick={markAll}>Mark all as read</button>
-    <div className="space-y-2">{rows.map(r =>
-      <article key={r.id} className={`card p-4 ${r.read ? "opacity-70" : "border-l-4 !border-l-emerald2"}`}>
-        <h2 className="font-bold text-sm">{r.title} {!r.read && <span className="badge bg-emerald-50 text-emerald2">New</span>}</h2>
-        <p className="text-sm text-muted mt-1">{r.body}</p>
-        <span className="flex flex-wrap items-center gap-3">
-          {r.href && <a className="mt-1 inline-block py-1 text-xs font-bold text-[#46516B] underline" href={r.href}>View tenders →</a>}
-          {r.kind === "digest_reminder" && (snoozedDigest
-            ? <span className="mt-1 text-xs text-muted" role="status">Snoozed for today — reminder returns tomorrow.</span>
-            : <button type="button" className="btn-ghost mt-1 !py-1 text-xs" onClick={() => {
-                storeDigestReminder({ ...loadDigestReminder(), snoozedPktDate: pktDate() });
-                setSnoozedDigest(true);
-                const next = (rows || []).map(x => x.id === r.id ? { ...x, read: true } : x); setRows(next);
-                if (demo) demoSet("tp-notifications", next);
-              }}>Snooze today</button>)}
-        </span>
-      </article>)}</div></div>;
+    <div className="tp-notif-summary">
+      <div><span>Total history</span><strong>{deduped.length}</strong></div>
+      <div><span>Unread</span><strong>{unread}</strong></div>
+      <div><span>Urgent / Critical</span><strong>{deduped.filter(r => ["Urgent","Critical"].includes(notifMeta(r).sev)).length}</strong></div>
+      <div><span>Corrigendum</span><strong>{deduped.filter(r => notifMeta(r).cat === "Corrigendum").length}</strong></div>
+    </div>
+    <div className="tp-notif-filters" role="group" aria-label="Notification filters">
+      {filters.map(f => <button key={f} type="button" aria-pressed={filter === f}
+        className={filter === f ? "tp-notif-f on" : "tp-notif-f"} onClick={() => setFilter(f)}>{f}</button>)}
+      <button className="btn-ghost ml-auto !py-1.5 text-xs" onClick={markAll}>Mark all as read</button>
+      <Link className="btn-ghost !py-1.5 text-xs" href="/dashboard/alerts">Alert preferences</Link>
+    </div>
+    {!shown.length && <p className="card p-4 text-sm text-muted">No {filter.toLowerCase()} notifications in your history.</p>}
+    <div className="space-y-2">{shown.map(r => { const m = notifMeta(r); return (
+      <article key={r.id} className={`card tp-notif p-4 ${r.read ? "opacity-70" : ""}`}>
+        <span className={`tp-sev tp-sev-${m.sev.toLowerCase()}`}>{m.sev}</span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-bold text-sm">{r.title} {!r.read && <span className="badge bg-emerald-50 text-emerald2">New</span>}
+            <span className="tp-notif-cat">{m.cat}</span></h2>
+          <p className="text-sm text-muted mt-1">{r.body}</p>
+          {r.created_at && <p className="mono text-xs text-muted mt-1">{new Date(r.created_at).toLocaleString("en-PK")}</p>}
+          <span className="flex flex-wrap items-center gap-3">
+            {r.href && <a className="mt-1 inline-block py-1 text-xs font-bold text-[#46516B] underline" href={r.href}>Open \u2192</a>}
+            {!r.read && <button type="button" className="btn-ghost mt-1 !py-1 text-xs" onClick={() => markOne(r.id)}>Mark read</button>}
+            {r.kind === "digest_reminder" && (snoozedDigest
+              ? <span className="mt-1 text-xs text-muted" role="status">Snoozed for today \u2014 reminder returns tomorrow.</span>
+              : <button type="button" className="btn-ghost mt-1 !py-1 text-xs" onClick={() => {
+                  storeDigestReminder({ ...loadDigestReminder(), snoozedPktDate: pktDate() });
+                  setSnoozedDigest(true); markOne(r.id);
+                }}>Snooze today</button>)}
+          </span>
+        </div>
+      </article>); })}</div></div>;
 }
 
 /* ---------------- Support tickets ---------------- */
