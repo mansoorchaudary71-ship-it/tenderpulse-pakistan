@@ -82,15 +82,15 @@ function LineChart({ range, setRange }: { range: 7 | 30 | 90; setRange: (r: 7 | 
           options={([7, 30, 90] as const).map((r) => ({ value: String(r), label: `${r}d` }))} />
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`Tender trend, last ${range} days`}>
-        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8B7BC0" stopOpacity=".35" /><stop offset="100%" stopColor="#8B7BC0" stopOpacity=".05" /></linearGradient></defs>
+        <defs><linearGradient id="tpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7A4FD0" stopOpacity=".55" /><stop offset="100%" stopColor="#7A4FD0" stopOpacity=".10" /></linearGradient></defs>
         {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="16" x2={w - 12} y1={h * f} y2={h * f} stroke="#E2E8F0" />)}
         <path d={`${smooth(xy)} L ${w - 20},${h - 16} L 20,${h - 16} Z`} fill="url(#tpArea)" />
-        <path d={smooth(xy)} fill="none" stroke="#0F172A" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#6D5BB0" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={smooth(xy)} fill="none" stroke="#0F172A" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={smooth(xy.map(([x,y])=>[x,y+18] as const))} fill="none" stroke="#6547B8" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         {[max, Math.ceil(max*0.75), Math.ceil(max/2), Math.ceil(max/4), 0].map((v,i)=><text key={i} x="2" y={24+i*28} fontSize="9" fill="#64748B">{v}</text>)}
         {[0, 0.25, 0.5, 0.75, 1].map((f,i)=><text key={i} x={28+i*76} y={h-2} fontSize="9" fill="#64748B">+{Math.round(range*f)}d</text>)}
         {xy[active] && <g pointerEvents="none"><line x1={xy[active][0]} x2={xy[active][0]} y1="14" y2={h-16} stroke="#CBD5E1" strokeDasharray="3 3"/><rect x={Math.min(w-86,Math.max(24,xy[active][0]-34))} y="12" width="68" height="36" rx="8" fill="#102B3F"/><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="27" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff">{pts[active]} tenders</text><text x={Math.min(w-52,Math.max(58,xy[active][0]))} y="41" textAnchor="middle" fontSize="8" fill="#CBD5E1">closing · next {range}d</text></g>}
-        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#8B7BC0":"#171927"} stroke="#fff" strokeWidth="1.8"><title>Point {i + 1}: {pts[i]} tenders</title></circle></g>)}
+        {xy.map(([x, y], i) => <g key={i} onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} className="cursor-pointer"><circle cx={x} cy={y} r="13" fill="transparent"/><circle cx={x} cy={y} r={active===i?5.5:3.5} fill={active===i?"#7A4FD0":"#171927"} stroke="#fff" strokeWidth="1.8"><title>Point {i + 1}: {pts[i]} tenders</title></circle></g>)}
       </svg>
     </div>
   );
@@ -103,10 +103,10 @@ function Doughnut({ rows }: { rows: [string, number][] }) {
   const total = Math.max(1, rows.reduce((a, [, v]) => a + v, 0));
   const ranked = [...rows].sort((a, b) => b[1] - a[1]);
   const colours: Record<string, string> = {
-    Punjab: "#8B7BC0", Sindh: "#6D5BB0", KPK: "#7FA8C9",
-    Balochistan: "#B96F85", Islamabad: "#171927",
+    Punjab: "#8A63E0", Sindh: "#6547B8", KPK: "#2283C7",
+    Balochistan: "#D94F78", Islamabad: "#171927",
   };
-  const palette = ["#6D5BB0", "#8B7BC0", "#7FA8C9", "#B96F85", "#171927", "#36425E"];
+  const palette = ["#6547B8", "#8A63E0", "#2283C7", "#D94F78", "#171927", "#24365E"];
   const R = 70, C = 2 * Math.PI * R;
   let acc = 0;
   const segs = ranked.map(([name, v], i) => {
@@ -183,9 +183,9 @@ export function daysLeftOf(closing: string, now: number) {
 export function urgencyOf(days: number) {
   if (days < 0) return { key: "closed", rank: 3, color: "#DC2626", chipBg: "#FEF2F2", chipFg: "#991B1B" };
   if (days <= 2) return { key: "week", rank: 0, color: "#EF4444", chipBg: "#FEF2F2", chipFg: "#B91C1C" };
-  if (days <= 7) return { key: "week", rank: 0, color: "#C18D9B", chipBg: "#FFFBEB", chipFg: "#B45309" };
-  if (days <= 14) return { key: "next", rank: 1, color: "#7FA8C9", chipBg: "#D6E6F5", chipFg: "#2F6FA3" };
-  return { key: "later", rank: 2, color: "#6366F1", chipBg: "#EEF2FF", chipFg: "#4338CA" };
+  if (days <= 7) return { key: "week", rank: 0, color: "#BE3A63", chipBg: "#FBD9E4", chipFg: "#8E1F45" };
+  if (days <= 14) return { key: "next", rank: 1, color: "#1F6FB8", chipBg: "#CDE6F8", chipFg: "#144E82" };
+  return { key: "later", rank: 2, color: "#6547B8", chipBg: "#E2D6FA", chipFg: "#46308A" };
 }
 function DeadlineBar({ closing, now, tr }: { closing: string; now: number; tr: (k: any) => string }) {
   const days = daysLeftOf(closing, now);
@@ -402,10 +402,10 @@ export default function DashboardClient() {
     corrigendum: tenders.filter((t) => t.corrigendums.length).length,
   };
   const kpis: [string, number, string, string, string, number[], string][] = [
-    ["New Today", stats.newCount, "#6D5BB0", "#E4DBF7", "▤", [3, 5, 4, 7, 9], "New-status listings"],
-    ["Closing in 7 Days", stats.closing7, "#A44E68", "#F6DFE7", "◷", [2, 3, 5, 4, 6], "Today + next 7 days (PKT)"],
-    ["Total Value", stats.totalValue, "#8B7BC0", "#EFEAF6", "◉", [2, 4, 5, 6, 8], "Sum of listed estimated costs"],
-    ["Matching Opportunities", stats.matching, "#2F6FA3", "#D6E6F5", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
+    ["New Today", stats.newCount, "#6547B8", "#E2D6FA", "▤", [3, 5, 4, 7, 9], "New-status listings"],
+    ["Closing in 7 Days", stats.closing7, "#BE3A63", "#FBD9E4", "◷", [2, 3, 5, 4, 6], "Today + next 7 days (PKT)"],
+    ["Total Value", stats.totalValue, "#6D4FC2", "#E2D6FA", "◉", [2, 4, 5, 6, 8], "Sum of listed estimated costs"],
+    ["Matching Opportunities", stats.matching, "#1F6FB8", "#CDE6F8", "♩", [2, 4, 4, 6, 8], "AI match 80%+ on your PEC profile"],
   ];
   const sourceRows: [string, number][] = Array.from(new Set(tenders.map((t) => t.source)))
     .map((s) => [s, tenders.filter((t) => t.source === s).length] as [string, number]).sort((a, b) => b[1] - a[1]);
@@ -578,9 +578,9 @@ export default function DashboardClient() {
             <path d="M210 178 C300 160 390 186 520 168" stroke="#7DD3FC" strokeWidth="3" fill="none" opacity=".8"/>
           </svg>
           <div className="relative z-10 max-w-[640px] px-5 py-5 sm:px-7 sm:py-6">
-            <p className="text-[14px] font-semibold text-[#A99BC9]">{(() => { const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Karachi" }).format(new Date(now))); return h < 12 ? "Good morning," : h < 17 ? "Good afternoon," : "Good evening,"; })()}</p>
+            <p className="text-[14px] font-semibold text-[#6547B8]">{(() => { const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Karachi" }).format(new Date(now))); return h < 12 ? "Good morning," : h < 17 ? "Good afternoon," : "Good evening,"; })()}</p>
             <h2 className="tp-welcome-title mt-0.5">Muhammad Mansoor Haidar</h2>
-            <p className="mt-1.5 text-[13.5px] text-[#788092]">{new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Karachi" })} · Pakistan time · Your tender intelligence summary is ready.</p>
+            <p className="mt-1.5 text-[13.5px] font-medium text-[#33415E]">{new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Karachi" })} · Pakistan time · Your tender intelligence summary is ready.</p>
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
               <span className="tp-greet-chip">● <span className="mono">{stats.active}</span>&nbsp;Active</span>
               <span className="tp-greet-chip">◷ <span className="mono">{stats.closingSoon}</span>&nbsp;Closing soon</span>
@@ -594,8 +594,8 @@ export default function DashboardClient() {
           </div>
         </section>
         <div className="tp-pastel-row tp-tabs" role="tablist" aria-label="Dashboard views">
-          {[["Overview","#EEF0F6","#36425E","tp-overview"],["Latest Tenders","#EAF2FA","#2F6FA3","all-tenders"],["All Tenders","#F0EBFB","#5B4A9E","all-tenders"],["Analytics","#FBEEF3","#A34A66","tp-analytics"],["Reports","#F9E8EE","#96455E","tp-reports"]].map(([label,bg,fg,target])=>(
-            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className={`tp-pastel-tab tp-tab${pastelTab===label?" active":""}`} style={pastelTab===label?{background:"#171927",color:"#fff"}:{background:bg,color:fg}}
+          {[["Overview","#24365E","#FFFFFF","tp-overview"],["Latest Tenders","#1F6FB8","#FFFFFF","all-tenders"],["All Tenders","#6547B8","#FFFFFF","all-tenders"],["Analytics","#BE3A63","#FFFFFF","tp-analytics"],["Reports","#9E2A4E","#FFFFFF","tp-reports"]].map(([label,bg,fg,target])=>(
+            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className={`tp-pastel-tab tp-tab${pastelTab===label?" active":""}`} style={pastelTab===label?{background:"#0E1018",color:"#fff"}:{background:bg,color:fg}}
               onClick={() => openPastel(label)}>{pastelTab===label && <span aria-hidden className="tp-pastel-dot" />}{label}</button>))}
           <span className="tp-range" role="group" aria-label="Chart range">
             {([7,30,90] as const).map(r=><button key={r} type="button" aria-pressed={chartRange===r} data-on={chartRange===r} onClick={()=>{setChartRange(r);openPastel("Analytics");}}>{r}d</button>)}
@@ -605,7 +605,7 @@ export default function DashboardClient() {
           {kpis.map(([l, v, c, bg, icon, spark, desc], i) => (
             <VelocityTilt key={l} className={`card tp-card tp-stat tp-kpi min-w-0 overflow-hidden p-3.5 pop-in sm:p-4 ${i===2?"tp-warm":""}`} style={{ animationDelay: `${i * 0.08}s`, ["--accent" as string]: c, ["--accentbg" as string]: bg }}>
               <div className="flex items-center gap-3.5">
-                <span className="tp-kpi-icon grid h-[46px] w-[46px] sm:h-[50px] sm:w-[50px] shrink-0 place-items-center rounded-[13px] text-white" style={{ background: `linear-gradient(145deg, ${["#8B7BC0","#B96F85","#6D5BB0","#7FA8C9"][i]}, ${c})` }} aria-hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
+                <span className="tp-kpi-icon grid h-[46px] w-[46px] sm:h-[50px] sm:w-[50px] shrink-0 place-items-center rounded-[13px] text-white" style={{ background: `linear-gradient(145deg, ${["#8A63E0","#D94F78","#6547B8","#2F8FD6"][i]}, ${c})` }} aria-hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{i===0?<><path d="M6 2h8l4 4v16H6z" fill="currentColor" opacity=".18"/><path d="M14 2v4h4M9 11h6M9 15h6M9 19h4"/></>:i===1?<><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/></>:i===2?<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></>:<><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" fill="currentColor" opacity=".2"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></>}</svg></span>
                 <span className="min-w-0">
                   <span className="tp-kpi-num block font-bold leading-none">{i === 2 ? <>PKR <CountUp value={Math.round(v / 1e6)} />M</> : <CountUp value={v} />}</span>
                   <span className="tp-kpi-label mt-1.5 block leading-tight">{l}</span>
@@ -619,22 +619,22 @@ export default function DashboardClient() {
 
         <div className="tp-analytics-grid mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-[1.32fr_1.38fr_.76fr_.94fr]">
           <section id="tp-analytics" className="card tp-panel tp-dash-panel tp-cell-chart min-w-0 scroll-mt-28 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold">Tender Analytics</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">Closing deadlines · next days, listed tenders</p></div></div>
-            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#171927]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#8B7BC0]"/>Active Tenders</span></p>
+            <LineChart range={chartRange} setRange={setChartRange} /><p className="-mt-1 flex gap-4 text-[11px] text-[#475569]"><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#171927]"/>Total Tenders</span><span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#7A4FD0]"/>Active Tenders</span></p>
           </section>
-          <section className="card tp-panel tp-dash-panel tp-cell-doughnut min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#7A6AA6]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · share of listed total</p></div></div>
+          <section className="card tp-panel tp-dash-panel tp-cell-doughnut min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#6547B8]">◉</span>Tender Distribution</h2><p className="mt-0.5 text-[11px] font-medium text-[#64748B]">By estimated tender value · share of listed total</p></div></div>
             <div className="mt-2"><Doughnut rows={distributionRows} /></div></section>
-          <section className="card tp-panel tp-dash-panel tp-cell-quick min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#7A6AA6]">✦</span>Quick Actions</h2>
+          <section className="card tp-panel tp-dash-panel tp-cell-quick min-w-0 p-4"><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#6547B8]">✦</span>Quick Actions</h2>
             <div className="tp-quickgrid grid grid-cols-2 gap-2.5 mt-3 text-center text-[13px] font-semibold">
               <button type="button" className="tp-quick" onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); window.dispatchEvent(new Event("tp-open-search")); }}><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4a7 7 0 1 0 4.9 12.3L21 21"/></svg></span>Search Tenders</button>
               <Link className="tp-quick" href="/dashboard/alerts"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg></span>Create Alert</Link>
               <Link className="tp-quick" href="/dashboard/bid-room"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>My Watchlist</Link>
               <Link className="tp-quick" href="/dashboard/tools"><span aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>View Reports</Link>
             </div></section>
-          <section className="card tp-panel tp-dash-panel tp-cell-activity min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#7A6AA6]">↻</span>Recent Activity</h2></div><Link className="inline-block py-2 text-[11px] font-bold text-[#7A6AA6] hover:underline" href="/dashboard/notifications">View All →</Link></div>
+          <section className="card tp-panel tp-dash-panel tp-cell-activity min-w-0 p-4"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="text-[15px] font-bold"><span className="mr-2 text-[#6547B8]">↻</span>Recent Activity</h2></div><Link className="inline-block py-2 text-[11px] font-bold text-[#6547B8] hover:underline" href="/dashboard/notifications">View All →</Link></div>
             <ul className="tp-activity mt-2 space-y-0 text-[12.5px] leading-snug">
-              <li><span className="tp-dot" style={{ background: "#8B7BC0" }}>✦</span><span><span className="flex justify-between gap-2"><b>Matching opportunities</b><small className="mono text-[#94A3B8]">{stats.matching}</small></span><span className="text-[#64748B]">AI match 80%+ on your profile</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#B96F85" }}>◷</span><span><span className="flex justify-between gap-2"><b>Closing within 7 days</b><small className="mono text-[#94A3B8]">{stats.closing7}</small></span><span className="text-[#64748B]">Deadlines needing action this week</span></span></li>
-              <li><span className="tp-dot" style={{ background: "#7FA8C9" }}>i</span><span><span className="flex justify-between gap-2"><b>Listed tenders</b><small className="mono text-[#94A3B8]">{tenders.length}</small></span><span className="text-[#64748B]">{stats.active} active · PKR {Math.round(stats.totalValue / 1e6)}M total value</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#7A4FD0" }}>✦</span><span><span className="flex justify-between gap-2"><b>Matching opportunities</b><small className="mono text-[#94A3B8]">{stats.matching}</small></span><span className="text-[#64748B]">AI match 80%+ on your profile</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#D94F78" }}>◷</span><span><span className="flex justify-between gap-2"><b>Closing within 7 days</b><small className="mono text-[#94A3B8]">{stats.closing7}</small></span><span className="text-[#64748B]">Deadlines needing action this week</span></span></li>
+              <li><span className="tp-dot" style={{ background: "#2283C7" }}>i</span><span><span className="flex justify-between gap-2"><b>Listed tenders</b><small className="mono text-[#94A3B8]">{tenders.length}</small></span><span className="text-[#64748B]">{stats.active} active · PKR {Math.round(stats.totalValue / 1e6)}M total value</span></span></li>
               <li><span className="tp-dot" style={{ background: "#171927" }}>♛</span><span><span className="flex justify-between gap-2"><b>Bid Room</b><small className="mono text-[#94A3B8]">{bidCount}</small></span><span className="text-[#64748B]">Shortlisted tenders being tracked</span></span></li>
             </ul></section>
           <section className="tp-cell-bid min-w-0">
@@ -668,8 +668,8 @@ export default function DashboardClient() {
                     <span className="tp-bidpanel-ready-label">Docs<br />readiness</span>
                     <span className="tp-bidpanel-ring" role="img" aria-label={`Documents readiness ${readiness}%`}>
                       <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden>
-                        <circle cx="23" cy="23" r="19" fill="none" stroke="#F0E4C8" strokeWidth="5" />
-                        <circle cx="23" cy="23" r="19" fill="none" stroke="#A99BC9" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 19}`} strokeDashoffset={`${2 * Math.PI * 19 * (1 - readiness / 100)}`} transform="rotate(-90 23 23)" />
+                        <circle cx="23" cy="23" r="19" fill="none" stroke="#E2D6FA" strokeWidth="5" />
+                        <circle cx="23" cy="23" r="19" fill="none" stroke="#6547B8" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 19}`} strokeDashoffset={`${2 * Math.PI * 19 * (1 - readiness / 100)}`} transform="rotate(-90 23 23)" />
                       </svg>
                       <b className="mono">{readiness}%</b>
                     </span>
@@ -683,7 +683,7 @@ export default function DashboardClient() {
         <div className="mt-3 grid items-stretch gap-3">
         <section id="all-tenders" className="card tp-panel min-w-0 scroll-mt-24 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-1 pt-3.5">
-            <h2 className="text-[15px] font-bold"><span className="mr-2 text-[#7A6AA6]">▤</span>{tenderTab === "all" ? tr("tabAll") : tr("tabLatest")} <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{visibleList.length}/{tenders.length}</span></h2>
+            <h2 className="text-[15px] font-bold"><span className="mr-2 text-[#6547B8]">▤</span>{tenderTab === "all" ? tr("tabAll") : tr("tabLatest")} <span className="ml-1 text-[10px] font-bold tracking-wide text-[#94A3B8]">{visibleList.length}/{tenders.length}</span></h2>
             <GlideTabs label="Tender list" value={tenderTab} onChange={(v) => { const tab = v as "latest" | "all"; setTenderTab(tab); setPastelTab(tab === "all" ? "All Tenders" : "Latest Tenders"); if (tab === "latest") clearAllFilters(); }}
               options={[{ value: "latest", label: tr("tabLatest") }, { value: "all", label: `${tr("tabAll")} (${tenders.length})` }]} />
             <div className="tp-viewtoggle" role="group" aria-label="Tender view: card or list">
@@ -872,7 +872,7 @@ export default function DashboardClient() {
                 <span className="me-0.5 font-bold">{tr("sortWord")}:</span>
                 {([["closing", tr("sortClosing")], ["amount", tr("sortAmount")], ["match", tr("sortMatch")], ["newest", tr("sortNewest")]] as const).map(([v, label], i) => (
                   <span key={v} className="flex items-center gap-1">{i > 0 && <span aria-hidden className="text-[#CBD5E1]">·</span>}
-                    <button type="button" aria-pressed={sortBy === v} onClick={() => setSortBy(v)} className={`min-h-11 rounded-full px-2.5 font-semibold transition ${sortBy === v ? "font-extrabold text-[#102B3F] underline decoration-[#46516B] decoration-2 underline-offset-4" : "hover:text-[#7A6AA6]"}`}>{label}{sortBy === v ? " ↓" : ""}</button></span>
+                    <button type="button" aria-pressed={sortBy === v} onClick={() => setSortBy(v)} className={`min-h-11 rounded-full px-2.5 font-semibold transition ${sortBy === v ? "font-extrabold text-[#102B3F] underline decoration-[#46516B] decoration-2 underline-offset-4" : "hover:text-[#6547B8]"}`}>{label}{sortBy === v ? " ↓" : ""}</button></span>
                 ))}
               </div>
             </div>
@@ -911,7 +911,7 @@ export default function DashboardClient() {
                   ))}
                 </div>
               )}
-              {saveMsg && <p className="mt-1.5 text-[12px] font-semibold text-[#7A6AA6]" role="status">{saveMsg}</p>}
+              {saveMsg && <p className="mt-1.5 text-[12px] font-semibold text-[#6547B8]" role="status">{saveMsg}</p>}
             </div>
           )}
           
@@ -922,7 +922,7 @@ export default function DashboardClient() {
                 <div className="flex items-start gap-3">
                   <span className="tp-tcard-avatar" aria-hidden>{t.department.replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("")}</span>
                   <span className="min-w-0 flex-1">
-                    <button className="block text-left text-[15px] font-bold leading-snug text-[#111827] hover:text-[#7A6AA6]" onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/, "")}</button>
+                    <button className="block text-left text-[15px] font-bold leading-snug text-[#111827] hover:text-[#6547B8]" onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/, "")}</button>
                     <span className="mono mt-0.5 block text-[12px] text-[#8B96A9]">{t.id} · {t.source}</span>
                   </span>
                   <StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} />
@@ -939,7 +939,7 @@ export default function DashboardClient() {
                 <div className="tp-notesbox">
                   <button type="button" aria-expanded={expandedId === t.id} className="flex min-h-9 w-full items-center justify-between text-left"
                     onClick={() => setExpandedId(expandedId === t.id ? null : t.id)}>
-                    <small>{tr("tenderDetails")} · scope</small><span aria-hidden className="font-bold text-[#7A6AA6]">{expandedId === t.id ? "▾" : "▸"}</span>
+                    <small>{tr("tenderDetails")} · scope</small><span aria-hidden className="font-bold text-[#6547B8]">{expandedId === t.id ? "▾" : "▸"}</span>
                   </button>
                   {expandedId === t.id
                     ? <p className="text-[13px] leading-relaxed text-[#334155]">{t.scope} PEC {t.pecCategory} · {t.pecCodes.join(" ")} · {t.district}, {t.province} · {t.source}.</p>
@@ -970,14 +970,14 @@ export default function DashboardClient() {
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px]">
                     <Gated entitled={entitled}><span className="mono font-bold text-[#102B3F]">PKR {(t.estimatedCost/1e6).toFixed(t.estimatedCost%1e6?1:0)}M</span></Gated>
                     <StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} />
-                    <button type="button" aria-expanded={expanded} className="ml-auto min-h-9 rounded-full px-2 font-bold text-[#7A6AA6]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"} {tr("tenderDetails")}</button>
+                    <button type="button" aria-expanded={expanded} className="ml-auto min-h-9 rounded-full px-2 font-bold text-[#6547B8]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"} {tr("tenderDetails")}</button>
                   </div>
                   {expanded && <div className="mt-2 rounded-xl bg-[#F8EFF2] p-3 text-[12.5px] leading-relaxed text-[#334155]">
                     <p>{t.scope}</p>
                     <p className="mono mt-1.5">PEC {t.pecCategory} · {t.pecCodes.join(" ")} · <Gated entitled={entitled}>CDR {t.cdrPercent}% {fmtPKR(Math.round(t.estimatedCost*t.cdrPercent/100))} · {tr("tenderFee")} {fmtPKR(t.tenderFee)}</Gated></p>
                   </div>}
                   <div className="mt-2.5 flex gap-2">
-                    <button className="tp-touch flex-1 rounded-full bg-[#8E7FB8] px-3 text-[13px] font-bold text-white" onClick={() => addToBidRoom(t)}>+ Bid Room</button>
+                    <button className="tp-touch flex-1 rounded-full bg-[#6547B8] px-3 text-[13px] font-bold text-white" onClick={() => addToBidRoom(t)}>+ Bid Room</button>
                     <button className="tp-touch flex-1 rounded-full border border-slate-200 bg-white px-3 text-[13px] font-bold text-[#102B3F]" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} ›</button>
                   </div>
                 </article>,
@@ -996,7 +996,7 @@ export default function DashboardClient() {
                   ...(showGroup ? [<tr key={`g-${g}`} className={`tp-group-row tp-group-${g}`}><td colSpan={7}>◷ {groupLabel(g)}<span className="tp-group-count">{groupCounts[g]} {groupCounts[g]===1?"tender":tr("tendersWord")}</span><span className="float-right text-[11.5px] font-semibold opacity-75">{new Date(Math.min(...visibleList.filter(x=>urgencyOf(daysLeftOf(x.t.closing,now)).key===g).map(x=>+new Date(x.t.closing)))).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"})}</span></td></tr>] : []),
                   <tr key={t.id} style={{ boxShadow: `inset 4px 0 0 ${urgencyOf(daysLeftOf(t.closing, now)).color}` }}>
                     <td><span className="flex items-start gap-1.5">
-                      <button type="button" aria-expanded={expanded} aria-label={tr("tenderDetails")} className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#64748B] hover:bg-[#EFF6FF] hover:text-[#7A6AA6]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"}</button>
+                      <button type="button" aria-expanded={expanded} aria-label={tr("tenderDetails")} className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#64748B] hover:bg-[#EFF6FF] hover:text-[#6547B8]" onClick={() => setExpandedId(expanded ? null : t.id)}>{expanded ? "▾" : "▸"}</button>
                       <span className="min-w-0">
                         <button className="tp-link text-left font-medium leading-snug" onClick={() => { setSel(t); setZoom(1); }}>{t.title.replace(/ \(preview listing\)$/,"")}</button>
                         <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]"><span className="mono">{t.id}</span><span className="rounded-md bg-[#EEF2FF] px-1.5 py-0.5 font-semibold text-[#4338CA]">{t.category}</span><span className="rounded-md bg-[#F1F5F9] px-1.5 py-0.5 font-semibold">{t.source}</span><span className="tp-metric tp-metric-blue !px-1.5 !py-0.5 !text-[10.5px]">PEC {t.pecCategory}</span></span>
@@ -1007,14 +1007,14 @@ export default function DashboardClient() {
                     <td><span title={reasons.join(", ")} className={`tp-metric ${score>=80?"tp-metric-green":score>=65?"tp-metric-amber":"tp-metric-red"}`}>{score}%</span></td>
                     <td><StatusBadge status={t.status === "Corrigendum Updated" ? "Extended" : t.status} /> <CorrigendumBadge tender={t} /></td>
                     <td className="whitespace-nowrap"><span className="flex gap-1">
-                      <button aria-label={tr("viewFull")} title={tr("viewFull")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#A99BC9] hover:text-[#7A6AA6]" onClick={() => { setSel(t); setZoom(1); }}>◉</button>
-                      <button aria-label={tr("addBidRoom")} title={tr("addBidRoom")} className="grid h-9 w-9 place-items-center rounded-full bg-[#EFF6FF] font-bold text-[#7A6AA6] transition hover:bg-[#8E7FB8] hover:text-white" onClick={() => addToBidRoom(t)}>＋</button>
-                      <button aria-label={tr("setAlert")} title={tr("setAlert")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#A99BC9] hover:text-[#7A6AA6]" onClick={() => { window.location.href = "/dashboard/alerts"; }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
+                      <button aria-label={tr("viewFull")} title={tr("viewFull")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#A99BC9] hover:text-[#6547B8]" onClick={() => { setSel(t); setZoom(1); }}>◉</button>
+                      <button aria-label={tr("addBidRoom")} title={tr("addBidRoom")} className="grid h-9 w-9 place-items-center rounded-full bg-[#EFF6FF] font-bold text-[#6547B8] transition hover:bg-[#6547B8] hover:text-white" onClick={() => addToBidRoom(t)}>＋</button>
+                      <button aria-label={tr("setAlert")} title={tr("setAlert")} className="grid h-9 w-9 place-items-center rounded-full border border-[#E2E8F0] text-[#475569] transition hover:border-[#A99BC9] hover:text-[#6547B8]" onClick={() => { window.location.href = "/dashboard/alerts"; }}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
                     </span></td>
                   </tr>,
                   ...(expanded ? [<tr key={`${t.id}-x`}><td colSpan={7} className="!bg-[#F8EFF2]">
                     <div className="grid gap-3 py-1 lg:grid-cols-[1.4fr_1fr_auto]">
-                      <div><p className="text-[10.5px] font-extrabold uppercase tracking-[.12em] text-[#7A6AA6]">{tr("tenderDetails")}</p>
+                      <div><p className="text-[10.5px] font-extrabold uppercase tracking-[.12em] text-[#6547B8]">{tr("tenderDetails")}</p>
                         <p className="mt-1 text-[13px] leading-relaxed text-[#334155]">{t.scope}</p>
                         <p className="mono mt-2 text-[12px] text-[#475569]">{t.id} · {t.source} · PEC {t.pecCategory} {t.pecCodes.join(" ")} · {tr("closing")} {new Date(t.closing).toLocaleString("en-PK")} · Opening {new Date(t.opening).toLocaleString("en-PK")}</p></div>
                       <div className="text-[12.5px] leading-loose text-[#334155]">
@@ -1024,7 +1024,7 @@ export default function DashboardClient() {
                         {t.corrigendums.length > 0 && <p className="font-semibold text-[#B91C1C]">⚠ {t.corrigendums[t.corrigendums.length-1].note}</p>}
                       </div>
                       <div className="flex flex-col gap-2">
-                        <button className="min-h-10 rounded-full bg-[#8E7FB8] px-4 text-[13px] font-bold text-white" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} →</button>
+                        <button className="min-h-10 rounded-full bg-[#6547B8] px-4 text-[13px] font-bold text-white" onClick={() => { setSel(t); setZoom(1); }}>{tr("viewFull")} →</button>
                         <Link className="grid min-h-10 place-items-center rounded-full border border-[#B9CBD6] bg-white px-4 text-[13px] font-bold text-[#102B3F]" href="/dashboard/alerts">♩ {tr("setAlert")}</Link>
                         <button className="min-h-10 rounded-full border border-[#B9CBD6] bg-white px-4 text-[13px] font-bold text-[#102B3F]" onClick={() => addToBidRoom(t)}>＋ {tr("addBidRoom")}</button>
                       </div>
@@ -1038,7 +1038,7 @@ export default function DashboardClient() {
             <label className="flex items-center gap-2 text-[12.5px] font-semibold text-[#64748B]">{tr("perPage")}<select aria-label={tr("perPage")} className="!mt-0 !min-h-10 !w-auto !rounded-full !px-3" value={pageSize} onChange={(e)=>setPageSize(Number(e.target.value))}>{[5,10,20,50,100].map(n=><option key={n} value={n}>{n}</option>)}</select></label>
             <div className="flex flex-wrap items-center gap-1.5">
               <button type="button" disabled={safePage<=1} onClick={()=>setPage(safePage-1)} className="min-h-10 rounded-full border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-bold text-[#102B3F] disabled:opacity-40">‹ {tr("previous")}</button>
-              {pageNumbers.map((n,i)=><span key={n} className="flex items-center gap-1.5">{i>0&&n-pageNumbers[i-1]>1&&<span className="px-1 text-[#94A3B8]">…</span>}<button type="button" aria-current={n===safePage?"page":undefined} onClick={()=>setPage(n)} className={`grid h-10 min-w-10 place-items-center rounded-full px-2 text-[13px] font-bold ${n===safePage?"bg-[#8E7FB8] text-white":"border border-[#E2E8F0] bg-white text-[#102B3F] hover:border-[#A99BC9]"}`}>{n}</button></span>)}
+              {pageNumbers.map((n,i)=><span key={n} className="flex items-center gap-1.5">{i>0&&n-pageNumbers[i-1]>1&&<span className="px-1 text-[#94A3B8]">…</span>}<button type="button" aria-current={n===safePage?"page":undefined} onClick={()=>setPage(n)} className={`grid h-10 min-w-10 place-items-center rounded-full px-2 text-[13px] font-bold ${n===safePage?"bg-[#6547B8] text-white":"border border-[#E2E8F0] bg-white text-[#102B3F] hover:border-[#A99BC9]"}`}>{n}</button></span>)}
               <button type="button" disabled={safePage>=totalPages} onClick={()=>setPage(safePage+1)} className="min-h-10 rounded-full border border-[#E2E8F0] bg-white px-3.5 text-[13px] font-bold text-[#102B3F] disabled:opacity-40">{tr("next")} ›</button>
             </div>
             <span className="mono text-[12px] text-[#64748B]">{tr("page")} {safePage}/{totalPages}</span>
@@ -1047,7 +1047,7 @@ export default function DashboardClient() {
         </section>
         </div>
         <p className="text-xs text-muted mt-2">AI match is calculated live from your saved PEC codes, districts and budget band{profile.pecCodes?.length ? "" : " — set your profile on the Alerts page, otherwise a baseline score is used"}.</p>
-        {added && <p className="text-sm font-semibold mt-2" style={{ color: "#7A6AA6" }}>{added} <Link className="underline" href="/dashboard/bid-room">Open Bid Room</Link></p>}
+        {added && <p className="text-sm font-semibold mt-2" style={{ color: "#6547B8" }}>{added} <Link className="underline" href="/dashboard/bid-room">Open Bid Room</Link></p>}
 
         <div className="mt-4"><AwardResultsPanel awards={awards} /></div>
       </div>
@@ -1057,7 +1057,7 @@ export default function DashboardClient() {
           <ul className="text-sm space-y-2.5 mt-3">
             <li className="flex justify-between gap-2"><span>WhatsApp alerts</span><span className="badge status-closing">After live setup</span></li>
             <li className="flex justify-between gap-2"><span>Email digest 12:00 PKT</span><span className="badge status-closing">Resend key needed</span></li>
-            <li className="flex justify-between gap-2"><span>In-app centre</span><Link className="inline-block py-1.5 font-bold underline" style={{ color: "#7A6AA6" }} href="/dashboard/notifications">Open</Link></li>
+            <li className="flex justify-between gap-2"><span>In-app centre</span><Link className="inline-block py-1.5 font-bold underline" style={{ color: "#6547B8" }} href="/dashboard/notifications">Open</Link></li>
           </ul>
           <p className="text-xs text-muted mt-2">The live alert digest will run once keys are connected.</p></section>
         <section className="card p-4"><h2 className="font-bold">Quick actions</h2>
@@ -1143,7 +1143,7 @@ export default function DashboardClient() {
                         {sel.duplicateGroupId && <li>Duplicate group: {sel.duplicateGroupId}</li>}
                         {sel.submissionMethod && <li>Submission: {sel.submissionMethod}</li>}
                       </ul>
-                      {!entitled && <p className="mt-2 text-xs font-semibold text-[#7A6AA6]">Exact cost, CDR and fee are blurred. <Link className="underline" href="/pricing">Start the 7-day free trial</Link> to reveal them.</p>}
+                      {!entitled && <p className="mt-2 text-xs font-semibold text-[#6547B8]">Exact cost, CDR and fee are blurred. <Link className="underline" href="/pricing">Start the 7-day free trial</Link> to reveal them.</p>}
                     </div>
                   <AwardForTender award={awardForTender(awards, sel)} tender={sel} />
                   {sel.corrigendums.length > 0 && (
