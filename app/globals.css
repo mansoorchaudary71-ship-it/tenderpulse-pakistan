@@ -2124,3 +2124,45 @@ footer.bg-navy p,footer.bg-navy span{color:#C9D4E2}
   footer.tp-dash-footer>div{padding-left:calc(var(--tp-side-w) + 20px)!important}
   footer.tp-dash-footer>div:last-child>div{padding-left:0!important}
 }
+
+/* Dribbble header search: icon-only button expanding into the grey pill
+   (bhai 2027-01-02). Brand slate circular button, no Dribbble pink. */
+.tp-drib-headsearch{width:44px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.tp-drib-headsearch[data-open="true"]{width:min(460px,72vw)}
+.tp-drib-headsearch-form{background:#f3f3f4;border:2px solid transparent;transition:background .2s,border-color .2s,box-shadow .25s}
+.tp-drib-headsearch[data-open="true"] .tp-drib-headsearch-form{background:#fff;border-color:#e7e7e9;box-shadow:0 12px 32px -18px rgba(13,12,34,.35)}
+.tp-drib-headsearch-form:focus-within{border-color:#d9d9de;box-shadow:0 0 0 4px rgba(70,81,107,.10)}
+.tp-drib-headsearch-icon{color:#0d0c22;transition:background .18s,color .18s}
+.tp-drib-headsearch[data-open="false"] .tp-drib-headsearch-icon:hover{background:#e7e7e9}
+.tp-drib-headsearch[data-open="true"] .tp-drib-headsearch-icon{color:#6e6d7a;width:40px}
+.tp-drib-headsearch-seg{border-right:1px solid #e7e7e9;padding:0 12px 0 2px;margin-right:12px;font-size:13.5px;font-weight:600;color:#0d0c22;white-space:nowrap;animation:tpDribFade .3s ease both}
+.tp-drib-headsearch-input{border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;border-radius:0!important;font-size:16px!important;font-weight:450;color:#0d0c22;padding:0!important;min-height:0!important;animation:tpDribFade .3s ease both}
+@media(min-width:640px){.tp-drib-headsearch-input{font-size:14.5px!important}}
+.tp-drib-headsearch-input::placeholder{color:#6e6d7a}
+.tp-drib-headsearch-input:focus{border:0!important;box-shadow:none!important}
+.tp-drib-headsearch-close{color:#9e9ea7;transition:background .15s,color .15s;animation:tpDribFade .3s ease both}
+.tp-drib-headsearch-close:hover{background:#f3f3f4;color:#0d0c22}
+.tp-drib-headsearch-submit{background:#46516B;transition:filter .15s,transform .15s;animation:tpDribFade .3s ease both}
+.tp-drib-headsearch-submit:hover{filter:brightness(1.12)}
+.tp-drib-headsearch-submit:active{transform:scale(.96)}
+@keyframes tpDribFade{from{opacity:0}to{opacity:1}}
+/* Expanded search takes the header space: pill nav + department filter
+   step aside until it collapses, so nothing overlaps. */
+header:has(.tp-drib-headsearch[data-open="true"]) .tp-pillnav,
+header:has(.tp-drib-headsearch[data-open="true"]) .tp-dept-filter{display:none!important}
+@media(max-width:767px){
+  header:has(.tp-drib-headsearch[data-open="true"]) .tp-header-title{display:none!important}
+  header:has(.tp-drib-headsearch[data-open="true"]) .tp-header-actions>*:not(.tp-drib-headsearch){display:none!important}
+  header:has(.tp-drib-headsearch[data-open="true"])>div>a.font-head span{display:none!important}
+  .tp-drib-headsearch[data-open="true"]{width:min(460px,calc(100vw - 118px))}
+}
+@media(prefers-reduced-motion:reduce){.tp-drib-headsearch{transition:none}}
+
+/* Layout (bhai 2027-01-02): Quick Actions + Recent Activity below the
+   Tenders section; Tender Distribution adjusted into their old place —
+   the right column spanning both analytics rows. */
+@media(min-width:1280px){
+  .tp-analytics-grid{grid-template-columns:1.15fr 1fr .95fr!important;grid-template-areas:"chart chart doughnut" "bid bid doughnut"!important}
+  .tp-cell-doughnut{grid-area:doughnut}
+}
+.tp-below-tenders .tp-cell-quick,.tp-below-tenders .tp-cell-activity{height:100%;grid-area:auto!important}

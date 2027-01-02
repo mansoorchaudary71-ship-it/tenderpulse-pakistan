@@ -132,7 +132,7 @@ export default function AppShell({ title, children }: { title: string; children:
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName || "")) {
         e.preventDefault();
-        document.getElementById("tp-header-search")?.focus();
+        window.dispatchEvent(new Event("tp-open-search"));
       }
     };
     document.addEventListener("keydown", onKey);
@@ -262,7 +262,7 @@ export default function AppShell({ title, children }: { title: string; children:
               className="tp-iconbtn shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 lg:hidden">
               <Icon name="menu" size={20} />
             </button>
-            <div className="min-w-0 flex-1 xl:flex-none">
+            <div className="tp-header-title min-w-0 flex-1 xl:flex-none">
               <p className="truncate text-[12px] font-medium leading-tight text-[#8B96A9]">Dashboard <span aria-hidden="true">/</span> <span className="text-[#7FA8C9]">{title}</span></p>
               <h1 className="truncate text-[20px] font-bold leading-tight text-[#171927] lg:text-[24px]">{title}</h1>
             </div>
@@ -273,10 +273,10 @@ export default function AppShell({ title, children }: { title: string; children:
               <Link href="/dashboard/tools" aria-current={pathname.startsWith("/dashboard/tools") ? "page" : undefined}>{t("sideTools")}</Link>
               <Link href="/pricing" aria-current={pathname === "/pricing" ? "page" : undefined}>Pricing</Link>
             </nav>
-            <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+            <div className="tp-header-actions ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
               <HeaderSearch />
               <span className="hidden md:block"><LanguageToggle /></span>
-              <label className="relative hidden xl:block">
+              <label className="tp-dept-filter relative hidden xl:block">
                 <span className="sr-only">Department filter</span>
                 <select aria-label="All Departments" value={dept} onChange={(e) => { setDept(e.target.value); router.push(e.target.value === "All Departments" ? "/dashboard" : "/dashboard?q=" + encodeURIComponent(e.target.value.replace(/^/, ""))); }}
                   className="!w-auto cursor-pointer !rounded-full !border-[#DCE5EC] !bg-white !py-2 !pl-3 !pr-8 shadow-sm !text-[13px] font-medium text-[#102B3F]">

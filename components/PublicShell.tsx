@@ -49,7 +49,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
             <Link href="/pricing">{t("navPricing")}</Link>
             <Link href="/contact">{t("navContact")}</Link>
           </nav>
-          <div className="flex shrink-0 gap-1.5 items-center sm:gap-2"><HeaderSearch /><LanguageToggle />
+          <div className="tp-header-actions flex min-w-0 gap-1.5 items-center sm:gap-2"><HeaderSearch /><LanguageToggle />
             <Link className="btn-ghost hidden sm:inline-block" href="/dashboard">{t("navDashboard")}</Link>
             <AuthStatus />
           </div>
