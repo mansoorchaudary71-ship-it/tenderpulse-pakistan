@@ -1615,24 +1615,92 @@ aside button[aria-label="Close menu"]{color:#fff!important}
 .tp-kpi{border-top:3px solid var(--accent,#8B7BC0)}
 .tp-ai-icon{color:#5B4A9E;background:#E4DBF7;border-color:#B9A8DC}
 
-/* ===== Extended-pill refinement (bhai 2027-01-02): geometry only, colours unchanged ===== */
-.tp-greet-chip,.tp-greet-cta{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:10px 24px;border-radius:999px;font-size:14px;font-weight:750;letter-spacing:-.01em;line-height:1;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 8px 20px -14px rgba(23,25,39,.45)}
-.tp-greet-cta{padding-inline:28px;cursor:pointer;touch-action:manipulation}
-.tp-greet-cta:active{transform:scale(.98)}
-.btn,.btn-primary,.btn-secondary,.btn-ghost,.btn-outline,.btn-danger,.tp-gold-button,.tp-drib-apply{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 28px;border-radius:999px;font-weight:750;letter-spacing:-.01em;line-height:1.1;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px -16px rgba(23,25,39,.55)}
-.tp-pastel-tab,.tp-tab{min-height:48px;padding:11px 24px;border-radius:999px;font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -14px rgba(23,25,39,.5)}
-.tp-chip,.tp-fchip{min-height:44px;padding:9px 20px;border-radius:999px;font-size:13.5px;font-weight:700;letter-spacing:-.008em;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px -13px rgba(23,25,39,.45)}
-.tp-drib-pill{height:48px;padding:0 24px;border-radius:999px;font-size:14px;font-weight:700;letter-spacing:-.008em;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 18px -15px rgba(23,25,39,.45)}
-.tp-drib-gridpill{min-height:56px;padding:13px 22px;border-radius:999px;font-weight:650;letter-spacing:-.008em}
-.tp-range,.tp-viewtoggle,.tp-seg{padding:4px;border-radius:999px}
-.tp-range button,.tp-viewtoggle button,.tp-seg button{min-height:44px;padding:9px 20px;border-radius:999px;font-size:13.5px;font-weight:750;letter-spacing:-.008em;line-height:1}
-.tp-cardbtn{min-height:52px;padding:13px 26px;border-radius:999px;font-weight:750;letter-spacing:-.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 22px -17px rgba(23,25,39,.5)}
-.badge{padding:6px 14px;border-radius:999px;font-weight:700;letter-spacing:-.005em;line-height:1.15}
-.tp-pillnav a{padding:11px 22px;border-radius:999px;font-weight:700}
+/* ===== Extended pill, exact flat replication (bhai correction 2027-01-02) =====
+   Reference: flat very-pale tint fill, NO border, NO shadow/inset highlight,
+   clean medium-semibold label, generous inline padding, slimmer capsule.
+   Each control keeps its hue family: pale tint fill + saturated hue text.
+   Dark primary/View matches: flat ink, white text, no border/shadow. */
+.tp-greet-chip,.tp-greet-cta,.btn,.btn-primary,.btn-secondary,.btn-ghost,.btn-outline,.btn-danger,.tp-gold-button,.tp-drib-apply,.tp-pastel-tab,.tp-tab,.tp-chip,.tp-fchip,.tp-drib-pill,.tp-drib-gridpill,.tp-cardbtn,.tp-bidpanel-cta,.tp-pillnav a,.badge{
+  border:0!important;border-color:transparent!important;box-shadow:none!important;
+  border-radius:999px!important;font-weight:600!important;letter-spacing:0!important;
+  text-shadow:none!important;transition:background-color .16s ease,color .16s ease,transform .16s ease}
+.tp-greet-chip,.tp-greet-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 19px;font-size:13.5px;line-height:1;white-space:nowrap}
+.tp-greet-chip{background:#F1F3F8!important;color:#36425E!important}
+.tp-greet-cta{background:#171927!important;color:#fff!important;padding-inline:22px;cursor:pointer;touch-action:manipulation}
+.tp-greet-cta:hover{background:#23263A!important;transform:none;box-shadow:none!important}
+.tp-greet-cta:active{transform:scale(.985)}
+/* Primary CTAs: flat dark ink */
+.btn,.btn-primary,.tp-gold-button,.tp-drib-apply{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 26px;font-size:14px;line-height:1.15;background:#171927!important;color:#fff!important;cursor:pointer;touch-action:manipulation}
+.btn:hover,.btn-primary:hover,.tp-gold-button:hover,.tp-drib-apply:hover{background:#23263A!important;transform:none;box-shadow:none!important}
+.btn:active,.btn-primary:active,.tp-gold-button:active,.tp-drib-apply:active{transform:scale(.985)}
+.tp-drib-apply{width:100%;min-height:46px;font-size:14.5px}
+/* Secondary/ghost/outline: pale tint + saturated hue text, flat */
+.btn-secondary,.btn-ghost,.btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 24px;font-size:14px;line-height:1.15;background:#EEF1F7!important;color:#36425E!important;cursor:pointer;touch-action:manipulation}
+.btn-secondary{background:#EAF2FA!important;color:#2F6FA3!important}
+.btn-secondary:hover,.btn-ghost:hover,.btn-outline:hover{background:#E2E8F2!important;color:#2B3550!important;transform:none;box-shadow:none!important}
+.btn-secondary:hover{background:#DCEAF7!important;color:#245A87!important}
+.btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 24px;font-size:14px;background:#FBEDEF!important;color:#B4233A!important;cursor:pointer}
+.btn-danger:hover{background:#F7DCE1!important;transform:none;box-shadow:none!important}
+.btn-ghost[class~="!text-crimson"]{background:#FBEDEF!important;color:#B4233A!important}
+.btn-ghost[class~="!text-crimson"]:hover{background:#F7DCE1!important;color:#9A1B30!important}
+/* Small role buttons (text-xs): same flat language, scaled down */
+.btn[class~="text-xs"],.btn-ghost[class~="text-xs"]{min-height:34px;padding:6px 16px!important;font-size:12.5px}
+/* Dashboard tabs: pale tint of each hue (inline bg/fg), flat, slimmer */
+.tp-pastel-tab,.tp-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 22px;font-size:14px;line-height:1;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.tp-pastel-tab:hover,.tp-tab:hover{filter:brightness(.975);transform:none;box-shadow:none!important}
+.tp-pastel-tab.active,.tp-tab.active{background:#171927!important;color:#fff!important;border:0!important;box-shadow:none!important}
+.tp-pastel-dot{box-shadow:none!important}
+/* Filter chips / Dribbble pills */
+.tp-chip,.tp-fchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 18px;font-size:13px;line-height:1;background:#EEF1F7!important;color:#36425E!important;cursor:pointer;white-space:nowrap}
+.tp-chip:hover,.tp-fchip:hover{background:#E2E8F2!important;color:#2B3550!important}
+.tp-chip[data-active="true"],.tp-fchip[data-on="true"]{background:#171927!important;color:#fff!important}
+.tp-chip-clear{background:#FBEDEF!important;color:#B4233A!important}
+.tp-chip-count{box-shadow:none!important;font-weight:600!important}
+.tp-drib-pill{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 20px;font-size:13.5px;background:#EEF1F7!important;color:#36425E!important;cursor:pointer}
+.tp-drib-pill:hover{background:#E2E8F2!important}
+.tp-drib-pill[data-on="true"]{background:#171927!important;color:#fff!important}
+.tp-drib-gridpill{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;font-size:14px;background:#F0EBFB!important;color:#5B4A9E!important;cursor:pointer;text-align:center}
+.tp-drib-gridpill:hover{background:#E6DEF8!important}
+.tp-drib-gridpill[data-on="true"]{background:#171927!important;color:#fff!important}
+.tp-drib-tagrow{border:0!important;box-shadow:none!important;font-weight:500!important}
+.tp-drib-tagrow[data-on="true"]{background:#F0EBFB!important;color:#5B4A9E!important;font-weight:600!important}
+.tp-drib-clearall{border:0!important;box-shadow:none!important;font-weight:600!important;background:#FBEDEF!important;color:#B4233A!important;border-radius:999px!important;min-height:42px;cursor:pointer}
+/* Segmented / range / view toggle: flat pale track, flat ink selected */
+.tp-range,.tp-viewtoggle,.tp-seg{background:#EEF1F7!important;border:0!important;box-shadow:none!important;padding:3px;border-radius:999px!important}
+.tp-range button,.tp-viewtoggle button,.tp-seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 16px;border:0!important;border-radius:999px!important;box-shadow:none!important;font-size:13px;font-weight:600!important;letter-spacing:0!important;line-height:1;background:transparent;color:#5A6480;cursor:pointer;touch-action:manipulation}
+.tp-range button:hover,.tp-viewtoggle button:hover,.tp-seg button:hover{background:#E2E8F2;color:#2B3550}
+.tp-range button[data-on="true"],.tp-viewtoggle button[data-on="true"],.tp-seg button[data-on="true"],.tp-seg button[aria-pressed="true"],.tp-seg button[aria-selected="true"],.tp-seg button[data-active="true"]{background:#171927!important;color:#fff!important;box-shadow:none!important;border:0!important}
+/* Card buttons + Bid Room CTA */
+.tp-cardbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:10px 24px;font-size:14px;background:#F0EBFB!important;color:#5B4A9E!important;cursor:pointer}
+.tp-cardbtn:hover{background:#E6DEF8!important;color:#4C3D8A!important;transform:none;box-shadow:none!important}
+.tp-cardbtn-dark{background:#171927!important;color:#fff!important}
+.tp-cardbtn-dark:hover{background:#23263A!important;color:#fff!important}
+.tp-bidpanel-br2a .tp-bidpanel-cta,.tp-bidpanel-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 24px;font-size:14px;background:#171927!important;color:#fff!important;cursor:pointer}
+.tp-bidpanel-br2a .tp-bidpanel-cta:hover,.tp-bidpanel-cta:hover{background:#23263A!important;transform:none;box-shadow:none!important}
+/* Pill nav + badges + icon buttons: same flat language */
+.tp-pillnav a{display:inline-flex;align-items:center;padding:8px 18px;font-size:13.5px;background:transparent;color:#36425E}
+.tp-pillnav a:hover{background:#EEF1F7;color:#171927}
+.tp-pillnav a[aria-current="page"]{background:#171927!important;color:#fff!important;box-shadow:none!important}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;font-size:12px;line-height:1.15}
+.tp-iconbtn{border:0!important;box-shadow:none!important;border-radius:999px!important;background:#EEF1F7!important;color:#36425E!important}
+.tp-iconbtn:hover{background:#E2E8F2!important;transform:none;box-shadow:none!important}
+.tp-gantt-chip{border:0!important;box-shadow:none!important;font-weight:600!important}
 @media(max-width:599px){
- .tp-greet-chip,.tp-greet-cta{min-height:46px;padding:10px 19px;font-size:13.5px}
- .tp-greet-cta{padding-inline:23px}
- .tp-pastel-tab,.tp-tab{min-height:46px;padding:10px 20px;font-size:13.5px}
- .btn,.btn-primary,.btn-secondary,.btn-ghost,.btn-outline,.btn-danger,.tp-gold-button{padding-inline:23px}
+ .tp-greet-chip,.tp-greet-cta{min-height:38px;padding:7px 17px;font-size:13px}
+ .tp-greet-cta{padding-inline:20px}
+ .tp-pastel-tab,.tp-tab{min-height:38px;padding:7px 18px;font-size:13px}
+ .btn,.btn-primary,.btn-secondary,.btn-ghost,.btn-outline,.btn-danger,.tp-gold-button{min-height:40px;padding-inline:20px}
+ .btn[class~="text-xs"],.btn-ghost[class~="text-xs"]{min-height:34px;padding:6px 14px!important}
+ .tp-chip,.tp-fchip{min-height:34px;padding:6px 15px}
 }
-@media(prefers-reduced-motion:reduce){.tp-greet-cta,.tp-pastel-tab,.btn{transition:none}}
+@media(prefers-reduced-motion:reduce){.tp-greet-cta,.tp-pastel-tab,.btn,.btn-ghost,.tp-cardbtn{transition:none}}
+/* Flat Extended language: remaining button surfaces */
+button{box-shadow:none!important}
+button.font-bold,button.font-extrabold,button[class*="rounded-full"]{font-weight:600!important}
+button[class*="rounded-full"]{border:0!important;box-shadow:none!important}
+.tp-touch{border:0!important;box-shadow:none!important;font-weight:600!important;border-radius:999px!important}
+.tp-sidebar nav a{font-weight:600!important;box-shadow:none!important}
+.tp-sidebar nav a[data-active="true"]{box-shadow:none!important}
+.tp-sidebar .tp-upgrade a{border:0!important;box-shadow:none!important;font-weight:600!important;border-radius:999px!important}
+.tp-collapse-btn{border:0!important;box-shadow:none!important;border-radius:999px!important}
+.tp-ai-fab{box-shadow:none!important;border:0!important}

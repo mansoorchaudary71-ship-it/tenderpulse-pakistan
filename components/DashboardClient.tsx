@@ -594,8 +594,8 @@ export default function DashboardClient() {
           </div>
         </section>
         <div className="tp-pastel-row tp-tabs" role="tablist" aria-label="Dashboard views">
-          {[["Overview","#DDE1EC","#171927","tp-overview"],["Latest Tenders","#C9DEF2","#1F5C8B","all-tenders"],["All Tenders","#DCD0F5","#5B4A9E","all-tenders"],["Analytics","#F3D3DE","#96455E","tp-analytics"],["Reports","#EFC3D0","#8A3A55","tp-reports"]].map(([label,bg,fg,target])=>(
-            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className={`tp-pastel-tab tp-tab${pastelTab===label?" active":""}`} style={pastelTab===label?{background:"#171927",color:"#fff",boxShadow:"0 12px 24px -14px rgba(32,35,43,.55)"}:{background:bg,color:fg}}
+          {[["Overview","#EEF0F6","#36425E","tp-overview"],["Latest Tenders","#EAF2FA","#2F6FA3","all-tenders"],["All Tenders","#F0EBFB","#5B4A9E","all-tenders"],["Analytics","#FBEEF3","#A34A66","tp-analytics"],["Reports","#F9E8EE","#96455E","tp-reports"]].map(([label,bg,fg,target])=>(
+            <button key={label} type="button" role="tab" aria-selected={pastelTab===label} aria-controls={target} data-active={pastelTab===label} className={`tp-pastel-tab tp-tab${pastelTab===label?" active":""}`} style={pastelTab===label?{background:"#171927",color:"#fff"}:{background:bg,color:fg}}
               onClick={() => openPastel(label)}>{pastelTab===label && <span aria-hidden className="tp-pastel-dot" />}{label}</button>))}
           <span className="tp-range" role="group" aria-label="Chart range">
             {([7,30,90] as const).map(r=><button key={r} type="button" aria-pressed={chartRange===r} data-on={chartRange===r} onClick={()=>{setChartRange(r);openPastel("Analytics");}}>{r}d</button>)}
