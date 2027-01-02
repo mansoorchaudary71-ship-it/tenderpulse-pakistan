@@ -25,12 +25,12 @@ function Mascots({ look, away }: { look: number; away: boolean }) {
     <svg viewBox="0 0 260 190" className="tp-float mx-auto w-full max-w-[280px]" role="img"
       aria-label={away ? "Mascots looking away while you type your password" : "Friendly TenderPulse mascots"}>
       <ellipse cx="130" cy="176" rx="92" ry="10" fill="#000" opacity=".18" />
-      <path d="M38 168 V96 a44 44 0 0 1 88 0 v72 Z" fill="#3B82F6" />
+      <path d="M38 168 V96 a44 44 0 0 1 88 0 v72 Z" fill="#A9C6DF" />
       <path d="M38 168 V96 a44 44 0 0 1 88 0 v72 Z" fill="url(#tpMascotShade)" />
       {eye(66, 92)}{eye(98, 92)}
       <path d="M70 118 Q82 128 94 118" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" />
       <circle cx="52" cy="110" r="6" fill="#F9A8D4" opacity=".75" /><circle cx="112" cy="110" r="6" fill="#F9A8D4" opacity=".75" />
-      <rect x="140" y="62" width="82" height="106" rx="26" fill="#FACC15" />
+      <rect x="140" y="62" width="82" height="106" rx="26" fill="#E7E0F2" />
       <rect x="140" y="62" width="82" height="106" rx="26" fill="url(#tpMascotShade)" />
       {eye(166, 104)}{eye(196, 104)}
       <path d="M168 130 Q181 140 194 130" stroke="#102B3F" strokeWidth="4" fill="none" strokeLinecap="round" />
@@ -69,8 +69,8 @@ function Form({ mode }: { mode: "login" | "signup" }) {
         <div className="relative overflow-hidden bg-[#102B3F] px-7 py-9 text-white sm:px-10">
           <img src={heroImg.src} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-[80%_40%] opacity-35" />
           <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(16,43,63,.94),rgba(16,43,63,.72)_55%,rgba(37,99,235,.38))]" />
-          <div aria-hidden className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-[#3B82F6]/30 blur-2xl" />
-          <div aria-hidden className="absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-[#FACC15]/25 blur-3xl" />
+          <div aria-hidden className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-[#A9C6DF]/30 blur-2xl" />
+          <div aria-hidden className="absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-[#E7E0F2]/25 blur-3xl" />
           <div className="relative">
             <Link href="/" aria-label={`${brand.name} — homepage`} className="inline-flex items-center gap-2.5 rounded-full outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-white/70">
               <LogoMark size={38} />
@@ -115,14 +115,14 @@ function Form({ mode }: { mode: "login" | "signup" }) {
                   required minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"}
                   placeholder="••••••••" onFocus={() => setPwFocus(true)} onBlur={() => setPwFocus(false)} />
                 <button type="button" onClick={() => setShowPw((v) => !v)} aria-pressed={showPw}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-[12px] font-bold text-[#2563EB] transition hover:bg-emerald-50">
+                  className="absolute right-0 top-1/2 -translate-y-1/2 rounded-full px-2.5 py-1 text-[12px] font-bold text-[#46516B] transition hover:bg-emerald-50">
                   {showPw ? "Hide" : "Show"}
                 </button>
               </div>
             </div>
             {msg && <p className="rounded-2xl bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-crimson" role="alert">{msg}</p>}
             <button disabled={busy}
-              className="w-full rounded-full bg-[#2563EB] py-3.5 text-[15px] font-bold text-white shadow-[0_14px_28px_-12px_rgba(37,99,235,.75)] transition hover:-translate-y-0.5 hover:bg-[#1E3A5F] active:translate-y-0 disabled:opacity-60">
+              className="w-full rounded-full bg-[#46516B] py-3.5 text-[15px] font-bold text-white shadow-[0_14px_28px_-12px_rgba(37,99,235,.75)] transition hover:-translate-y-0.5 hover:bg-[#1E3A5F] active:translate-y-0 disabled:opacity-60">
               {busy ? "Please wait…" : mode === "login" ? "Login →" : "Create account + start trial →"}
             </button>
           </form>

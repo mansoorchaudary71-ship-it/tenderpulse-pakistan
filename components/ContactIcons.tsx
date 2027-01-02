@@ -12,7 +12,7 @@ export function LogoMark({ size = 38 }: { size?: number }) {
         </linearGradient>
         <linearGradient id="tpLogoPulse" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#34D399" />
-          <stop offset="100%" stopColor="#2563EB" />
+          <stop offset="100%" stopColor="#46516B" />
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#tpLogoBg)" />

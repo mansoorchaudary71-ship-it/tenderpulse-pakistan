@@ -10,7 +10,7 @@ export default {
         emeraldbrand: "#2563EB",
         cloudwhite: "#F8FAFC",
         slategrey: "#64748B",
-        amberbrand: "#F59E0B",
+        amberbrand: "#C18D9B",
         violetbrand: "#8B5CF6",
         // Government Procurement SaaS design tokens (exact palette)
         govnavy: "#102B3F",
@@ -46,10 +46,10 @@ export default {
         red: { 50: "#FEE2E2", 200: "#FECACA" },
       },
       fontFamily: {
-        heading: ["var(--font-heading)", "Mona Sans", "Mona Sans", "sans-serif"],
-        head: ["var(--font-heading)", "Mona Sans", "Mona Sans", "sans-serif"],
-        sans: ["var(--font-sans)", "Mona Sans", "system-ui", "sans-serif"],
-        body: ["var(--font-sans)", "Mona Sans", "system-ui", "sans-serif"],
+        heading: ["var(--font-heading)", "Plus Jakarta Sans", "Plus Jakarta Sans", "sans-serif"],
+        head: ["var(--font-heading)", "Plus Jakarta Sans", "Plus Jakarta Sans", "sans-serif"],
+        sans: ["var(--font-sans)", "Plus Jakarta Sans", "system-ui", "sans-serif"],
+        body: ["var(--font-sans)", "Plus Jakarta Sans", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "JetBrains Mono", "ui-monospace", "monospace"],
         urdu: ["Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "serif"],
       },

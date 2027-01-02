@@ -120,7 +120,7 @@ export function GlideTabs<T extends string>({
         className="absolute rounded-full border border-[#E3E9EF] shadow-[0_2px_10px_-4px_rgba(22,40,58,.18)]"
         style={{
           left: pill.left, top: pill.top, width: pill.width, height: pill.height, opacity: pill.ready ? 1 : 0,
-          background: "#252B36",
+          background: "#171927",
           transition: "left .45s cubic-bezier(.16,1.3,.3,1), top .45s cubic-bezier(.16,1.3,.3,1), width .45s cubic-bezier(.16,1.3,.3,1), height .45s cubic-bezier(.16,1.3,.3,1), opacity .2s",
         }}
       />

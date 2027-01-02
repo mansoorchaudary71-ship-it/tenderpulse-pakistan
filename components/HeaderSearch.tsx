@@ -65,7 +65,7 @@ className="tp-g1a-search flex h-11 w-full items-center overflow-hidden rounded-f
           aria-label={open ? "Search tenders" : "Open tender search"}
           aria-expanded={open}
           onClick={() => (open ? inputRef.current?.focus() : setOpen(true))}
-          className="hidden h-11 w-11 shrink-0 place-items-center rounded-full text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60"
+          className="hidden h-11 w-11 shrink-0 place-items-center rounded-full text-[#46516B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#46516B]/60"
         >
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
@@ -79,7 +79,7 @@ className="tp-g1a-search flex h-11 w-full items-center overflow-hidden rounded-f
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onFocus={() => setOpen(true)}
-          placeholder="Search tenders, departments, PEC codes…"
+          placeholder="Search tenders…"
           tabIndex={0}
           className={`min-w-0 flex-1 !border-0 !bg-transparent !p-0 !text-[16px] !shadow-none transition-opacity duration-300 focus:!outline-none focus:!ring-0 sm:!text-[14px] ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
         />
@@ -96,7 +96,7 @@ className="tp-g1a-search flex h-11 w-full items-center overflow-hidden rounded-f
         {open && (
           <button
             type="submit"
-            aria-label="Search" className="m-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#2563EB] text-white transition hover:brightness-110 active:scale-[.98]"
+            aria-label="Search" className="m-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#46516B] text-white transition hover:brightness-110 active:scale-[.98]"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
           </button>

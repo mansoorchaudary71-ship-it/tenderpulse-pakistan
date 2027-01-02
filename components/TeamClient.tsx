@@ -112,11 +112,11 @@ export default function TeamClient() {
             <span className="mono">{seatsUsed(org)} / {org.seatLimit} seats used · {seatsLeft(org)} left</span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Seats used">
-            <div className="h-full rounded-full bg-[#2563EB] transition-all" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-[#46516B] transition-all" style={{ width: `${pct}%` }} />
           </div>
           <p className="mt-2 text-xs text-muted">
             Starter {seatLimitForPlan("starter")} seat · Pro {seatLimitForPlan("pro")} seats · Enterprise {seatLimitForPlan("enterprise")} seats.{" "}
-            <Link className="font-semibold text-[#2563EB] underline" href="/pricing">Compare plans</Link>
+            <Link className="font-semibold text-[#46516B] underline" href="/pricing">Compare plans</Link>
           </p>
         </div>
 
