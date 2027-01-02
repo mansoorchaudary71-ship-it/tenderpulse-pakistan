@@ -2372,3 +2372,21 @@ footer.bg-navy p,footer.bg-navy span{color:#C9D4E2}
 .tp-bid-next{background:#E3ECFD;border:1px solid #B9D0FA;border-radius:var(--mi-r-sm);padding:8px 10px;font-size:12.5px;color:var(--mi-navy)}
 .tp-bid-missing{background:#FBEAEA;border:1px solid #F3C2C0;border-radius:var(--mi-r-sm);padding:8px 10px;font-size:12.5px;color:#9E3530}
 @media(max-width:900px){.tp-bid-summary{grid-template-columns:repeat(2,1fr)}}
+
+/* Prompt 06 estimation financial workspace */
+.tp-fin-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--mi-border);border-radius:var(--mi-r-md)}
+.tp-fin-table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.tp-fin-table th{background:#F8FAFD;color:var(--mi-text-3);text-transform:uppercase;letter-spacing:.06em;font-size:11px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--mi-border)}
+.tp-fin-table td{padding:8px 12px;border-bottom:1px solid var(--mi-border);color:var(--mi-text)}
+.tp-fin-table tbody tr:hover{background:#F8FAFD}
+.tp-num{text-align:right!important;font-variant-numeric:tabular-nums}
+.tp-fin-rate{width:130px;text-align:right;font-variant-numeric:tabular-nums;padding:6px 10px!important}
+.tp-fin-bad{border-color:var(--mi-danger)!important;background:#FBEAEA}
+.tp-fin-invalid{background:#FBEAEA;border:1px solid #F3C2C0;color:#9E3530;border-radius:var(--mi-r-sm);padding:8px 10px;font-size:12.5px;margin-top:10px}
+.tp-fin-summary{margin-top:14px;border:1px solid var(--mi-border);border-radius:var(--mi-r-md);padding:6px 14px;background:#F8FAFD}
+.tp-fin-summary>div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 0;border-bottom:1px solid var(--mi-border);font-size:13.5px;color:var(--mi-text-2)}
+.tp-fin-summary>div:last-child{border-bottom:0}
+.tp-fin-summary label{display:flex;align-items:center;gap:10px}
+.tp-fin-summary .tp-fin-rate{width:90px}
+.tp-fin-total{color:var(--mi-navy)!important;font-weight:700}
+.tp-fin-total strong{font-size:17px;color:var(--mi-navy)}

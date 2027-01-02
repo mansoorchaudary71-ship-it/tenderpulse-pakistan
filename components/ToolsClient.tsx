@@ -27,6 +27,15 @@ export default function ToolsClient() {
   const [roadL, setRoadL] = useState(1000); const [roadW, setRoadW] = useState(3.65); const [asphaltT, setAsphaltT] = useState(0.05);
   const [fillD, setFillD] = useState(0.3);
   const [q, setQ] = useState("");
+  // Prompt 06: user-entered unit rates (default 0 — no rate invented), tax, saved estimate
+  const [rates, setRates] = useState<Record<string, number>>({});
+  const [taxPct, setTaxPct] = useState(0);
+  const [savedAt, setSavedAt] = useState("");
+  useEffect(() => { try { const raw = localStorage.getItem("tp-estimate"); if (raw) { const v = JSON.parse(raw);
+    if (v.rates) setRates(v.rates); if (typeof v.taxPct === "number") setTaxPct(v.taxPct);
+    if (typeof v.cost === "number") setCost(v.cost); if (v.savedAt) setSavedAt(v.savedAt); } } catch {} }, []);
+  const saveEstimate = () => { const at = new Date().toISOString();
+    try { localStorage.setItem("tp-estimate", JSON.stringify({ rates, taxPct, cost, savedAt: at })); setSavedAt(at); } catch {} };
   const vol = l * b * d;
   const dry = vol * 1.54;
   const [mc, ms, ma] = MIXES[mix];
@@ -40,6 +49,20 @@ export default function ToolsClient() {
   const earthwork = roadL * roadW * fillD;
   const asphaltVol = roadL * roadW * asphaltT;
   const asphaltTons = asphaltVol * 2.4;
+  const finLines = [
+    { key: "cement", item: "Cement", qty: +cementBags.toFixed(1), unit: "bags (50 kg)" },
+    { key: "sand", item: "Sand", qty: +sandM3.toFixed(3), unit: "m³" },
+    { key: "crush", item: "Crush / aggregate", qty: +crushM3.toFixed(3), unit: "m³" },
+    { key: "steel", item: "Steel @80 kg/m³", qty: +(vol * 80).toFixed(0), unit: "kg" },
+    { key: "bricks", item: "Bricks @500/m³", qty: Math.ceil(bricks), unit: "nos" },
+    { key: "mortar", item: "Mortar (approx 30%)", qty: +mortar.toFixed(3), unit: "m³" },
+    { key: "earthwork", item: "Earthwork fill", qty: +earthwork.toFixed(1), unit: "m³" },
+    { key: "asphalt", item: "Asphalt @2.4 t/m³", qty: +asphaltTons.toFixed(1), unit: "ton" },
+  ].map((x) => ({ ...x, rate: Math.max(0, rates[x.key] || 0), amount: x.qty * Math.max(0, rates[x.key] || 0) }));
+  const subtotal = finLines.reduce((a, x) => a + x.amount, 0);
+  const taxAmt = subtotal * Math.max(0, taxPct) / 100;
+  const grandTotal = subtotal + taxAmt;
+  const invalid = [cost, l, b, d, wallL, wallH, wallT, roadL, roadW, fillD, asphaltT, taxPct].some((v) => !(v >= 0)) || Object.values(rates).some((v) => !(v >= 0));
   const eligible = RANK[myCat] >= RANK[tenderCat];
   const myLimit = enteredLimits.find((x) => x.category === myCat);
   const myLimitVerified = myLimit ? pecLimitVerified(myLimit) : false;
@@ -57,7 +80,11 @@ export default function ToolsClient() {
     { Section: "Brickwork", Item: "Mortar (approx 30%)", Quantity: +mortar.toFixed(3), Unit: "m3", Note: "" },
     { Section: "Road", Item: `Earthwork fill ${roadL}×${roadW}×${fillD} m`, Quantity: +earthwork.toFixed(1), Unit: "m3", Note: "" },
     { Section: "Road", Item: "Asphalt volume", Quantity: +asphaltVol.toFixed(1), Unit: "m3", Note: `Thickness ${asphaltT} m` },
-    { Section: "Road", Item: "Asphalt weight @2.4 t/m3", Quantity: +asphaltTons.toFixed(1), Unit: "ton", Note: "Rates not included — verify MRS/market" },
+    { Section: "Road", Item: "Asphalt weight @2.4 t/m3", Quantity: +asphaltTons.toFixed(1), Unit: "ton", Note: "Verify rates against MRS/market" },
+    ...finLines.map((x) => ({ Section: "BOQ Financial", Item: x.item, Quantity: x.qty, Unit: x.unit, Note: `Rate ${fmtPKR(x.rate)} = ${fmtPKR(Math.round(x.amount))}` })),
+    { Section: "Summary", Item: "Subtotal", Quantity: Math.round(subtotal), Unit: "PKR", Note: "" },
+    { Section: "Summary", Item: `Tax @ ${taxPct}%`, Quantity: Math.round(taxAmt), Unit: "PKR", Note: "User-entered %" },
+    { Section: "Summary", Item: "Total estimated cost", Quantity: Math.round(grandTotal), Unit: "PKR", Note: "" },
   ];
   const codes = useMemo(() => {
     const entered = new Map(enteredCodes.map((e) => [e.code, e]));
@@ -138,6 +165,27 @@ export default function ToolsClient() {
           <li>Earthwork fill: {earthwork.toFixed(1)} m³</li>
           <li>Asphalt volume: {asphaltVol.toFixed(1)} m³ · weight @2.4 t/m³: {asphaltTons.toFixed(1)} ton</li>
         </ul>
+        <h3 className="font-bold mt-6">BOQ Financial Workspace</h3>
+        <p className="text-xs text-muted mt-1">Enter your own unit rates (MRS / market). Rates start at 0 — none are invented.</p>
+        {invalid && <p className="tp-fin-invalid" role="alert">Negative values are not allowed — check highlighted inputs; amounts use 0 for invalid rates.</p>}
+        <div className="tp-fin-wrap"><table className="tp-fin-table">
+          <thead><tr><th>Item</th><th className="tp-num">Quantity</th><th>Unit</th><th className="tp-num">Unit rate (PKR)</th><th className="tp-num">Amount (PKR)</th></tr></thead>
+          <tbody>{finLines.map((x) => (
+            <tr key={x.key}><td>{x.item}</td><td className="tp-num mono">{x.qty.toLocaleString("en-PK")}</td><td>{x.unit}</td>
+              <td className="tp-num"><input aria-label={`Unit rate ${x.item}`} className={`tp-fin-rate ${(rates[x.key] ?? 0) < 0 ? "tp-fin-bad" : ""}`} type="number" min={0} value={rates[x.key] ?? 0}
+                onChange={(e) => setRates((r) => ({ ...r, [x.key]: +e.target.value }))} /></td>
+              <td className="tp-num mono font-bold">{Math.round(x.amount).toLocaleString("en-PK")}</td></tr>))}
+          </tbody></table></div>
+        <div className="tp-fin-summary">
+          <div><span>Subtotal</span><strong className="mono">{fmtPKR(Math.round(subtotal))}</strong></div>
+          <div><label>Tax %<input aria-label="Tax percent" className={`tp-fin-rate ${taxPct < 0 ? "tp-fin-bad" : ""}`} type="number" min={0} step="0.1" value={taxPct} onChange={(e) => setTaxPct(+e.target.value)} /></label>
+            <strong className="mono">{fmtPKR(Math.round(taxAmt))}</strong></div>
+          <div className="tp-fin-total"><span>Total estimated cost</span><strong className="mono">{fmtPKR(Math.round(grandTotal))}</strong></div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={saveEstimate}>Save estimate</button>
+          {savedAt && <span className="text-xs text-muted">Saved {new Date(savedAt).toLocaleString("en-PK")} — restored on this device.</span>}
+        </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-[12.5px] font-bold text-[#64748B]">Export BOQ:</span>
           <button type="button" className="btn-ghost !py-1.5 text-xs" onClick={() => exportCsv("tenderpulse-boq", boqRows())}>CSV</button>
