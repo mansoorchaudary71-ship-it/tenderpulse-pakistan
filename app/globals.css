@@ -1841,3 +1841,6 @@ td b,td .mono{color:#0F172A}
 .tp-rank-value{color:#0F172A!important;font-weight:800}
 .tp-rank-row:hover,.tp-rank-row:focus-visible{box-shadow:inset 3px 0 0 #BE3A63!important}
 @media(max-width:639px){.tp-rank-row{padding:0 10px!important}}
+
+/* KPI accent on LEFT edge instead of top (bhai 2027-01-02) */
+.tp-kpi{border-top:1px solid #CBD5E1!important;border-left:4px solid var(--accent,#6547B8)!important}
