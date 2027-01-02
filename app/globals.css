@@ -2112,7 +2112,7 @@ main p{color:#3D465E}
 .tp-kpi{border-left:4px solid var(--accent,#6547B8)!important}
 
 /* Footer #304256 full-bleed left under sidebar (bhai 2027-01-02) */
-:root{--tp-side-w:252px}
+:root{--tp-side-w:256px}
 body:has(aside.tp-aside[style*="76px"]){--tp-side-w:76px}
 footer.bg-navy{background:#304256!important;color:#DCE4EE!important}
 footer.bg-navy a{color:#C9D4E2}
@@ -2166,3 +2166,85 @@ header:has(.tp-drib-headsearch[data-open="true"]) .tp-dept-filter{display:none!i
   .tp-cell-doughnut{grid-area:doughnut}
 }
 .tp-below-tenders .tp-cell-quick,.tp-below-tenders .tp-cell-activity{height:100%;grid-area:auto!important}
+
+/* ===== PROMPT 01 — MODERN INSTITUTIONAL INTELLIGENCE (2027-01-02) =====
+   Single source of truth. TenderPulse Pakistan (name unchanged).
+   Preserved at end: footer #304256 full-bleed, header search icon-expand,
+   layout moves, View Full Tender softness. */
+:root{
+  --mi-navy:#14243A;--mi-cobalt:#2F6FED;--mi-cobalt-hover:#245BD1;--mi-teal:#0D9488;
+  --mi-workspace:#F4F7FB;--mi-card:#FFFFFF;--mi-border:#E3E9F2;--mi-border-strong:#CBD7E6;
+  --mi-text:#172033;--mi-text-2:#526176;--mi-text-3:#7A8799;--mi-ai:#6B4BC3;
+  --mi-success:#0D9488;--mi-warning:#B45309;--mi-danger:#C2413B;--mi-info:#2F6FED;
+  --font-heading:"Inter";--font-sans:"Inter";--font-urdu:"Noto Nastaliq Urdu";
+  --mi-space-1:4px;--mi-space-2:8px;--mi-space-3:12px;--mi-space-4:16px;--mi-space-5:20px;--mi-space-6:24px;--mi-space-8:32px;--mi-space-10:40px;--mi-space-12:48px;
+  --mi-r-sm:8px;--mi-r-md:12px;--mi-r-lg:16px;--mi-r-pill:999px;
+  --mi-shadow:0 1px 2px rgba(20,36,58,.05),0 8px 24px -18px rgba(20,36,58,.25);
+  --mi-shadow-hover:0 2px 4px rgba(20,36,58,.06),0 16px 36px -20px rgba(20,36,58,.32);
+  --mi-ease:cubic-bezier(.22,1,.36,1);
+  /* legacy aliases -> new system */
+  --ds-ink:var(--mi-text);--ds-slate:var(--mi-text-2);--ds-muted:var(--mi-text-2);--ds-faint:var(--mi-text-3);
+  --ds-bg:var(--mi-workspace);--ds-surface:var(--mi-card);--ds-surface2:#F8FAFD;
+  --ds-border:var(--mi-border);--ds-border2:var(--mi-border-strong);
+  --ds-blue:var(--mi-cobalt);--ds-blue-deep:var(--mi-navy);--ds-lav:var(--mi-ai);
+  --ds-r-sm:var(--mi-r-sm);--ds-r-md:var(--mi-r-md);--ds-r-lg:var(--mi-r-lg);--ds-r-xl:var(--mi-r-lg);
+  --ds-shadow:var(--mi-shadow);--ds-shadow-hover:var(--mi-shadow-hover);--ds-ease:var(--mi-ease);
+  --tp-border:var(--mi-border);--tp-text:var(--mi-text);--tp-slate:var(--mi-text-2);
+}
+body{background:var(--mi-workspace)!important;color:var(--mi-text);font-family:Inter,system-ui,sans-serif!important;font-size:14px;line-height:1.55}
+h1,h2,h3,h4,.font-head,button,input,select,textarea{font-family:Inter,system-ui,sans-serif!important}
+h1,h2,h3,h4,.font-head{color:var(--mi-text);letter-spacing:-.018em}
+[lang="ur"],.urdu{font-family:"Noto Nastaliq Urdu",serif!important}
+main p{color:var(--mi-text-2)}
+::selection{background:#D6E4FD;color:var(--mi-navy)}
+:focus-visible{outline:2px solid var(--mi-cobalt)!important;outline-offset:2px}
+/* cards / panels */
+.card,.tp-card,.tp-panel,.tp-dash-panel,.tp-kpi,.tp-tcard,.tp-mobile-tender{background:var(--mi-card)!important;border:1px solid var(--mi-border)!important;border-radius:var(--mi-r-lg)!important;box-shadow:var(--mi-shadow)!important}
+.tp-metricbox{background:#F8FAFD!important;border:1px solid var(--mi-border)!important;border-radius:var(--mi-r-md)!important}
+.tp-welcome{border-radius:var(--mi-r-lg)!important}
+/* buttons */
+.btn,.btn-primary{background:var(--mi-cobalt)!important;color:#fff!important;border-radius:var(--mi-r-md)!important;min-height:40px;padding:8px 20px;font-size:13.5px;font-weight:600!important;box-shadow:none!important}
+.btn:hover,.btn-primary:hover{background:var(--mi-cobalt-hover)!important;transform:none}
+.btn-secondary,.btn-ghost,.btn-outline{background:#EDF2FA!important;color:var(--mi-navy)!important;border:1px solid var(--mi-border)!important;border-radius:var(--mi-r-md)!important;min-height:40px;padding:8px 18px;font-size:13.5px;font-weight:600!important}
+.btn-secondary:hover,.btn-ghost:hover,.btn-outline:hover{background:#E2EBF9!important;filter:none;transform:none}
+.btn-danger{background:#FBEAEA!important;color:var(--mi-danger)!important;border-radius:var(--mi-r-md)!important}
+button:disabled,.btn:disabled{opacity:.55;cursor:not-allowed}
+/* inputs */
+input,select,textarea{border:1px solid var(--mi-border-strong)!important;border-radius:var(--mi-r-md)!important;background:#fff;color:var(--mi-text)}
+input:focus,select:focus,textarea:focus{border-color:var(--mi-cobalt)!important;box-shadow:0 0 0 4px rgba(47,111,237,.14)!important;outline:none!important}
+label{color:var(--mi-text-2)}
+/* tables */
+.tp-table{font-family:Inter,system-ui,sans-serif!important;color:var(--mi-text)!important}
+.tp-table th{color:var(--mi-text-3)!important;background:#F8FAFD!important;border-bottom:1px solid var(--mi-border)!important}
+.tp-table td{border-bottom:1px solid #EDF1F7!important}
+.tp-table tbody tr:hover{background:#F5F8FD!important}
+/* badges / chips */
+.badge{border-radius:var(--mi-r-pill)!important;font-size:11px!important;font-weight:600!important;padding:4px 10px!important}
+.tp-chip,.tp-fchip{border-radius:var(--mi-r-pill)!important}
+.tp-quick{border-radius:var(--mi-r-md)!important;border:1px solid var(--mi-border)!important}
+[role="dialog"],.tp-drib-sheet{border-radius:var(--mi-r-lg)!important}
+.tp-origin-menu,[role="menu"]{border:1px solid var(--mi-border)!important;border-radius:var(--mi-r-md)!important;box-shadow:var(--mi-shadow-hover)!important}
+.tp-g1a-header,header.tp-header{background:rgba(255,255,255,.92)!important;border-bottom:1px solid var(--mi-border)!important}
+.tp-kpi-label{color:var(--mi-text-2)!important}.tp-kpi-desc{color:var(--mi-text-2)!important}
+/* reusable primitives (components/ui.tsx) */
+.mi-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 20px;border-radius:var(--mi-r-md);font:600 13.5px Inter,system-ui,sans-serif;border:1px solid transparent;cursor:pointer;transition:background .18s,border-color .18s}
+.mi-btn-primary{background:var(--mi-cobalt);color:#fff}.mi-btn-primary:hover{background:var(--mi-cobalt-hover)}
+.mi-btn-secondary{background:#EDF2FA;color:var(--mi-navy);border-color:var(--mi-border)}.mi-btn-secondary:hover{background:#E2EBF9}
+.mi-btn-teal{background:var(--mi-teal);color:#fff}.mi-btn-ai{background:var(--mi-ai);color:#fff}
+.mi-card{background:var(--mi-card);border:1px solid var(--mi-border);border-radius:var(--mi-r-lg);box-shadow:var(--mi-shadow);padding:var(--mi-space-5)}
+.mi-input{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--mi-border-strong);border-radius:var(--mi-r-md);font:400 14px Inter,system-ui,sans-serif;color:var(--mi-text);background:#fff}
+.mi-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--mi-r-pill);font:600 11px Inter,system-ui,sans-serif;background:#E8EFFD;color:var(--mi-cobalt)}
+.mi-badge-teal{background:#E0F2F0;color:#0B7A70}.mi-badge-ai{background:#EFEAFB;color:var(--mi-ai)}
+.mi-table{width:100%;border-collapse:separate;border-spacing:0;font:400 13.5px Inter,system-ui,sans-serif;color:var(--mi-text)}
+.mi-table th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mi-text-3);background:#F8FAFD;padding:12px 16px;border-bottom:1px solid var(--mi-border)}
+.mi-table td{padding:12px 16px;border-bottom:1px solid #EDF1F7;vertical-align:middle}
+/* ===== PRESERVED (Prompt 01 must not override) ===== */
+footer.bg-navy{background:#304256!important;color:#DCE4EE!important}
+footer.bg-navy a{color:#C9D4E2}footer.bg-navy a:hover{color:#fff}
+footer.bg-navy b,footer.bg-navy .font-head{color:#fff}
+footer.bg-navy p,footer.bg-navy span{color:#C9D4E2}
+.tp-cardbtn{background:#E2D6FA!important;color:#46308A!important;font-weight:700!important;border-radius:999px!important}
+.tp-cardbtn:hover{background:#D3BEF7!important;color:#37256E!important}
+.tp-drib-headsearch-submit{background:#46516B!important}
+.tp-aside{position:static!important;height:auto!important;border-radius:0!important}
+.tp-sb9c{border-radius:0!important}
